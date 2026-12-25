@@ -209,7 +209,7 @@ export const routes: Routes = [
       },
       {
         path: 'teams',
-        canActivate: [permissionGuard(['users.index'])],
+        canActivate: [roleGuard(['super-admin'])],
         loadComponent: () => import('./features/teams/pages/teams/teams').then((m) => m.Teams),
       },
       {
@@ -226,7 +226,7 @@ export const routes: Routes = [
       },
       {
         path: 'faqs',
-        // canActivate: [permissionGuard(['faqs.index'])],
+        canActivate: [roleGuard(['super-admin'])],
         loadComponent: () => import('./features/faq/pages/faqs/faqs').then((m) => m.Faqs),
       },
       {
@@ -235,10 +235,20 @@ export const routes: Routes = [
       },
       {
         path: 'testimonials',
-        // canActivate: [permissionGuard(['testimonials.index'])],
+        canActivate: [roleGuard(['super-admin'])],
         loadComponent: () => import('./features/testimonials/pages/testimonials/testimonials').then((m) => m.Testimonials),
       },
     ],
+  },
+
+  // ── Statut de l'agence (en attente / refusée / bloquée) ────────────
+  {
+    path: 'agence-statut',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./shared/pages/agency-status/agency-status.component').then(
+        (m) => m.AgencyStatusComponent,
+      ),
   },
 
   // ── Erreurs ────────────────────────────────────────────────────────
