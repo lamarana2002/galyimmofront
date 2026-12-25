@@ -188,7 +188,7 @@ export class LocataireDetail implements OnInit, OnDestroy {
 
   sendContactMessage(data: { subject: string; message: string }): void {
     const target = this.locataire();
-    if (!target) return;
+    if (!target?.email) return;
 
     this.contactService
       .sendEmail({ email: target.email, subject: data.subject, body: data.message })

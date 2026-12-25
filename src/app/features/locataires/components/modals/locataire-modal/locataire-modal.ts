@@ -11,6 +11,9 @@ import {
   lucideAlignLeft,
   lucideUpload,
   lucideLoader,
+  lucideCopy,
+  lucideCheck,
+  lucideKeyRound,
 } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 import { ILocataire } from '../../../models/locataire.model';
@@ -18,6 +21,7 @@ import { LocataireService } from '../../../services/locataire.service';
 import {
   CreateLocatairePayload,
   emptyLocataireForm,
+  LocataireCredentials,
   locataireToUpdatePayload,
   UpdateLocatairePayload,
 } from '../../../interfaces/locataire-payload.interface';
@@ -38,6 +42,9 @@ import { GenreEnum } from '../../../../../shared/enums/genre.enum';
       lucideAlignLeft,
       lucideUpload,
       lucideLoader,
+      lucideCopy,
+      lucideCheck,
+      lucideKeyRound,
     }),
   ],
 })
@@ -57,6 +64,12 @@ export class LocataireModal implements OnInit {
   saving = signal(false);
   error = signal<string | null>(null);
   imagePreview = signal<string | null>(null);
+
+  // Identifiants générés quand le locataire est créé sans email (§6) :
+  // affichés une seule fois, le mot de passe n'est plus récupérable ensuite.
+  credentials = signal<LocataireCredentials | null>(null);
+  private createdLocataire: ILocataire | null = null;
+  copied = signal<'login' | 'password' | null>(null);
 
   // ── Genre Enum ─────────────────────────────────────────────────
   genreOptions = [
@@ -80,7 +93,6 @@ export class LocataireModal implements OnInit {
       (f.prenom || '').trim() !== '' &&
       (f.sexe || '').trim() !== '' &&
       (f.telephone || '').trim() !== '' &&
-      (f.email || '').trim() !== '' &&
       (this.isEdit() || (f.description || '').trim() !== '') // description requis seulement en création
     );
   });
@@ -92,6 +104,8 @@ export class LocataireModal implements OnInit {
     this.error.set(null);
     this.imagePreview.set(null);
     this.form.set(emptyLocataireForm());
+    this.credentials.set(null);
+    this.createdLocataire = null;
 
     if (this.locataire) {
       // Mode édition — pré-remplir le formulaire
@@ -133,26 +147,66 @@ export class LocataireModal implements OnInit {
     this.saving.set(true);
     this.error.set(null);
 
-    const obs$ = this.locataire
-      ? this.service.update({ id: this.locataire.id, ...this.form() } as UpdateLocatairePayload)
-      : this.service.create(this.form());
+    const payload = { ...this.form(), email: this.form().email?.trim() || null };
 
-    obs$.pipe(takeUntil(this.destroy$)).subscribe({
-      next: (response) => {
-        this.saving.set(false);
-        this.saved.emit(response.data);
-      },
-      error: (err) => {
-        this.saving.set(false);
-        this.error.set(
-          err?.error?.message ??
-            (this.isEdit() ? 'Erreur lors de la modification.' : 'Erreur lors de la création.'),
-        );
-      },
-    });
+    if (this.locataire) {
+      this.service
+        .update({ id: this.locataire.id, ...payload } as UpdateLocatairePayload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response) => {
+            this.saving.set(false);
+            this.saved.emit(response.data);
+          },
+          error: (err) => {
+            this.saving.set(false);
+            this.error.set(err?.error?.message ?? 'Erreur lors de la modification.');
+          },
+        });
+      return;
+    }
+
+    this.service
+      .create(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.saving.set(false);
+          if (response.credentials) {
+            // Pas d'email : identifiants à remettre à l'agent, à afficher
+            // une seule fois avant de fermer (le mot de passe est perdu ensuite).
+            this.createdLocataire = response.data;
+            this.credentials.set(response.credentials);
+          } else {
+            this.saved.emit(response.data);
+          }
+        },
+        error: (err) => {
+          this.saving.set(false);
+          this.error.set(err?.error?.message ?? 'Erreur lors de la création.');
+        },
+      });
+  }
+
+  async copyToClipboard(value: string, field: 'login' | 'password'): Promise<void> {
+    await navigator.clipboard.writeText(value);
+    this.copied.set(field);
+    setTimeout(() => this.copied.set(null), 2000);
+  }
+
+  acknowledgeCredentials(): void {
+    if (this.createdLocataire) {
+      this.saved.emit(this.createdLocataire);
+    }
   }
 
   close(): void {
+    // Une fois le locataire créé, il n'y a plus rien à "annuler" : fermer
+    // revient à avoir pris connaissance des identifiants.
+    if (this.credentials()) {
+      this.acknowledgeCredentials();
+      return;
+    }
     this.cancel.emit();
   }
 

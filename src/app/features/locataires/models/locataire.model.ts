@@ -21,7 +21,9 @@ export interface ILocataire {
   prenom: string;
   full_name: string;
   telephone: string;
-  email: string;
+  // Facultatif : sans email, le locataire se connecte à l'app mobile
+  // avec son téléphone (front-changes.md §6).
+  email: string | null;
   sexe: string | null;
   description: string | null;
   image: string;

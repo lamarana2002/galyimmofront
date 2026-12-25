@@ -157,7 +157,7 @@ export class Locataires implements OnInit, OnDestroy {
       result = result.filter(l =>
         l.nom.toLowerCase().includes(q)       ||
         l.prenom.toLowerCase().includes(q)    ||
-        l.email.toLowerCase().includes(q)     ||
+        (l.email ?? '').toLowerCase().includes(q) ||
         l.telephone.toLowerCase().includes(q)
       );
     }
