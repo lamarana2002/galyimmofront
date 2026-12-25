@@ -11,7 +11,7 @@ import {
   lucideCheckCircle
 } from '@ng-icons/lucide';
 import { PaymentService } from '../../../features/payments/services/payment.service';
-import { CreatePaymentPayload, PaymentMethod, PaymentStatus } from '../../../features/payments/models/payment.model';
+import { CreateRentPaymentPayload, FacturePayment, PaymentMethod } from '../../../features/payments/models/facture.model';
 
 @Component({
   selector: 'app-payment-modal',
@@ -30,16 +30,17 @@ import { CreatePaymentPayload, PaymentMethod, PaymentStatus } from '../../../fea
   templateUrl: './payment-modal.html',
 })
 export class PaymentModalComponent {
-  @Input() contractId!: string;
+  @Input() contractId!: number;
   @Input() balanceDue: number = 0;
   @Output() close = new EventEmitter<void>();
-  @Output() paymentSuccess = new EventEmitter<void>();
+  @Output() paymentSuccess = new EventEmitter<FacturePayment>();
 
   private fb = inject(FormBuilder);
   private paymentService = inject(PaymentService);
 
   paymentForm: FormGroup;
   isSubmitting = false;
+  errorMessage = '';
 
   methods: { id: PaymentMethod, label: string, icon: string }[] = [
     { id: 'mobile_money_manual', label: 'Mobile Money', icon: 'lucideSmartphone' },
@@ -48,23 +49,13 @@ export class PaymentModalComponent {
     { id: 'cheque', label: 'Chèque', icon: 'lucideCreditCard' }
   ];
 
-  statuses: { id: PaymentStatus, label: string }[] = [
-    { id: 'completed', label: 'Payé & Encaissé' },
-    { id: 'pending', label: 'En attente d\'encaissement (ex: Chèque)' }
-  ];
-
   constructor() {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().substring(0, 10);
-    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().substring(0, 10);
+    const today = new Date().toISOString().substring(0, 10);
 
     this.paymentForm = this.fb.group({
       amount: [0, [Validators.required, Validators.min(1)]],
       method: ['mobile_money_manual', Validators.required],
-      status: ['completed', Validators.required],
-      paid_at: [today.toISOString().substring(0, 10), Validators.required],
-      period_start: [firstDay, Validators.required],
-      period_end: [lastDay, Validators.required],
+      paid_at: [today, Validators.required],
       notes: ['']
     });
   }
@@ -83,20 +74,22 @@ export class PaymentModalComponent {
     if (this.paymentForm.invalid) return;
 
     this.isSubmitting = true;
-    const payload: CreatePaymentPayload = {
+    this.errorMessage = '';
+
+    const payload: CreateRentPaymentPayload = {
       ...this.paymentForm.value,
-      contract_id: this.contractId
+      contract_id: this.contractId,
     };
 
     this.paymentService.createPayment(payload).subscribe({
       next: (res) => {
         this.isSubmitting = false;
-        this.paymentSuccess.emit();
-        this.onClose();
+        this.paymentSuccess.emit(res.data);
       },
       error: (err) => {
-        console.error('Erreur lors du paiement', err);
         this.isSubmitting = false;
+        // Ex: "Le montant versé (…) dépasse le reste dû sur ce bail (…)."
+        this.errorMessage = err?.error?.message ?? 'Erreur lors de l\'enregistrement du paiement.';
       }
     });
   }

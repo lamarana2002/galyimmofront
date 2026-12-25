@@ -65,6 +65,7 @@ import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
+import { FacturePayment } from '../../../payments/models/facture.model';
 
 // Pour la compatibilité avec property-gallery.service.ts
 export type GalleryImage = IUnitGallery;
@@ -515,8 +516,12 @@ export class LocationUnit implements OnInit, OnDestroy {
     this.showPaymentModal.set(false);
   }
 
-  onPaymentSuccess(): void {
-    this.toast.success('Paiement enregistré avec succès.');
+  onPaymentSuccess(payment: FacturePayment): void {
+    this.toast.success(
+      payment.receipt_number
+        ? `Paiement enregistré avec succès. Reçu ${payment.receipt_number}.`
+        : 'Paiement enregistré avec succès.',
+    );
     this.showPaymentModal.set(false);
     this.paymentsTabRef?.reload();
   }

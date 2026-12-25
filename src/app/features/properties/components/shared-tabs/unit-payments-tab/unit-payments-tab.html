@@ -65,15 +65,13 @@
             <span class="text-xs text-primary-400">
               {{ formatPeriod(selectedFacture()!.period_start, selectedFacture()!.period_end) }}
             </span>
-            @if (selectedFacture()!.status === 'completed') {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-100">
-                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Soldée
-              </span>
-            } @else {
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> En cours
-              </span>
-            }
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border"
+              [class]="getStatusBadgeClass(selectedFacture()!.status)"
+            >
+              <span class="w-1.5 h-1.5 rounded-full" [class]="getStatusDotClass(selectedFacture()!.status)"></span>
+              {{ getStatusLabel(selectedFacture()!.status) }}
+            </span>
           </div>
 
           <!-- Liste paiements -->
@@ -160,7 +158,7 @@
               <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   class="h-full rounded-full transition-all duration-500"
-                  [class]="sf.status === 'completed' ? 'bg-green-500' : 'bg-amber-400'"
+                  [class]="getStatusDotClass(sf.status)"
                   [style.width.%]="getProgressPercent(sf)"
                 ></div>
               </div>
@@ -254,11 +252,7 @@
                       {{ formatPeriod(facture.period_start, facture.period_end) }}
                     </p>
                   </div>
-                  @if (facture.status === 'completed') {
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 flex-shrink-0"></span>
-                  } @else {
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse mt-1.5 flex-shrink-0"></span>
-                  }
+                  <span class="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0" [class]="getStatusDotClass(facture.status)"></span>
                 </div>
                 <div class="flex items-center justify-between mt-1.5">
                   <span class="text-[10px] font-semibold text-primary-700">{{ facture.amount | number:'1.0-0' }} GNF</span>

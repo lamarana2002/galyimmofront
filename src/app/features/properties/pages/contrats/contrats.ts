@@ -149,8 +149,8 @@ export class Contrats implements OnInit, OnDestroy {
         iconClass: 'text-secondary-700',
       },
       {
-        label: 'Total impayé',
-        value: all.reduce((sum, location) => sum + (location.financial_summary?.balance_due ?? 0), 0),
+        label: 'Total en retard',
+        value: all.reduce((sum, location) => sum + (location.financial_summary?.overdue ?? 0), 0),
         icon: 'lucideAlertTriangle',
         bgClass: 'bg-red-100',
         iconClass: 'text-red-600',
