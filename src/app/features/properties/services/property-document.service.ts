@@ -169,8 +169,7 @@ export class PropertyDocumentService {
    * Télécharge un fichier
    */
   download(id: number): Observable<Blob> {
-    // Assuming a shared download endpoint, otherwise need context
-    return this.http.get(`${BASE_URL}/documents/${id}/download`, {
+    return this.http.get(`${this.baseUrl}/${id}/download`, {
       responseType: 'blob',
     });
   }
@@ -183,7 +182,10 @@ export class PropertyDocumentService {
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
-        window.URL.revokeObjectURL(url);
+        // Révoquer trop tôt casse l'ouverture : window.open navigue de
+        // façon asynchrone, il faut laisser le temps au nouvel onglet de
+        // charger le blob avant de libérer l'URL.
+        setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
       },
       error: () => {},
     });
