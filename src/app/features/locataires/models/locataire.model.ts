@@ -3,7 +3,8 @@ import { PropertyModel } from "../../properties/models/property.model";
 import { ILocationUnit } from "../../properties/models/location-unit.model";
 
 // Résumé d'une location tel que renvoyé par GET /locataires/{id}.
-// status est une chaîne libre (ex: "en cours"), pas un LocationStatusEnum.
+// status reflète la vraie valeur de Location.status (LocationStatusEnum.ACTIVE),
+// ou 'terminated' si le contrat est archivé.
 export interface ILocataireLocationSummary {
   id: number;
   property_id: number;

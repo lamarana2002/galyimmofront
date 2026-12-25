@@ -1,6 +1,6 @@
 export enum StructureStatus {
-    APPROUVED = 'approuve',
-    REJECTED = 'rejete',
-    PENDING = 'en attente',
-    SUSPENDED = 'bloquer'
+    APPROUVED = 'approved',
+    REJECTED = 'rejected',
+    PENDING = 'pending',
+    SUSPENDED = 'blocked'
 }

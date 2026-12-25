@@ -18,7 +18,7 @@ import { Pagination } from '../../../../shared/components/pagination/pagination'
 import { formatPaymentPeriod, getPaymentMethodLabel } from '../../utils/payment.utils';
 import { PaymentDetailDrawer } from '../../../properties/components/shared-tabs/unit-payments-tab/payment-detail-drawer';
 
-type PaymentStatus = 'completed' | 'pending';
+type PaymentStatus = 'validated' | 'pending' | 'rejected';
 type StatusFilter = 'all' | PaymentStatus;
 
 // Un paiement réel d'une facture (payments[]), avec le contexte de sa
@@ -72,8 +72,9 @@ export class PaymentsListComponent implements OnInit {
 
   readonly statusFilters: { label: string; value: StatusFilter }[] = [
     { label: 'Tous', value: 'all' },
-    { label: 'Encaissés', value: 'completed' },
+    { label: 'Encaissés', value: 'validated' },
     { label: 'En attente', value: 'pending' },
+    { label: 'Rejetés', value: 'rejected' },
   ];
 
   readonly months = [

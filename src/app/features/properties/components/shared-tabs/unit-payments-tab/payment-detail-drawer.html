@@ -38,15 +38,20 @@
     <!-- Statut -->
     <div class="flex items-center justify-between bg-white border border-gray-100 rounded-xl px-4 py-3">
       <span class="text-xs text-primary-400 font-medium">Statut</span>
-      @if (payment().status === 'completed') {
+      @if (payment().status === 'validated') {
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-green-50 text-green-700 border border-green-100">
           <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
           Encaissé
         </span>
-      } @else {
+      } @else if (payment().status === 'pending') {
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
           En attente
+        </span>
+      } @else {
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-100">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          Rejeté
         </span>
       }
     </div>

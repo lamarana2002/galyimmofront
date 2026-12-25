@@ -32,7 +32,7 @@ export interface FacturePayment {
   allocated_amount: number;
   method: string;
   paid_at: string;
-  status: 'completed' | 'pending';
+  status: 'validated' | 'pending' | 'rejected';
   receipt_number: string | null;
   receipt_url: string | null;
   notes: string | null;

@@ -146,7 +146,7 @@
                             class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border"
                             [class]="getLocationBadgeClass(loc.status)"
                           >
-                            {{ loc.status }}
+                            {{ getLocationStatusLabel(loc.status) }}
                           </span>
                         </div>
                         <p class="text-[11px] text-primary-400 mt-0.5">

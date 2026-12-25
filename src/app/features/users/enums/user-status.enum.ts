@@ -1,5 +1,5 @@
 export enum UserStatus {
-    ACTIVE = 'actif',
-    SUSPENDED = 'suspendu',
-    REJECTED = 'rejete',
+    ACTIVE = 'active',
+    SUSPENDED = 'suspended',
+    REJECTED = 'rejected',
 }
