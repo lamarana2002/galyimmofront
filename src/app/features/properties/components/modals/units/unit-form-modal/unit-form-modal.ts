@@ -41,15 +41,17 @@ import { PropertyTypeModel } from '../../../../models/property-type.model';
 const MODEL_3D_EXTENSIONS = ['glb', 'gltf'];
 const MODEL_3D_MAX_BYTES = 51200 * 1024;
 
+// « Loué » ne se choisit jamais à la main : il est posé à la signature d'un
+// bail et retiré à la résiliation (front-changes.md §5.2) — il n'apparaît
+// donc dans aucune liste de statuts modifiables, à la création ou à l'édition.
 const ALL_STATUSES = [
   { value: PropertyStatusEnum.AVAILABLE, label: 'Disponible' },
-  { value: PropertyStatusEnum.RENTED, label: 'Loué' },
   { value: PropertyStatusEnum.UNDER_RENOVATION, label: 'En travaux' },
   { value: PropertyStatusEnum.FOR_SALE, label: 'En vente' },
   { value: PropertyStatusEnum.SOLD, label: 'Vendu' },
 ];
 
-// « Loué » et « Vendu » résultent d'un contrat / d'une vente : pas choisissables à la création
+// « Vendu » résulte d'une vente : pas choisissable à la création
 const CREATABLE_STATUSES = new Set([
   PropertyStatusEnum.AVAILABLE,
   PropertyStatusEnum.UNDER_RENOVATION,
@@ -101,9 +103,16 @@ export class UnitFormModal implements OnInit, OnDestroy {
   // Types utilisables pour une unité (ne peuvent pas eux-mêmes contenir des unités)
   unitTypeOptions = computed(() => this.propertyTypes().filter(t => !t.can_have_units));
 
-  statusOptions = computed(() =>
-    this.editingUnit() ? ALL_STATUSES : ALL_STATUSES.filter(s => CREATABLE_STATUSES.has(s.value))
-  );
+  // Une unité louée suit le bail en cours : tout changement de statut est
+  // rejeté par le back (422) tant qu'elle est louée (§5.2).
+  isCurrentlyRented = computed(() => this.editingUnit()?.status === PropertyStatusEnum.RENTED);
+
+  statusOptions = computed(() => {
+    if (this.isCurrentlyRented()) {
+      return [{ value: PropertyStatusEnum.RENTED, label: 'Loué' }];
+    }
+    return this.editingUnit() ? ALL_STATUSES : ALL_STATUSES.filter(s => CREATABLE_STATUSES.has(s.value));
+  });
 
   // Computed (lecture seule) pour le template HTML
   unitForm = this._unitForm.asReadonly();
