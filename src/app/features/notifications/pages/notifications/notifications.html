@@ -1,7 +1,11 @@
 <div class="flex h-[calc(100vh-64px)] overflow-hidden bg-white">
   
   <!-- BARRE LATERALE: LISTE -->
-  <div class="w-full md:w-[400px] flex-shrink-0 border-r border-gray-200 flex flex-col bg-slate-50/30">
+  <div
+    class="w-full md:w-[400px] flex-shrink-0 border-r border-gray-200 flex-col bg-slate-50/30 md:flex"
+    [class.hidden]="!!selectedNotification()"
+    [class.flex]="!selectedNotification()"
+  >
     
     <!-- Header Sidebar -->
     <div class="p-4 bg-white border-b border-gray-200">
@@ -11,6 +15,7 @@
           (click)="markAllRead()"
           class="p-2 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-full transition-all"
           title="Tout marquer comme lu"
+          aria-label="Tout marquer comme lu"
         >
           <ng-icon name="lucideCheck" size="20"></ng-icon>
         </button>
@@ -114,12 +119,23 @@
   </div>
 
   <!-- ZONE DE DETAIL -->
-  <div class="flex-1 flex flex-col bg-white overflow-hidden">
+  <div
+    class="flex-1 flex-col bg-white overflow-hidden md:flex"
+    [class.hidden]="!selectedNotification()"
+    [class.flex]="!!selectedNotification()"
+  >
     @if (selectedNotification()) {
       <!-- Header Detail -->
-      <div class="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-slate-50/20">
-        <div class="flex items-center gap-4">
-          <div 
+      <div class="px-4 sm:px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-slate-50/20">
+        <div class="flex items-center gap-4 min-w-0">
+          <button
+            (click)="backToList()"
+            class="md:hidden p-2 -ml-2 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-full transition-all flex-shrink-0"
+            aria-label="Retour à la liste"
+          >
+            <ng-icon name="lucideArrowLeft" size="20"></ng-icon>
+          </button>
+          <div
             class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
             [class]="getCategoryClass(selectedNotification()?.type || 'system')"
           >
@@ -143,7 +159,7 @@
         </div>
         
         <div class="flex items-center gap-2">
-          <button class="p-2 text-primary-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+          <button class="p-2 text-primary-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all" aria-label="Supprimer la notification">
             <ng-icon name="lucideTrash2" size="18"></ng-icon>
           </button>
         </div>
