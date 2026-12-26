@@ -4,5 +4,6 @@ export interface CreateLocationPayload {
   interval:           number;
   methode_payement:   string;
   date_location:      string;
+  montant_recu:       number;
   description?:       string;
 }
