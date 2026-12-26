@@ -13,6 +13,7 @@ import {
 import { ILocationUnit } from '../../../models/location-unit.model';
 import { LocationStatusEnum } from '../../../enums/location-status.enum';
 import { LocationHelper } from '../../../utils/location.utils';
+import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
 
 @Component({
   selector: 'app-unit-side-panel',
@@ -75,6 +76,6 @@ export class UnitSidePanel {
   });
 
   getInitials(prenom: string, nom: string): string {
-    return `${prenom?.[0] ?? ''}${nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${prenom ?? ''} ${nom ?? ''}`);
   }
 }
