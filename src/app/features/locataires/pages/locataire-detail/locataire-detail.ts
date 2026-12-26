@@ -29,6 +29,7 @@ import { LocataireModal } from '../../components/modals/locataire-modal/locatair
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
+import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { getInitials } from '../../../structures/utils/structure.utils';
 
 @Component({
@@ -37,6 +38,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
   imports: [
     CommonModule,
     DatePipe,
+    LoadingComponent,
     DecimalPipe,
     RouterLink,
     NgIconComponent,

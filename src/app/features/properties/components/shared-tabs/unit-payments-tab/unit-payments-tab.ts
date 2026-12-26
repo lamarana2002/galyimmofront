@@ -37,11 +37,13 @@ import {
 import { PaymentDetailDrawer } from './payment-detail-drawer';
 import { PaymentModalComponent } from '../../../../../shared/components/payment-modal/payment-modal';
 import { ToastService } from '../../../../../shared/services/toast.service';
+import { LoadingComponent } from '../../../../../shared/components/loading/loading';
+import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-unit-payments-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, PaymentModalComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, PaymentModalComponent, LoadingComponent, EmptyStateComponent],
   providers: [
     provideIcons({
       lucidePlus,

@@ -66,6 +66,7 @@ import { RenewLocationModal } from '../../../../shared/components/renew-location
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
 import { FacturePayment } from '../../../payments/models/facture.model';
+import { getInitials as getInitialsFromName } from '../../../structures/utils/structure.utils';
 
 // Pour la compatibilité avec property-gallery.service.ts
 export type GalleryImage = IUnitGallery;
@@ -259,7 +260,7 @@ export class LocationUnit implements OnInit, OnDestroy {
   }
 
   getInitials(nom: string, prenom: string): string {
-    return `${prenom?.[0] ?? ''}${nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${prenom ?? ''} ${nom ?? ''}`);
   }
 
   // ── Actions ───────────────────────────────────────────────────

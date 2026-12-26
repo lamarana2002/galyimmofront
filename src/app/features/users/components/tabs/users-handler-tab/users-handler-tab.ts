@@ -22,6 +22,7 @@ import { Pagination }             from '../../../../../shared/components/paginat
 import { LoadingComponent }       from '../../../../../shared/components/loading/loading';
 import { EmptyStateComponent }    from '../../../../../shared/components/empty-state/empty-state';
 import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog';
+import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
 
 @Component({
   selector: 'app-users-handler-tab',
@@ -191,7 +192,7 @@ export class UsersHandlerTab implements OnInit, OnDestroy {
 
   // ── Helpers ───────────────────────────────────────────────────
   getInitials(u: UserModel): string {
-    return `${u.prenom?.[0] ?? ''}${u.nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${u.prenom ?? ''} ${u.nom ?? ''}`);
   }
 
   getStatusClass(status: string): string {

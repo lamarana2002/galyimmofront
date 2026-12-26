@@ -6,12 +6,12 @@
     <div
       class="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200 rounded-t-2xl flex-shrink-0">
       <h3 class="font-bold text-primary-900 flex items-center gap-2">
-        <ng-icon [name]="editingStructure() ? 'lucidePencil' : 'lucidePlus'" size="18"
+        <ng-icon [name]="editingStructure() ? 'lucidePencil' : 'lucidePlus'" size="20"
           class="text-secondary-500"></ng-icon>
         {{ modalTitle() }}
       </h3>
-      <button (click)="closeModal()" class="p-1.5 hover:bg-gray-200 rounded-lg transition-all text-primary-400">
-        <ng-icon name="lucideX" size="18"></ng-icon>
+      <button (click)="closeModal()" class="p-1.5 hover:bg-gray-200 rounded-lg transition text-primary-400">
+        <ng-icon name="lucideX" size="20"></ng-icon>
       </button>
     </div>
 
@@ -31,7 +31,7 @@
                 Nom de la structure <span class="text-red-500">*</span>
               </label>
               <input [(ngModel)]="form().name" type="text" placeholder="Ex: Agence ImmoPro"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 [class.border-red-300]="errors['name']" />
               @if (errors['name']) { <p class="text-red-500 text-[10px] mt-1">{{ errors['name'] }}</p> }
             </div>
@@ -41,7 +41,7 @@
                 Type de Plan <span class="text-red-500">*</span>
               </label>
               <select [(ngModel)]="form().plan"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white">
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100">
                 <option [value]="StructurePlanType.FREEMIUM">Freemium (Gratuit)</option>
                 <option [value]="StructurePlanType.PREMIUM">Premium (Payant)</option>
               </select>
@@ -62,19 +62,19 @@
                 <ng-icon name="lucideGlobe" size="12" class="mr-1"></ng-icon> Site Web
               </label>
               <input [(ngModel)]="form().web_site" type="url" placeholder="https://mon-agence.com"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-primary-600 mb-1.5 flex items-center gap-1">
                 Facebook
               </label>
               <input [(ngModel)]="form().facebook" type="url" placeholder="Lien de la page Facebook"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
             </div>
             <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-primary-600 mb-1.5">Description (Optionnel)</label>
               <textarea [(ngModel)]="form().description" rows="3" placeholder="Décrivez votre structure..."
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none"></textarea>
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none focus:ring-2 focus:ring-secondary-100"></textarea>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@
                   <input type="file" (change)="onFileSelected($event, 'logo')" accept="image/*" class="hidden"
                     #logoInput />
                   <button type="button" (click)="logoInput.click()"
-                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-all shadow-sm">
+                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition shadow-sm">
                     Choisir un logo
                   </button>
                 </div>
@@ -130,7 +130,7 @@
                   <input type="file" (change)="onFileSelected($event, 'cover')" accept="image/*" class="hidden"
                     #coverInput />
                   <button type="button" (click)="coverInput.click()"
-                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-all shadow-sm">
+                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition shadow-sm">
                     Choisir une couverture
                   </button>
                 </div>
@@ -147,11 +147,11 @@
     <div
       class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3 flex-shrink-0 bg-white rounded-b-2xl">
       <button (click)="closeModal()"
-        class="px-5 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all">
+        class="px-5 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition">
         Annuler
       </button>
       <button (click)="save()" [disabled]="isSaving()"
-        class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+        class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed">
         <ng-icon name="lucideSave" size="16"></ng-icon>
         {{ isSaving() ? 'Enregistrement...' : editingStructure() ? 'Enregistrer modifs' : 'Créer la structure' }}
       </button>

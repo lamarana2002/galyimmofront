@@ -91,6 +91,7 @@ import { LocationService } from '../../services/location.service';
 import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
+import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
 @Component({
   selector: 'app-property-detail',
@@ -102,6 +103,7 @@ import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit
     NgIconComponent,
     DecimalPipe,
     UnitFormModal,
+    LoadingComponent,
     AddPropertyModal,
     CreateLocationModal,
     ConfirmDialogComponent,

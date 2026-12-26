@@ -22,19 +22,19 @@
     <div class="px-6 pb-0">
       <div class="flex gap-1">
         <button (click)="setActiveTab('infos')"
-          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap"
           [class]="activeTab() === 'infos'
             ? 'border-secondary-500 text-secondary-600 font-semibold'
             : 'border-transparent text-primary-400 hover:text-primary-700 hover:bg-primary-50'">
-          <ng-icon name="lucideUser" size="15" [class]="activeTab() === 'infos' ? 'text-secondary-500' : ''"></ng-icon>
+          <ng-icon name="lucideUser" size="16" [class]="activeTab() === 'infos' ? 'text-secondary-500' : ''"></ng-icon>
           Informations personnelles
         </button>
         <button (click)="setActiveTab('security')"
-          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap"
           [class]="activeTab() === 'security'
             ? 'border-secondary-500 text-secondary-600 font-semibold'
             : 'border-transparent text-primary-400 hover:text-primary-700 hover:bg-primary-50'">
-          <ng-icon name="lucideShieldCheck" size="15" [class]="activeTab() === 'security' ? 'text-secondary-500' : ''"></ng-icon>
+          <ng-icon name="lucideShieldCheck" size="16" [class]="activeTab() === 'security' ? 'text-secondary-500' : ''"></ng-icon>
           Sécurité
         </button>
       </div>
@@ -57,7 +57,7 @@
               <div class="w-24 h-24 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-gray-100">
                 <img [src]="getAvatarUrl()" [alt]="currentUser()?.nom" class="w-full h-full object-cover" />
               </div>
-              <label for="avatar-upload" class="absolute -bottom-2 -right-2 w-8 h-8 bg-secondary-500 text-white rounded-lg flex items-center justify-center cursor-pointer hover:bg-secondary-600 transition-all shadow-lg hover:scale-110 active:scale-95">
+              <label for="avatar-upload" class="absolute -bottom-2 -right-2 w-8 h-8 bg-secondary-500 text-white rounded-lg flex items-center justify-center cursor-pointer hover:bg-secondary-600 transition shadow-lg hover:scale-110 active:scale-95">
                 <ng-icon name="lucideCamera" size="14"></ng-icon>
                 <input id="avatar-upload" type="file" class="hidden" (change)="onAvatarSelected($event)" accept="image/*">
               </label>
@@ -137,14 +137,14 @@
                   <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Téléphone</label>
                   <div class="relative">
                     <ng-icon name="lucidePhone" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                    <input type="tel" [(ngModel)]="profileForm().telephone" name="telephone" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400" placeholder="+224 000 00 00 00">
+                    <input type="tel" [(ngModel)]="profileForm().telephone" name="telephone" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100" placeholder="+224 000 00 00 00">
                   </div>
                 </div>
 
                 <!-- Genre -->
                 <div class="space-y-1.5">
                   <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Genre</label>
-                  <select [(ngModel)]="profileForm().genre" name="genre" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white">
+                  <select [(ngModel)]="profileForm().genre" name="genre" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100">
                     <option value="Masculin">Masculin</option>
                     <option value="Feminin">Féminin</option>
                   </select>
@@ -155,7 +155,7 @@
                   <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Pays</label>
                   <div class="relative">
                     <ng-icon name="lucideGlobe" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                    <input type="text" [(ngModel)]="profileForm().pays" name="pays" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400" placeholder="Ex: Guinée">
+                    <input type="text" [(ngModel)]="profileForm().pays" name="pays" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100" placeholder="Ex: Guinée">
                   </div>
                 </div>
               </div>
@@ -165,18 +165,18 @@
                 <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Adresse complète</label>
                 <div class="relative">
                   <ng-icon name="lucideMapPin" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                  <input type="text" [(ngModel)]="profileForm().adresse" name="adresse" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400" placeholder="Numéro, rue, quartier...">
+                  <input type="text" [(ngModel)]="profileForm().adresse" name="adresse" class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100" placeholder="Numéro, rue, quartier...">
                 </div>
               </div>
 
               <!-- Description -->
               <div class="space-y-1.5">
                 <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Bio / Description</label>
-                <textarea [(ngModel)]="profileForm().description" name="description" rows="3" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none" placeholder="Décrivez votre rôle ou votre expérience..."></textarea>
+                <textarea [(ngModel)]="profileForm().description" name="description" rows="3" class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none focus:ring-2 focus:ring-secondary-100" placeholder="Décrivez votre rôle ou votre expérience..."></textarea>
               </div>
 
               <div class="flex justify-end pt-4">
-                <button type="submit" [disabled]="isLoading()" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all shadow-md disabled:opacity-50">
+                <button type="submit" [disabled]="isLoading()" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition shadow-md disabled:opacity-50">
                   @if (isLoading()) {
                     <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                     Enregistrement...
@@ -204,7 +204,7 @@
                 <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Mot de passe actuel</label>
                 <div class="relative">
                   <ng-icon name="lucideLock" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                  <input [type]="showPasswords().current ? 'text' : 'password'" [(ngModel)]="passwordForm().current_password" name="current_password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm" placeholder="••••••••">
+                  <input [type]="showPasswords().current ? 'text' : 'password'" [(ngModel)]="passwordForm().current_password" name="current_password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm focus:ring-2 focus:ring-secondary-100" placeholder="••••••••">
                   <button type="button" (click)="togglePasswordVisibility('current')" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-300 hover:text-primary-600">
                     <ng-icon [name]="showPasswords().current ? 'lucideEyeOff' : 'lucideEye'" size="16"></ng-icon>
                   </button>
@@ -218,7 +218,7 @@
                 <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Nouveau mot de passe</label>
                 <div class="relative">
                   <ng-icon name="lucideLock" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                  <input [type]="showPasswords().new ? 'text' : 'password'" [(ngModel)]="passwordForm().password" name="password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm" placeholder="Minimum 8 caractères">
+                  <input [type]="showPasswords().new ? 'text' : 'password'" [(ngModel)]="passwordForm().password" name="password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm focus:ring-2 focus:ring-secondary-100" placeholder="Minimum 8 caractères">
                   <button type="button" (click)="togglePasswordVisibility('new')" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-300 hover:text-primary-600">
                     <ng-icon [name]="showPasswords().new ? 'lucideEyeOff' : 'lucideEye'" size="16"></ng-icon>
                   </button>
@@ -230,7 +230,7 @@
                 <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Confirmer le nouveau mot de passe</label>
                 <div class="relative">
                   <ng-icon name="lucideLock" class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300" size="14"></ng-icon>
-                  <input [type]="showPasswords().confirm ? 'text' : 'password'" [(ngModel)]="passwordForm().password_confirmation" name="confirm_password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm" placeholder="Répéter le mot de passe">
+                  <input [type]="showPasswords().confirm ? 'text' : 'password'" [(ngModel)]="passwordForm().password_confirmation" name="confirm_password" class="w-full pl-10 pr-12 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 shadow-sm focus:ring-2 focus:ring-secondary-100" placeholder="Répéter le mot de passe">
                   <button type="button" (click)="togglePasswordVisibility('confirm')" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-300 hover:text-primary-600">
                     <ng-icon [name]="showPasswords().confirm ? 'lucideEyeOff' : 'lucideEye'" size="16"></ng-icon>
                   </button>
@@ -238,7 +238,7 @@
               </div>
 
               <div class="pt-4">
-                <button type="submit" [disabled]="isPasswordLoading() || !passwordForm().current_password || !passwordForm().password" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition-all shadow-md disabled:opacity-50">
+                <button type="submit" [disabled]="isPasswordLoading() || !passwordForm().current_password || !passwordForm().password" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition shadow-md disabled:opacity-50">
                   @if (isPasswordLoading()) {
                     <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                     Mise à jour...

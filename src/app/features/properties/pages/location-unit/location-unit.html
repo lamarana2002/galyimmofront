@@ -26,7 +26,7 @@
           <div
             class="w-12 h-12 rounded-xl bg-primary-800 flex items-center justify-center flex-shrink-0 shadow-sm"
           >
-            <ng-icon name="lucideLayoutGrid" size="22" class="text-white"></ng-icon>
+            <ng-icon name="lucideLayoutGrid" size="20" class="text-white"></ng-icon>
           </div>
 
           <div>
@@ -61,19 +61,19 @@
             <div class="flex items-center gap-3 mt-0.5 text-xs text-primary-400">
               @if (unite()?.floor !== null && unite()?.floor !== undefined) {
                 <span class="flex items-center gap-1">
-                  <ng-icon name="lucideLayers" size="11"></ng-icon>
+                  <ng-icon name="lucideLayers" size="12"></ng-icon>
                   Étage {{ unite()?.floor }}
                 </span>
               }
               @if (unite()?.surface) {
                 <span class="flex items-center gap-1">
-                  <ng-icon name="lucideRuler" size="11"></ng-icon>
+                  <ng-icon name="lucideRuler" size="12"></ng-icon>
                   {{ unite()?.surface }} m²
                 </span>
               }
               @if (unite()?.rooms) {
                 <span class="flex items-center gap-1">
-                  <ng-icon name="lucideHome" size="11"></ng-icon>
+                  <ng-icon name="lucideHome" size="12"></ng-icon>
                   {{ unite()?.rooms }} pièce(s)
                 </span>
               }
@@ -85,16 +85,16 @@
         <div class="flex items-center gap-2">
           <button
             (click)="openEditUnit()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition"
           >
-            <ng-icon name="lucidePencil" size="13"></ng-icon>
+            <ng-icon name="lucidePencil" size="14"></ng-icon>
             Modifier
           </button>
           <button
             (click)="confirmDeleteUnit()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-500 bg-white hover:bg-red-50 border border-gray-200 rounded-xl transition-all"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-500 bg-white hover:bg-red-50 border border-gray-200 rounded-xl transition"
           >
-            <ng-icon name="lucideTrash2" size="13"></ng-icon>
+            <ng-icon name="lucideTrash2" size="14"></ng-icon>
             Supprimer
           </button>
         </div>
@@ -151,7 +151,7 @@
           @for (tab of tabs; track tab.key) {
             <button
               (click)="setActiveTab(tab.key)"
-              class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap"
+              class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap"
               [class]="
                 activeTab === tab.key
                   ? 'border-secondary-500 text-secondary-600 font-semibold'
@@ -160,7 +160,7 @@
             >
               <ng-icon
                 [name]="tab.icon"
-                size="15"
+                size="16"
                 [class]="activeTab === tab.key ? 'text-secondary-500' : ''"
               >
               </ng-icon>
@@ -186,7 +186,7 @@
               <p
                 class="text-xs font-bold text-primary-400 uppercase tracking-wider flex items-center gap-2 mb-4"
               >
-                <ng-icon name="lucideHome" size="13"></ng-icon>
+                <ng-icon name="lucideHome" size="14"></ng-icon>
                 Caractéristiques
               </p>
               <div class="space-y-3">
@@ -230,7 +230,7 @@
                     <div
                       class="w-7 h-7 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0"
                     >
-                      <ng-icon [name]="row.icon" size="13" class="text-primary-500"></ng-icon>
+                      <ng-icon [name]="row.icon" size="14" class="text-primary-500"></ng-icon>
                     </div>
                     <div class="flex items-center justify-between flex-1">
                       <span class="text-xs text-primary-400">{{ row.label }}</span>
@@ -257,7 +257,7 @@
                 >
                   <ng-icon
                     name="lucideKey"
-                    size="18"
+                    size="20"
                     class="text-primary-600 flex-shrink-0"
                   ></ng-icon>
                   <div>
@@ -277,7 +277,7 @@
               >
                 <ng-icon
                   [name]="unite()?.is_active ? 'lucideCheckCircle' : 'lucideXCircle'"
-                  size="18"
+                  size="20"
                   [class]="unite()?.is_active ? 'text-green-600' : 'text-red-500'"
                   class="flex-shrink-0"
                 >

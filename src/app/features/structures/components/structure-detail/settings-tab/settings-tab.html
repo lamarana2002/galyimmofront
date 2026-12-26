@@ -2,7 +2,7 @@
   <!-- COLONNE GAUCHE : Informations générales -->
   <div class="bg-gray-50 rounded-xl p-5 border border-gray-100">
     <p class="text-xs font-bold text-primary-400 uppercase tracking-wider flex items-center gap-2 mb-4">
-      <ng-icon name="lucideInfo" size="13"></ng-icon> Informations générales
+      <ng-icon name="lucideInfo" size="14"></ng-icon> Informations générales
     </p>
     
     <div class="space-y-4">
@@ -10,7 +10,7 @@
       @for (row of generalInfoRows(); track row.label) {
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
-            <ng-icon [name]="row.icon" size="13" class="text-primary-600"></ng-icon>
+            <ng-icon [name]="row.icon" size="14" class="text-primary-600"></ng-icon>
           </div>
           <div>
             <p class="text-[10px] text-primary-400">{{ row.label }}</p>
@@ -22,7 +22,7 @@
       <!-- Plan avec bouton de changement -->
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
-          <ng-icon name="lucideCrown" size="13" class="text-secondary-500"></ng-icon>
+          <ng-icon name="lucideCrown" size="14" class="text-secondary-500"></ng-icon>
         </div>
         <div class="flex-1">
           <p class="text-[10px] text-primary-400">Plan</p>
@@ -32,7 +32,7 @@
             </span>
             <button
               (click)="openChangePlan()"
-              class="text-[10px] font-semibold text-secondary-600 hover:text-secondary-700 hover:underline transition-all"
+              class="text-[10px] font-semibold text-secondary-600 hover:text-secondary-700 hover:underline transition"
             >
               Changer
             </button>
@@ -44,7 +44,7 @@
       @if (hasDescription()) {
         <div class="flex items-start gap-3">
           <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-            <ng-icon name="lucideAlignLeft" size="13" class="text-primary-600"></ng-icon>
+            <ng-icon name="lucideAlignLeft" size="14" class="text-primary-600"></ng-icon>
           </div>
           <div>
             <p class="text-[10px] text-primary-400">Description</p>
@@ -57,7 +57,7 @@
       @if (structure.plan === StructurePlanType.PREMIUM && planDaysLeft > 0) {
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
-            <ng-icon name="lucideCalendar" size="13" class="text-primary-600"></ng-icon>
+            <ng-icon name="lucideCalendar" size="14" class="text-primary-600"></ng-icon>
           </div>
           <div>
             <p class="text-[10px] text-primary-400">Fin du plan</p>
@@ -71,14 +71,14 @@
   <!-- COLONNE DROITE : Liens & contact -->
   <div class="bg-gray-50 rounded-xl p-5 border border-gray-100">
     <p class="text-xs font-bold text-primary-400 uppercase tracking-wider flex items-center gap-2 mb-4">
-      <ng-icon name="lucideLink" size="13"></ng-icon> Liens & contact
+      <ng-icon name="lucideLink" size="14"></ng-icon> Liens & contact
     </p>
     
     <div class="space-y-4">
       <!-- Site web -->
       <div class="flex items-start gap-3">
         <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-          <ng-icon name="lucideGlobe" size="13" class="text-primary-600"></ng-icon>
+          <ng-icon name="lucideGlobe" size="14" class="text-primary-600"></ng-icon>
         </div>
         <div>
           <p class="text-[10px] text-primary-400">Site web</p>
@@ -99,7 +99,7 @@
       <!-- Facebook -->
       <div class="flex items-start gap-3">
         <div class="w-8 h-8 bg-white border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-          <ng-icon name="lucideFacebook" size="13" class="text-blue-600"></ng-icon>
+          <ng-icon name="lucideFacebook" size="14" class="text-blue-600"></ng-icon>
         </div>
         <div>
           <p class="text-[10px] text-primary-400">Facebook</p>

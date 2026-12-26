@@ -16,6 +16,7 @@ import { StructureModel }           from '../../../../structures/models/structur
 import { ProfileService }           from '../../../../../core/auth/services/profile.service';
 import { ToastService }             from '../../../../../shared/services/toast.service';
 import { UpdateStructurePayload }   from '../../../../structures/interfaces/update-structure-payload.interface';
+import { EmptyStateComponent }      from '../../../../../shared/components/empty-state/empty-state';
 
 interface AgenceForm {
   name:        string;
@@ -29,7 +30,7 @@ interface AgenceForm {
 @Component({
   selector: 'app-agence-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, EmptyStateComponent],
   templateUrl: './agence-tab.html',
   viewProviders: [provideIcons({
     lucideBuilding2, lucideSave, lucideLoader, lucideUpload,

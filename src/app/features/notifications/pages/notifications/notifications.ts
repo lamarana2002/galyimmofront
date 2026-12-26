@@ -117,6 +117,10 @@ export class Notifications implements OnInit {
     }
   }
 
+  backToList(): void {
+    this.selectedNotification.set(null);
+  }
+
   markAsRead(n: NotificationModel): void {
     const id = n.id;
     this.service.markAsRead(id).subscribe({

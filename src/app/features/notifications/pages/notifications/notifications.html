@@ -1,7 +1,11 @@
 <div class="flex h-[calc(100vh-64px)] overflow-hidden bg-white">
   
   <!-- BARRE LATERALE: LISTE -->
-  <div class="w-full md:w-[400px] flex-shrink-0 border-r border-gray-200 flex flex-col bg-slate-50/30">
+  <div
+    class="w-full md:w-[400px] flex-shrink-0 border-r border-gray-200 flex-col bg-slate-50/30 md:flex"
+    [class.hidden]="!!selectedNotification()"
+    [class.flex]="!selectedNotification()"
+  >
     
     <!-- Header Sidebar -->
     <div class="p-4 bg-white border-b border-gray-200">
@@ -9,8 +13,9 @@
         <h1 class="text-xl font-extrabold text-primary-900 tracking-tight">Notifications</h1>
         <button 
           (click)="markAllRead()"
-          class="p-2 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-full transition-all"
+          class="p-2 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-full transition"
           title="Tout marquer comme lu"
+          aria-label="Tout marquer comme lu"
         >
           <ng-icon name="lucideCheck" size="20"></ng-icon>
         </button>
@@ -28,7 +33,7 @@
           (ngModelChange)="onSearchChange($event)"
           type="text"
           placeholder="Rechercher..."
-          class="w-full rounded-xl border border-gray-100 bg-gray-50 px-10 py-2.5 text-sm text-primary-900 focus:border-secondary-400 focus:bg-white focus:outline-none transition-all"
+          class="w-full rounded-xl border border-gray-100 bg-gray-50 px-10 py-2.5 text-sm text-primary-900 focus:border-secondary-400 focus:bg-white focus:outline-none transition focus:ring-2 focus:ring-secondary-100"
         />
       </div>
 
@@ -36,14 +41,14 @@
         <div class="flex gap-2 p-1 bg-gray-100 rounded-xl">
         <button
           (click)="setFilter('all')"
-          class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all"
+          class="flex-1 py-1.5 text-xs font-bold rounded-lg transition"
           [class]="filter() === 'all' ? 'bg-white text-primary-900 shadow-sm' : 'text-primary-400 hover:text-primary-600'"
         >
           Toutes
         </button>
         <button
           (click)="setFilter('unread')"
-          class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5"
+          class="flex-1 py-1.5 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5"
           [class]="filter() === 'unread' ? 'bg-white text-primary-900 shadow-sm' : 'text-primary-400 hover:text-primary-600'"
         >
           Non lues
@@ -62,19 +67,13 @@
           <p class="text-xs text-primary-400 font-medium italic">Chargement...</p>
         </div>
       } @else if (filteredNotifications().length === 0) {
-        <div class="p-8 text-center">
-          <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-            <ng-icon name="lucideInbox" size="32"></ng-icon>
-          </div>
-          <p class="text-sm font-semibold text-primary-800">Aucune notification</p>
-          <p class="text-xs text-primary-400 mt-1">Plateforme à jour.</p>
-        </div>
+        <app-empty-state icon="lucideInbox" title="Aucune notification" subtitle="Plateforme à jour." />
       } @else {
         <div class="divide-y divide-gray-100/50">
           @for (n of filteredNotifications(); track n.id) {
             <div 
               (click)="selectNotification(n)"
-              class="group relative p-4 cursor-pointer transition-all hover:bg-white flex gap-4"
+              class="group relative p-4 cursor-pointer transition hover:bg-white flex gap-4"
               [class.bg-white]="selectedNotification()?.id === n.id"
               [class.border-l-4]="selectedNotification()?.id === n.id"
               [class.border-secondary-500]="selectedNotification()?.id === n.id"
@@ -114,12 +113,23 @@
   </div>
 
   <!-- ZONE DE DETAIL -->
-  <div class="flex-1 flex flex-col bg-white overflow-hidden">
+  <div
+    class="flex-1 flex-col bg-white overflow-hidden md:flex"
+    [class.hidden]="!selectedNotification()"
+    [class.flex]="!!selectedNotification()"
+  >
     @if (selectedNotification()) {
       <!-- Header Detail -->
-      <div class="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-slate-50/20">
-        <div class="flex items-center gap-4">
-          <div 
+      <div class="px-4 sm:px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-slate-50/20">
+        <div class="flex items-center gap-4 min-w-0">
+          <button
+            (click)="backToList()"
+            class="md:hidden p-2 -ml-2 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-full transition flex-shrink-0"
+            aria-label="Retour à la liste"
+          >
+            <ng-icon name="lucideArrowLeft" size="20"></ng-icon>
+          </button>
+          <div
             class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
             [class]="getCategoryClass(selectedNotification()?.type || 'system')"
           >
@@ -143,8 +153,8 @@
         </div>
         
         <div class="flex items-center gap-2">
-          <button class="p-2 text-primary-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
-            <ng-icon name="lucideTrash2" size="18"></ng-icon>
+          <button class="p-2 text-primary-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition" aria-label="Supprimer la notification">
+            <ng-icon name="lucideTrash2" size="20"></ng-icon>
           </button>
         </div>
       </div>
@@ -163,7 +173,7 @@
           <div class="grid grid-cols-2 gap-4">
             <div class="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-3">
               <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-primary-400">
-                <ng-icon name="lucideUser" size="18"></ng-icon>
+                <ng-icon name="lucideUser" size="20"></ng-icon>
               </div>
               <div>
                 <p class="text-[10px] text-primary-400 uppercase font-bold tracking-wider">Type</p>
@@ -173,7 +183,7 @@
 
             <div class="bg-white border border-gray-100 rounded-2xl p-4 flex items-center gap-3">
               <div class="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-primary-400">
-                <ng-icon name="lucideCheckCircle2" size="18"></ng-icon>
+                <ng-icon name="lucideCheckCircle2" size="20"></ng-icon>
               </div>
               <div>
                 <p class="text-[10px] text-primary-400 uppercase font-bold tracking-wider">Statut</p>
@@ -193,7 +203,7 @@
 
           <!-- Actions Footer (Optionnel) -->
           <div class="mt-12 flex justify-center">
-             <button class="px-8 py-3 bg-primary-900 text-white font-bold rounded-2xl hover:bg-black transition-all shadow-lg shadow-primary-900/10 flex items-center gap-2">
+             <button class="px-8 py-3 bg-primary-900 text-white font-bold rounded-2xl hover:bg-black transition shadow-lg shadow-primary-900/10 flex items-center gap-2">
                 Répondre ou Agir
                 <ng-icon name="lucideChevronRight" size="16"></ng-icon>
              </button>

@@ -19,6 +19,7 @@ export class LoginComponent implements OnInit {
   loading       = signal(false);
   errorMessage  = signal('');
   logoutNotice  = signal('');
+  noticeType    = signal<'warning' | 'success'>('warning');
 
   constructor(
     private authService: AuthService,
@@ -34,6 +35,9 @@ export class LoginComponent implements OnInit {
       this.logoutNotice.set('Votre session a expiré. Veuillez vous reconnecter.');
     } else if (reason === 'account_blocked') {
       this.logoutNotice.set(params.get('message') ?? 'Votre compte a été suspendu.');
+    } else if (reason === 'password_reset') {
+      this.logoutNotice.set('Mot de passe modifié avec succès. Connectez-vous avec vos nouveaux identifiants.');
+      this.noticeType.set('success');
     }
   }
 
