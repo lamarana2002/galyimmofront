@@ -4,7 +4,7 @@
     @let ownerName = getOwnerFullName(s.owner?.nom, s.owner?.prenom);
 
     <div
-      class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group relative"
+      class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition duration-300 flex flex-col group relative"
       [class]="openMenuId() === s.id ? '' : 'hover:-translate-y-0.5'"
     >
       <!-- ── Cover — overflow-hidden uniquement sur ce div ── -->
@@ -46,7 +46,7 @@
       <div class="absolute top-2 right-2 z-50">
         <button
           (click)="toggleMenu(s.id); $event.stopPropagation()"
-          class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center transition-all border border-white/20"
+          class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center transition border border-white/20"
         >
           <ng-icon name="lucideEllipsisVertical" size="14" class="text-white"></ng-icon>
         </button>
@@ -159,7 +159,7 @@
         <div class="flex items-center gap-2">
           <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
             <div
-              class="h-full rounded-full transition-all duration-500"
+              class="h-full rounded-full transition duration-500"
               [style.width]="score + '%'"
               [class]="getHealthScoreClass(score)"
             ></div>

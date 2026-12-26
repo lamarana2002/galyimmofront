@@ -72,7 +72,7 @@
               (ngModelChange)="set('prenom', $event)"
               type="text"
               placeholder="Ibrahim"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -84,7 +84,7 @@
               (ngModelChange)="set('nom', $event)"
               type="text"
               placeholder="Camara"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -96,7 +96,7 @@
               (ngModelChange)="set('login', $event)"
               type="text"
               placeholder="ibrahim.camara"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -106,7 +106,7 @@
             <select
               [ngModel]="form().genre"
               (ngModelChange)="set('genre', $event)"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             >
               <option value="">Sélectionner...</option>
               @for (opt of genreOptions; track opt.value) {
@@ -130,7 +130,7 @@
               (ngModelChange)="set('email', $event)"
               type="email"
               placeholder="ibrahim@email.com"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -142,7 +142,7 @@
               (ngModelChange)="set('telephone', $event)"
               type="tel"
               placeholder="+224 620 000 000"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -152,7 +152,7 @@
               (ngModelChange)="set('pays', $event)"
               type="text"
               placeholder="Guinée"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -162,7 +162,7 @@
               (ngModelChange)="set('ville', $event)"
               type="text"
               placeholder="Conakry"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div>
@@ -172,7 +172,7 @@
               (ngModelChange)="set('adresse', $event)"
               type="text"
               placeholder="Kaloum, Rue KA-001"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
         </div>
@@ -193,7 +193,7 @@
                 (ngModelChange)="set('password', $event)"
                 [type]="showPassword() ? 'text' : 'password'"
                 placeholder="••••••••"
-                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
               />
               <button
                 type="button"
@@ -210,7 +210,7 @@
                 (ngModelChange)="set('password_confirmation', $event)"
                 [type]="showPassword() ? 'text' : 'password'"
                 placeholder="••••••••"
-                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -275,7 +275,7 @@
           (ngModelChange)="set('description', $event)"
           rows="2"
           placeholder="Notes sur cet utilisateur..."
-          class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+          class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
         >
         </textarea>
       </div>
@@ -292,14 +292,14 @@
     <div class="flex gap-3 border-t border-gray-100 px-6 py-4">
       <button
         (click)="close()"
-        class="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-primary-600 transition-all hover:bg-gray-50"
+        class="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-primary-600 transition hover:bg-gray-50"
       >
         Annuler
       </button>
       <button
         (click)="save()"
         [disabled]="!isValid() || saving()"
-        class="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-white transition-all"
+        class="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-white transition"
         [class]="
           isValid() && !saving()
             ? 'bg-secondary-500 hover:bg-secondary-600'

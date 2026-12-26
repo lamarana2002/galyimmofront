@@ -9,7 +9,7 @@
     </div>
     <button
       (click)="toggleUploadForm()"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all shadow-sm"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition shadow-sm"
     >
       <ng-icon [name]="showUploadForm() ? 'lucideX' : 'lucidePlus'" size="14"></ng-icon>
       {{ showUploadForm() ? 'Annuler' : 'Ajouter un document' }}
@@ -24,7 +24,7 @@
         <div class="space-y-4">
           <label class="block text-xs font-bold text-primary-800 uppercase tracking-wider">Fichier du document</label>
           <div
-            class="relative border-2 border-dashed border-gray-200 rounded-2xl p-8 bg-gray-50/50 hover:bg-gray-50 hover:border-secondary-300 transition-all text-center cursor-pointer group"
+            class="relative border-2 border-dashed border-gray-200 rounded-2xl p-8 bg-gray-50/50 hover:bg-gray-50 hover:border-secondary-300 transition text-center cursor-pointer group"
             (click)="fileInput.click()"
           >
             <input #fileInput type="file" (change)="fileSelected($event)" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
@@ -132,7 +132,7 @@
                 [(ngModel)]="form().is_public"
                 class="sr-only peer"
               />
-              <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary-500"></div>
+              <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition peer-checked:bg-secondary-500"></div>
             </div>
             <span class="text-xs font-bold text-primary-700">Rendre ce document public</span>
           </label>
@@ -153,7 +153,7 @@
         <button
           (click)="submitUpload()"
           [disabled]="!form().file || !form().title || isUploading()"
-          class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-50 shadow-md"
+          class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50 shadow-md"
         >
           <ng-icon [name]="isUploading() ? 'lucidePlus' : 'lucideUpload'" size="16" [class.animate-spin]="isUploading()"></ng-icon>
           {{ isUploading() ? 'Chargement...' : 'Enregistrer le document' }}
@@ -184,7 +184,7 @@
   } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       @for (doc of documents(); track doc.id) {
-        <div class="bg-white border border-gray-100 rounded-2xl p-4 flex gap-4 hover:shadow-md transition-all group">
+        <div class="bg-white border border-gray-100 rounded-2xl p-4 flex gap-4 hover:shadow-md transition group">
           <div
             class="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
             [ngClass]="getDocIconColor(doc.mime_type)"
@@ -205,14 +205,14 @@
               <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
                   (click)="downloadDocument(doc.id)"
-                  class="p-1.5 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-lg transition-all"
+                  class="p-1.5 text-primary-400 hover:text-primary-800 hover:bg-gray-100 rounded-lg transition"
                   title="Télécharger"
                 >
                   <ng-icon name="lucideDownload" size="16"></ng-icon>
                 </button>
                 <button
                   (click)="requestDelete(doc)"
-                  class="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                  class="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
                   title="Supprimer"
                 >
                   <ng-icon name="lucideTrash2" size="16"></ng-icon>

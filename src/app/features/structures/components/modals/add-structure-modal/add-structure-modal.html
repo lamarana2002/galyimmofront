@@ -10,7 +10,7 @@
           class="text-secondary-500"></ng-icon>
         {{ modalTitle() }}
       </h3>
-      <button (click)="closeModal()" class="p-1.5 hover:bg-gray-200 rounded-lg transition-all text-primary-400">
+      <button (click)="closeModal()" class="p-1.5 hover:bg-gray-200 rounded-lg transition text-primary-400">
         <ng-icon name="lucideX" size="18"></ng-icon>
       </button>
     </div>
@@ -105,7 +105,7 @@
                   <input type="file" (change)="onFileSelected($event, 'logo')" accept="image/*" class="hidden"
                     #logoInput />
                   <button type="button" (click)="logoInput.click()"
-                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-all shadow-sm">
+                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition shadow-sm">
                     Choisir un logo
                   </button>
                 </div>
@@ -130,7 +130,7 @@
                   <input type="file" (change)="onFileSelected($event, 'cover')" accept="image/*" class="hidden"
                     #coverInput />
                   <button type="button" (click)="coverInput.click()"
-                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-all shadow-sm">
+                    class="px-3 py-1.5 text-[11px] font-semibold text-primary-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition shadow-sm">
                     Choisir une couverture
                   </button>
                 </div>
@@ -147,11 +147,11 @@
     <div
       class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-3 flex-shrink-0 bg-white rounded-b-2xl">
       <button (click)="closeModal()"
-        class="px-5 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all">
+        class="px-5 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition">
         Annuler
       </button>
       <button (click)="save()" [disabled]="isSaving()"
-        class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+        class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed">
         <ng-icon name="lucideSave" size="16"></ng-icon>
         {{ isSaving() ? 'Enregistrement...' : editingStructure() ? 'Enregistrer modifs' : 'Créer la structure' }}
       </button>

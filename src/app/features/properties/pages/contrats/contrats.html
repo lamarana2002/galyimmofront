@@ -28,14 +28,14 @@
               (ngModelChange)="onSearchChange($event)"
               type="text"
               placeholder="Rechercher contrat, locataire, unité..."
-              class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition-all focus:ring-2 focus:ring-secondary-100"
+              class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div class="flex flex-wrap items-center gap-1 bg-gray-100 rounded-xl p-1">
             @for (filter of statusFilters; track filter.value) {
               <button
                 (click)="onStatusFilterChange(filter.value)"
-                class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all"
+                class="px-3 py-1.5 text-xs font-semibold rounded-lg transition"
                 [class]="
                   activeStatus() === filter.value
                     ? 'bg-white text-primary-900 shadow-sm'
@@ -88,7 +88,7 @@
         <p class="font-semibold text-red-600">{{ errorMsg }}</p>
         <button
           (click)="loadContracts()"
-          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition-all"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
         >
           <ng-icon name="lucideRefreshCw" size="13"></ng-icon>
           Réessayer
@@ -197,7 +197,7 @@
                           [href]="location.contrat_url"
                           target="_blank"
                           rel="noreferrer"
-                          class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                          class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                           title="Télécharger le contrat"
                         >
                           <ng-icon name="lucideDownload" size="15"></ng-icon>
@@ -209,7 +209,7 @@
                           <a
                             [routerLink]="['/properties', location.property!.id, 'units', location.unite_location!.id]"
                             [queryParams]="{ tab: 'locations' }"
-                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                             title="Voir l'unité"
                           >
                             <ng-icon name="lucideHome" size="15"></ng-icon>
@@ -219,7 +219,7 @@
                           <a
                             [routerLink]="['/properties', location.property!.id]"
                             [queryParams]="{ tab: 'contrats' }"
-                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                             title="Voir le bien"
                           >
                             <ng-icon name="lucideHome" size="15"></ng-icon>
@@ -230,7 +230,7 @@
                         <button
                           (click)="renewContract(location)"
                           [disabled]="renewingId() === location.id"
-                          class="p-2 text-amber-500 hover:text-amber-700 rounded-lg hover:bg-amber-50 transition-all disabled:opacity-50"
+                          class="p-2 text-amber-500 hover:text-amber-700 rounded-lg hover:bg-amber-50 transition disabled:opacity-50"
                           title="Renouveler le contrat"
                         >
                           <ng-icon name="lucideRotateCcw" size="15"></ng-icon>
@@ -238,7 +238,7 @@
                         <button
                           (click)="terminateContract(location)"
                           [disabled]="terminatingId() === location.id"
-                          class="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 transition-all disabled:opacity-50"
+                          class="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 transition disabled:opacity-50"
                           title="Résilier le contrat"
                         >
                           <ng-icon name="lucideX" size="15"></ng-icon>

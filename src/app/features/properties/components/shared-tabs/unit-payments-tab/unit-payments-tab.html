@@ -17,7 +17,7 @@
       <button
         (click)="onAddPayment()"
         title="Enregistrer un paiement"
-        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-white bg-primary-700 hover:bg-primary-800 rounded-xl transition-all shadow-sm"
+        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-white bg-primary-700 hover:bg-primary-800 rounded-xl transition shadow-sm"
       >
         <ng-icon name="lucidePlus" size="13"></ng-icon>
         <span class="hidden sm:inline">Enregistrer un paiement</span>
@@ -128,7 +128,7 @@
                       <td class="px-4 py-3 text-right">
                         <button
                           (click)="openDrawer(p)"
-                          class="p-1.5 text-primary-400 hover:text-secondary-600 hover:bg-secondary-50 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                          class="p-1.5 text-primary-400 hover:text-secondary-600 hover:bg-secondary-50 rounded-lg transition opacity-0 group-hover:opacity-100"
                           title="Voir les détails"
                         >
                           <ng-icon name="lucideEye" size="14"></ng-icon>
@@ -161,7 +161,7 @@
               </div>
               <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
-                  class="h-full rounded-full transition-all duration-500"
+                  class="h-full rounded-full transition duration-500"
                   [class]="getStatusDotClass(sf.status)"
                   [style.width.%]="getProgressPercent(sf)"
                 ></div>

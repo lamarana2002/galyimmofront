@@ -9,7 +9,7 @@
       <button
         (click)="loadRoles()"
         [disabled]="loading()"
-        class="p-2 rounded-xl border border-gray-200 bg-white text-primary-400 hover:bg-gray-50 hover:text-primary-600 transition-all disabled:opacity-50"
+        class="p-2 rounded-xl border border-gray-200 bg-white text-primary-400 hover:bg-gray-50 hover:text-primary-600 transition disabled:opacity-50"
       >
         <ng-icon
           name="lucideRefreshCw"
@@ -19,7 +19,7 @@
       </button>
       <button
         (click)="openAdd()"
-        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition-all"
+        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition"
       >
         <ng-icon name="lucidePlus" size="13"></ng-icon>
         Nouveau rôle
@@ -40,7 +40,7 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (role of roles(); track role.id) {
         <div
-          class="group relative rounded-2xl border border-gray-100 bg-gray-50 p-5 transition-all hover:border-gray-200 hover:shadow-sm"
+          class="group relative rounded-2xl border border-gray-100 bg-gray-50 p-5 transition hover:border-gray-200 hover:shadow-sm"
         >
           <div class="mb-4 flex items-start justify-between">
             <div class="flex items-center gap-3">
@@ -59,13 +59,13 @@
             >
               <button
                 (click)="openEdit(role)"
-                class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition-all"
+                class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition"
               >
                 <ng-icon name="lucidePencil" size="14"></ng-icon>
               </button>
               <button
                 (click)="confirmDelete(role)"
-                class="p-1.5 text-primary-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-all"
+                class="p-1.5 text-primary-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition"
               >
                 <ng-icon name="lucideTrash2" size="14"></ng-icon>
               </button>

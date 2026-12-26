@@ -18,7 +18,7 @@
         </div>
         <button
           (click)="openAdd()"
-          class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition-all"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition"
         >
           <ng-icon name="lucidePlus" size="13"></ng-icon>
           Nouveau locataire
@@ -39,7 +39,7 @@
             (ngModelChange)="onSearchChange($event)"
             type="text"
             placeholder="Nom, email, téléphone..."
-            class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition-all focus:ring-2 focus:ring-secondary-100"
+            class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition focus:ring-2 focus:ring-secondary-100"
           />
         </div>
 
@@ -48,7 +48,7 @@
           @for (f of statusFilters; track f.value) {
             <button
               (click)="onStatusFilterChange(f.value)"
-              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition"
               [class]="
                 activeStatus() === f.value
                   ? 'bg-white text-primary-900 shadow-sm'
@@ -65,7 +65,7 @@
         <div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1 ml-auto">
           <button
             (click)="viewMode.set('grid')"
-            class="p-1.5 rounded-lg transition-all"
+            class="p-1.5 rounded-lg transition"
             [class]="
               viewMode() === 'grid'
                 ? 'bg-white shadow-sm text-primary-900'
@@ -76,7 +76,7 @@
           </button>
           <button
             (click)="viewMode.set('table')"
-            class="p-1.5 rounded-lg transition-all"
+            class="p-1.5 rounded-lg transition"
             [class]="
               viewMode() === 'table'
                 ? 'bg-white shadow-sm text-primary-900'
@@ -124,7 +124,7 @@
         <p class="font-semibold text-red-600">{{ errorMsg }}</p>
         <button
           (click)="loadAll()"
-          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition-all"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
         >
           <ng-icon name="lucideRefreshCw" size="13"></ng-icon>
           Réessayer
@@ -143,7 +143,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           @for (l of filteredLocataires(); track l.id) {
             <div
-              class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col overflow-hidden group"
+              class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-300 flex flex-col overflow-hidden group"
             >
               <!-- Cover colorée -->
               <div
@@ -231,19 +231,19 @@
                 <div class="grid grid-cols-3 gap-1.5 pt-1">
                   <a
                     [routerLink]="['/locataires', l.id]"
-                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-lg transition-all"
+                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-lg transition"
                   >
                     <ng-icon name="lucideEye" size="11"></ng-icon> Détail
                   </a>
                   <button
                     (click)="openEdit(l)"
-                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-all"
+                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition"
                   >
                     <ng-icon name="lucidePencil" size="11"></ng-icon> Modifier
                   </button>
                   <button
                     (click)="confirmDelete(l)"
-                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-all"
+                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition"
                   >
                     <ng-icon name="lucideTrash2" size="11"></ng-icon> Suppr.
                   </button>
@@ -376,21 +376,21 @@
                       >
                         <a
                           [routerLink]="['/locataires', l.id]"
-                          class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700 rounded-lg transition-all"
+                          class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700 rounded-lg transition"
                           title="Voir le détail"
                         >
                           <ng-icon name="lucideEye" size="15"></ng-icon>
                         </a>
                         <button
                           (click)="openEdit(l)"
-                          class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition-all"
+                          class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition"
                           title="Modifier"
                         >
                           <ng-icon name="lucidePencil" size="15"></ng-icon>
                         </button>
                         <button
                           (click)="confirmDelete(l)"
-                          class="p-1.5 text-primary-300 hover:bg-red-50 hover:text-red-500 rounded-lg transition-all"
+                          class="p-1.5 text-primary-300 hover:bg-red-50 hover:text-red-500 rounded-lg transition"
                           title="Supprimer"
                         >
                           <ng-icon name="lucideTrash2" size="15"></ng-icon>

@@ -22,7 +22,7 @@
     <div class="px-6 pb-0">
       <div class="flex gap-1">
         <button (click)="setActiveTab('infos')"
-          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap"
           [class]="activeTab() === 'infos'
             ? 'border-secondary-500 text-secondary-600 font-semibold'
             : 'border-transparent text-primary-400 hover:text-primary-700 hover:bg-primary-50'">
@@ -30,7 +30,7 @@
           Informations personnelles
         </button>
         <button (click)="setActiveTab('security')"
-          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-all whitespace-nowrap"
+          class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap"
           [class]="activeTab() === 'security'
             ? 'border-secondary-500 text-secondary-600 font-semibold'
             : 'border-transparent text-primary-400 hover:text-primary-700 hover:bg-primary-50'">
@@ -57,7 +57,7 @@
               <div class="w-24 h-24 rounded-2xl border-4 border-white shadow-xl overflow-hidden bg-gray-100">
                 <img [src]="getAvatarUrl()" [alt]="currentUser()?.nom" class="w-full h-full object-cover" />
               </div>
-              <label for="avatar-upload" class="absolute -bottom-2 -right-2 w-8 h-8 bg-secondary-500 text-white rounded-lg flex items-center justify-center cursor-pointer hover:bg-secondary-600 transition-all shadow-lg hover:scale-110 active:scale-95">
+              <label for="avatar-upload" class="absolute -bottom-2 -right-2 w-8 h-8 bg-secondary-500 text-white rounded-lg flex items-center justify-center cursor-pointer hover:bg-secondary-600 transition shadow-lg hover:scale-110 active:scale-95">
                 <ng-icon name="lucideCamera" size="14"></ng-icon>
                 <input id="avatar-upload" type="file" class="hidden" (change)="onAvatarSelected($event)" accept="image/*">
               </label>
@@ -176,7 +176,7 @@
               </div>
 
               <div class="flex justify-end pt-4">
-                <button type="submit" [disabled]="isLoading()" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all shadow-md disabled:opacity-50">
+                <button type="submit" [disabled]="isLoading()" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition shadow-md disabled:opacity-50">
                   @if (isLoading()) {
                     <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                     Enregistrement...
@@ -238,7 +238,7 @@
               </div>
 
               <div class="pt-4">
-                <button type="submit" [disabled]="isPasswordLoading() || !passwordForm().current_password || !passwordForm().password" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition-all shadow-md disabled:opacity-50">
+                <button type="submit" [disabled]="isPasswordLoading() || !passwordForm().current_password || !passwordForm().password" class="inline-flex items-center gap-2 px-8 py-3 text-sm font-bold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition shadow-md disabled:opacity-50">
                   @if (isPasswordLoading()) {
                     <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                     Mise à jour...

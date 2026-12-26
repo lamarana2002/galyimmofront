@@ -55,13 +55,13 @@
       <button
         (click)="sendContactMessage()"
         [disabled]="!contactMessage.trim()"
-        class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-50"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50"
       >
         <ng-icon name="lucideSend" size="14"></ng-icon> Envoyer
       </button>
       <button
         (click)="cancelToSendMessage()"
-        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all"
+        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition"
       >
         Annuler
       </button>

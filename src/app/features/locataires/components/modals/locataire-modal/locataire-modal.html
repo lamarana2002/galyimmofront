@@ -15,7 +15,7 @@
         <ng-icon name="lucideUser" size="16" class="text-secondary-500"></ng-icon>
         {{ title() }}
       </h3>
-      <button (click)="close()" class="p-1.5 hover:bg-gray-200 rounded-lg transition-all">
+      <button (click)="close()" class="p-1.5 hover:bg-gray-200 rounded-lg transition">
         <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
       </button>
     </div>
@@ -43,7 +43,7 @@
               />
               <button
                 (click)="copyToClipboard(creds.login, 'login')"
-                class="p-2.5 text-primary-500 hover:bg-gray-100 border border-gray-200 rounded-xl transition-all"
+                class="p-2.5 text-primary-500 hover:bg-gray-100 border border-gray-200 rounded-xl transition"
                 title="Copier"
               >
                 <ng-icon [name]="copied() === 'login' ? 'lucideCheck' : 'lucideCopy'" size="14"></ng-icon>
@@ -60,7 +60,7 @@
               />
               <button
                 (click)="copyToClipboard(creds.password, 'password')"
-                class="p-2.5 text-primary-500 hover:bg-gray-100 border border-gray-200 rounded-xl transition-all"
+                class="p-2.5 text-primary-500 hover:bg-gray-100 border border-gray-200 rounded-xl transition"
                 title="Copier"
               >
                 <ng-icon [name]="copied() === 'password' ? 'lucideCheck' : 'lucideCopy'" size="14"></ng-icon>
@@ -97,7 +97,7 @@
           <!-- Bouton changer image -->
           <label 
             for="imageInput" 
-            class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-primary-800 hover:bg-primary-900 rounded-lg flex items-center justify-center cursor-pointer shadow-md transition-all border-2 border-white"
+            class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-primary-800 hover:bg-primary-900 rounded-lg flex items-center justify-center cursor-pointer shadow-md transition border-2 border-white"
           >
             <ng-icon name="lucideCamera" size="12" class="text-white"></ng-icon>
           </label>
@@ -247,7 +247,7 @@
         <p class="text-[11px] text-primary-400">Pensez à copier le mot de passe avant de fermer.</p>
         <button
           (click)="acknowledgeCredentials()"
-          class="px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all"
+          class="px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition"
         >
           J'ai noté, fermer
         </button>
@@ -259,14 +259,14 @@
         <button
           (click)="close()"
           [disabled]="saving()"
-          class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-100 rounded-xl transition-all disabled:opacity-50"
+          class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-100 rounded-xl transition disabled:opacity-50"
         >
           Annuler
         </button>
         <button
           (click)="save()"
           [disabled]="!isValid() || saving()"
-          class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           @if (saving()) {
             <div
