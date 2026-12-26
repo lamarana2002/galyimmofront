@@ -91,6 +91,7 @@ import { LocationService } from '../../services/location.service';
 import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
+import { CollectDepositModal } from '../../components/modals/collect-deposit-modal/collect-deposit-modal';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
 @Component({
@@ -118,6 +119,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
     ContactModal,
     UnitSidePanel,
     RenewLocationModal,
+    CollectDepositModal,
   ],
   templateUrl: './property-detail.html',
   viewProviders: [
@@ -267,6 +269,7 @@ export class PropertyDetail implements OnInit, OnDestroy {
   // ── Contrat (bien simple) ─────────────────────────────────────
   showRenewConfirm = signal(false);
   showTerminateConfirm = signal(false);
+  showCollectDepositModal = signal(false);
   renewingLocation = signal(false);
   terminatingLocation = signal(false);
   showContactModal = signal(false);
@@ -671,6 +674,12 @@ export class PropertyDetail implements OnInit, OnDestroy {
   onLocationSaved(): void {
     this.showLocationModal.set(false);
     this.toast.success('Location créée avec succès.');
+    this.loadProperty();
+  }
+
+  onDepositCollected(): void {
+    this.toast.success('Caution encaissée avec succès.');
+    this.showCollectDepositModal.set(false);
     this.loadProperty();
   }
 

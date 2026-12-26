@@ -232,6 +232,7 @@
             (contact)="contacterLocataire()"
             (renew)="showRenewConfirm.set(true)"
             (terminate)="showTerminateConfirm.set(true)"
+            (collectDeposit)="showCollectDepositModal.set(true)"
           />
         </div>
 
@@ -426,6 +427,18 @@
         (confirmed)="terminateLocation()"
         (cancelled)="showTerminateConfirm.set(false)"
       />
+    }
+
+    <!-- ══ MODAL ENCAISSER LA CAUTION ══ -->
+    @if (showCollectDepositModal()) {
+      @if (b.units?.[0]?.current_location; as currentLocation) {
+        <app-collect-deposit-modal
+          [locationId]="currentLocation.id"
+          [outstanding]="currentLocation.caution?.outstanding ?? 0"
+          (close)="showCollectDepositModal.set(false)"
+          (collected)="onDepositCollected()"
+        />
+      }
     }
 
     <!-- ══ MODAL CONTACT LOCATAIRE ══ -->
