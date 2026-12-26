@@ -15,7 +15,7 @@
     </div>
     <button (click)="close()"
       class="rounded-lg p-1.5 text-primary-400 transition-colors hover:bg-gray-100 hover:text-primary-700">
-      <ng-icon name="lucideX" size="18" />
+      <ng-icon name="lucideX" size="20" />
     </button>
   </div>
 
@@ -203,10 +203,10 @@
         ? 'bg-secondary-500 hover:bg-secondary-600'
         : 'bg-gray-200 text-gray-400 cursor-not-allowed'">
       @if (saving()) {
-        <ng-icon name="lucideLoader" size="15" class="animate-spin" />
+        <ng-icon name="lucideLoader" size="16" class="animate-spin" />
         Enregistrement...
       } @else {
-        <ng-icon name="lucideSave" size="15" />
+        <ng-icon name="lucideSave" size="16" />
         Créer la location
       }
     </button>

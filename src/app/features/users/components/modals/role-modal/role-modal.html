@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
       <div class="flex items-center gap-3">
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary-100">
-          <ng-icon name="lucideShield" size="18" class="text-secondary-600" />
+          <ng-icon name="lucideShield" size="20" class="text-secondary-600" />
         </div>
         <div>
           <h2 class="text-base font-bold text-primary-900">{{ title() }}</h2>
@@ -18,7 +18,7 @@
       </div>
       <button (click)="close()"
         class="rounded-lg p-1.5 text-primary-400 transition-colors hover:bg-gray-100 hover:text-primary-700">
-        <ng-icon name="lucideX" size="18" />
+        <ng-icon name="lucideX" size="20" />
       </button>
     </div>
 
@@ -109,10 +109,10 @@
           ? 'bg-secondary-500 hover:bg-secondary-600'
           : 'bg-gray-200 text-gray-400 cursor-not-allowed'">
         @if (saving()) {
-          <ng-icon name="lucideLoader" size="15" class="animate-spin" />
+          <ng-icon name="lucideLoader" size="16" class="animate-spin" />
           Enregistrement...
         } @else {
-          <ng-icon name="lucideSave" size="15" />
+          <ng-icon name="lucideSave" size="16" />
           {{ isEdit() ? 'Mettre à jour' : 'Créer le rôle' }}
         }
       </button>

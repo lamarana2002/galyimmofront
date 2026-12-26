@@ -78,7 +78,7 @@
         <div
           class="w-16 h-16 lg:w-[72px] lg:h-[72px] lg:absolute lg:-top-9 lg:left-7 bg-white rounded-2xl border-[3px] border-white shadow-lg flex items-center justify-center mb-3 lg:mb-0"
         >
-          <ng-icon name="lucideBuilding2" size="28" class="text-primary-700"></ng-icon>
+          <ng-icon name="lucideBuilding2" size="24" class="text-primary-700"></ng-icon>
         </div>
 
         <div class="pt-3 lg:pt-4 lg:pl-24 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -104,7 +104,7 @@
             </div>
             @if (b.adresse) {
               <p class="text-sm text-primary-400 flex items-center gap-1 mb-1 min-w-0">
-                <ng-icon name="lucideMapPin" size="13" class="flex-shrink-0"></ng-icon>
+                <ng-icon name="lucideMapPin" size="14" class="flex-shrink-0"></ng-icon>
                 <span class="truncate">{{ getFullAddress(b) }}</span>
               </p>
             }
@@ -260,7 +260,7 @@
             >
               <ng-icon
                 [name]="tab.icon"
-                size="15"
+                size="16"
                 [class]="activeTab() === tab.key ? 'text-secondary-500' : ''"
               ></ng-icon>
               {{ tab.label }}
@@ -329,7 +329,7 @@
         @if (activeTab() === 'activite') {
           <div class="flex flex-col items-center py-20 text-center">
             <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mb-3">
-              <ng-icon name="lucideHistory" size="28" class="text-gray-300"></ng-icon>
+              <ng-icon name="lucideHistory" size="24" class="text-gray-300"></ng-icon>
             </div>
             <p class="font-semibold text-primary-400">Disponible prochainement</p>
             <p class="text-sm text-primary-300 mt-1">En attente de spatie/laravel-activitylog</p>

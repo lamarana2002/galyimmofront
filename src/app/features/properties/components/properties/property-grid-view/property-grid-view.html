@@ -19,7 +19,7 @@
           >
             <ng-icon
               [name]="property.property_type?.icon || 'lucideHome'"
-              size="36"
+              size="32"
               class="text-primary-400/50"
             ></ng-icon>
           </div>
@@ -59,7 +59,7 @@
 
         @if (property.adresse) {
           <p class="text-[11px] text-primary-400 flex items-center gap-1 truncate">
-            <ng-icon name="lucideMapPin" size="11"></ng-icon>
+            <ng-icon name="lucideMapPin" size="12"></ng-icon>
             {{ propertyUtils.getPropertyLocationShort(property) }}
           </p>
         }
@@ -68,15 +68,15 @@
           <!-- Stats unités -->
           <div class="flex items-center gap-3 text-[11px]">
             <span class="flex items-center gap-1 text-primary-500">
-              <ng-icon name="lucideLayoutGrid" size="10"></ng-icon>
+              <ng-icon name="lucideLayoutGrid" size="12"></ng-icon>
               {{ property.stats?.units || 0 }} unités
             </span>
             <span class="flex items-center gap-1 text-green-600 font-semibold">
-              <ng-icon name="lucideKey" size="10"></ng-icon>
+              <ng-icon name="lucideKey" size="12"></ng-icon>
               {{ property.stats?.rented || 0 }} louées
             </span>
             <span class="flex items-center gap-1 text-primary-400">
-              <ng-icon name="lucideCheck" size="10"></ng-icon>
+              <ng-icon name="lucideCheck" size="12"></ng-icon>
               {{ property.stats?.available || 0 }} dispo
             </span>
           </div>
@@ -135,7 +135,7 @@
           (click)="confirmDelete(property)"
           class="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 border border-gray-200 rounded-xl transition"
         >
-          <ng-icon name="lucideTrash2" size="13"></ng-icon>
+          <ng-icon name="lucideTrash2" size="14"></ng-icon>
         </button>
       </div>
     </div>

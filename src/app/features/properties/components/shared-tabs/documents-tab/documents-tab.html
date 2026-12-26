@@ -222,18 +222,18 @@
 
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="text-[10px] font-semibold text-primary-400 flex items-center gap-1">
-                <ng-icon name="lucideCheckSquare" size="10"></ng-icon>
+                <ng-icon name="lucideCheckSquare" size="12"></ng-icon>
                 {{ doc.type_label || doc.type }}
               </span>
               @if (doc.issue_date) {
                 <span class="text-[10px] font-semibold text-primary-400 flex items-center gap-1">
-                  <ng-icon name="lucideCalendar" size="10"></ng-icon>
+                  <ng-icon name="lucideCalendar" size="12"></ng-icon>
                   {{ doc.issue_date | date:'dd/MM/yyyy' }}
                 </span>
               }
               @if (doc.reference_number) {
                 <span class="text-[10px] font-semibold text-primary-400 flex items-center gap-1">
-                  <ng-icon name="lucideHash" size="10"></ng-icon>
+                  <ng-icon name="lucideHash" size="12"></ng-icon>
                   {{ doc.reference_number }}
                 </span>
               }

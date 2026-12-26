@@ -7,7 +7,7 @@
           class="flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0"
           [class]="kpi.color"
         >
-          <ng-icon [name]="kpi.icon" size="18"></ng-icon>
+          <ng-icon [name]="kpi.icon" size="20"></ng-icon>
         </div>
         <div>
           <p class="text-xl font-bold text-primary-900 leading-none">{{ kpi.value }}</p>
@@ -39,13 +39,13 @@
       [disabled]="loading()"
       class="p-2 rounded-xl border border-gray-200 bg-white text-primary-400 hover:bg-gray-50 hover:text-primary-600 transition disabled:opacity-50"
     >
-      <ng-icon name="lucideRefreshCw" size="15" [class]="loading() ? 'animate-spin' : ''"></ng-icon>
+      <ng-icon name="lucideRefreshCw" size="16" [class]="loading() ? 'animate-spin' : ''"></ng-icon>
     </button>
     <button
       (click)="openAdd()"
       class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition"
     >
-      <ng-icon name="lucidePlus" size="13"></ng-icon>
+      <ng-icon name="lucidePlus" size="14"></ng-icon>
       Ajouter
     </button>
   </div>
@@ -131,7 +131,7 @@
                       <span
                         class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-secondary-50 text-secondary-700"
                       >
-                        <ng-icon name="lucideShield" size="10"></ng-icon>
+                        <ng-icon name="lucideShield" size="12"></ng-icon>
                         {{ r.name }}
                       </span>
                     }
@@ -140,7 +140,7 @@
                   <span
                     class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-secondary-50 text-secondary-700"
                   >
-                    <ng-icon name="lucideShield" size="10"></ng-icon>
+                    <ng-icon name="lucideShield" size="12"></ng-icon>
                     {{ user.roles.map(r => r.name).join(', ') || 'Aucun rôle' }}
                   </span>
                 } @else {

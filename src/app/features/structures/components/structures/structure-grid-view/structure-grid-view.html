@@ -60,20 +60,20 @@
                 (click)="onStatusChange(s, StructureStatus.APPROUVED)"
                 class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors"
               >
-                <ng-icon name="lucideCheck" size="13"></ng-icon> Approuver
+                <ng-icon name="lucideCheck" size="14"></ng-icon> Approuver
               </button>
               <button
                 (click)="onStatusChange(s, StructureStatus.REJECTED)"
                 class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
               >
-                <ng-icon name="lucideX" size="13"></ng-icon> Rejeter
+                <ng-icon name="lucideX" size="14"></ng-icon> Rejeter
               </button>
             } @else if (s.status === StructureStatus.REJECTED) {
               <button
                 (click)="onStatusChange(s, StructureStatus.APPROUVED)"
                 class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-green-700 hover:bg-green-50 transition-colors"
               >
-                <ng-icon name="lucideCheck" size="13"></ng-icon> Réactiver
+                <ng-icon name="lucideCheck" size="14"></ng-icon> Réactiver
               </button>
             } @else {
               <button
@@ -94,7 +94,7 @@
               >
                 <ng-icon
                   [name]="s.status === StructureStatus.SUSPENDED ? 'lucidePlay' : 'lucidePause'"
-                  size="13"
+                  size="14"
                 ></ng-icon>
                 {{ s.status === StructureStatus.SUSPENDED ? 'Réactiver' : 'Suspendre' }}
               </button>
@@ -106,13 +106,13 @@
               [routerLink]="['/structures', s.id]"
               class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-primary-700 hover:bg-primary-50 transition-colors"
             >
-              <ng-icon name="lucideEye" size="13"></ng-icon> Voir le détail
+              <ng-icon name="lucideEye" size="14"></ng-icon> Voir le détail
             </a>
             <button
               (click)="onContact(s)"
               class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-primary-700 hover:bg-primary-50 transition-colors"
             >
-              <ng-icon name="lucideMail" size="13"></ng-icon> Contacter
+              <ng-icon name="lucideMail" size="14"></ng-icon> Contacter
             </button>
 
             <div class="h-px bg-gray-100 my-1"></div>
@@ -121,7 +121,7 @@
               (click)="onDelete(s)"
               class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-red-500 hover:bg-red-50 transition-colors"
             >
-              <ng-icon name="lucideTrash2" size="13"></ng-icon> Supprimer
+              <ng-icon name="lucideTrash2" size="14"></ng-icon> Supprimer
             </button>
           </div>
         }
@@ -138,7 +138,7 @@
             [class]="getPlanBadgeClass(s.plan)"
           >
             @if (s.plan === StructurePlanType.PREMIUM) {
-              <ng-icon name="lucideCrown" size="9"></ng-icon>
+              <ng-icon name="lucideCrown" size="12"></ng-icon>
             }
             {{ getPlanLabel(s.plan) }}
           </span>
@@ -146,13 +146,13 @@
 
         <div class="flex items-center gap-3 text-[11px] text-primary-500">
           <span class="flex items-center gap-1">
-            <ng-icon name="lucideUsers" size="10"></ng-icon>{{ s.stats?.employes ?? 0 }}
+            <ng-icon name="lucideUsers" size="12"></ng-icon>{{ s.stats?.employes ?? 0 }}
           </span>
           <span class="flex items-center gap-1">
-            <ng-icon name="lucideBuilding" size="10"></ng-icon>{{ s.stats?.biens ?? 0 }}
+            <ng-icon name="lucideBuilding" size="12"></ng-icon>{{ s.stats?.biens ?? 0 }}
           </span>
           <span class="flex items-center gap-1">
-            <ng-icon name="lucideKey" size="10"></ng-icon>{{ s.stats?.locations ?? 0 }}
+            <ng-icon name="lucideKey" size="12"></ng-icon>{{ s.stats?.locations ?? 0 }}
           </span>
         </div>
 
@@ -181,7 +181,7 @@
         }
 
         <p class="text-[10px] text-primary-300 flex items-center gap-1">
-          <ng-icon name="lucideClock" size="10"></ng-icon>
+          <ng-icon name="lucideClock" size="12"></ng-icon>
           {{ s.created_at | date: 'dd/MM/yyyy' }}
         </p>
       </div>

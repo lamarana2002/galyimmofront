@@ -46,7 +46,7 @@
       <span class="absolute top-4 right-5 inline-flex items-center gap-1 px-2.5 py-1
                      text-[11px] font-bold rounded-full shadow border" [class]="getPlanBadgeClass(s.plan)">
         @if (s.plan === StructurePlanType.PREMIUM) {
-        <ng-icon name="lucideCrown" size="11"></ng-icon>
+        <ng-icon name="lucideCrown" size="12"></ng-icon>
         }
         {{ getPlanLabel(s.plan) }}
       </span>
@@ -60,7 +60,7 @@
         @if (s.logo) {
         <img [src]="s.logo" class="w-full h-full object-cover rounded-2xl" alt="" />
         } @else {
-        <ng-icon name="lucideBuilding2" size="34" class="text-primary-700"></ng-icon>
+        <ng-icon name="lucideBuilding2" size="32" class="text-primary-700"></ng-icon>
         }
       </div>
 
@@ -210,7 +210,7 @@
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
         <div class="flex items-center justify-between mb-2">
           <p class="text-xs font-semibold text-primary-500 flex items-center gap-1.5">
-            <ng-icon name="lucideActivity" size="13"></ng-icon>
+            <ng-icon name="lucideActivity" size="14"></ng-icon>
             Taux d'occupation
           </p>
           <span class="text-sm font-bold" [class]="occupancyRate() >= 70 ? 'text-green-600'
@@ -231,7 +231,7 @@
       <!-- Revenu mensuel — TODO: endpoint /structures/{id}/metrics -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
         <p class="text-xs font-semibold text-primary-500 flex items-center gap-1.5 mb-1.5">
-          <ng-icon name="lucideTrendingUp" size="13"></ng-icon>
+          <ng-icon name="lucideTrendingUp" size="14"></ng-icon>
           Revenu mensuel est.
         </p>
         <p class="text-lg font-bold text-primary-400">—</p>
@@ -241,7 +241,7 @@
       <!-- Dernière connexion — TODO: endpoint /structures/{id}/metrics -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
         <p class="text-xs font-semibold text-primary-500 flex items-center gap-1.5 mb-1.5">
-          <ng-icon name="lucideClock" size="13"></ng-icon>
+          <ng-icon name="lucideClock" size="14"></ng-icon>
           Dernière connexion
         </p>
         <p class="text-sm font-bold text-primary-400">—</p>
@@ -251,7 +251,7 @@
       <!-- Contrats actifs — même valeur que locations en attendant -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4">
         <p class="text-xs font-semibold text-primary-500 flex items-center gap-1.5 mb-1.5">
-          <ng-icon name="lucideShield" size="13"></ng-icon>
+          <ng-icon name="lucideShield" size="14"></ng-icon>
           Contrats actifs
         </p>
         <p class="text-2xl font-bold text-primary-900 leading-none">
@@ -269,7 +269,7 @@
                      border-b-2 transition whitespace-nowrap" [class]="activeTab() === tab.key
                 ? 'border-secondary-500 text-secondary-600 font-semibold'
                 : 'border-transparent text-primary-400 hover:text-primary-700 hover:bg-primary-50'">
-          <ng-icon [name]="tab.icon" size="15" [class]="activeTab() === tab.key ? 'text-secondary-500' : ''">
+          <ng-icon [name]="tab.icon" size="16" [class]="activeTab() === tab.key ? 'text-secondary-500' : ''">
           </ng-icon>
           {{ tab.label }}
         </button>

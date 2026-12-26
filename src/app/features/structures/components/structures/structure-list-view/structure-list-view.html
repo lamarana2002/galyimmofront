@@ -47,15 +47,15 @@
                   <p class="font-semibold text-primary-900 leading-tight">{{ s.name }}</p>
                   <p class="text-[11px] text-primary-400 mt-0.5 flex items-center gap-2">
                     <span class="flex items-center gap-0.5">
-                      <ng-icon name="lucideBuilding" size="10"></ng-icon>
+                      <ng-icon name="lucideBuilding" size="12"></ng-icon>
                       {{ s.stats?.biens ?? 0 }}
                     </span>
                     <span class="flex items-center gap-0.5">
-                      <ng-icon name="lucideUsers" size="10"></ng-icon>
+                      <ng-icon name="lucideUsers" size="12"></ng-icon>
                       {{ s.stats?.employes ?? 0 }}
                     </span>
                     <span class="flex items-center gap-0.5">
-                      <ng-icon name="lucideKey" size="10"></ng-icon>
+                      <ng-icon name="lucideKey" size="12"></ng-icon>
                       {{ s.stats?.locations ?? 0 }}
                     </span>
                   </p>
@@ -88,7 +88,7 @@
                              rounded-full w-fit border"
                       [class]="getPlanBadgeClass(s.plan)">
                   @if (s.plan === StructurePlanType.PREMIUM) {
-                    <ng-icon name="lucideCrown" size="10"></ng-icon>
+                    <ng-icon name="lucideCrown" size="12"></ng-icon>
                   }
                   {{ getPlanLabel(s.plan) }}
                 </span>
@@ -142,19 +142,19 @@
                   <button (click)="onStatusChange(s, StructureStatus.APPROUVED)"
                     class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition"
                     title="Approuver">
-                    <ng-icon name="lucideCheckCircle" size="15"></ng-icon>
+                    <ng-icon name="lucideCheckCircle" size="16"></ng-icon>
                   </button>
                   <button (click)="onStatusChange(s, StructureStatus.REJECTED)"
                     class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition"
                     title="Rejeter">
-                    <ng-icon name="lucideXCircle" size="15"></ng-icon>
+                    <ng-icon name="lucideXCircle" size="16"></ng-icon>
                   </button>
 
                 } @else if (s.status === StructureStatus.REJECTED) {
                   <button (click)="onStatusChange(s, StructureStatus.APPROUVED)"
                     class="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition"
                     title="Réactiver">
-                    <ng-icon name="lucideCheckCircle" size="15"></ng-icon>
+                    <ng-icon name="lucideCheckCircle" size="16"></ng-icon>
                   </button>
 
                 } @else {
@@ -169,7 +169,7 @@
                     [title]="s.status === StructureStatus.SUSPENDED ? 'Réactiver' : 'Suspendre'">
                     <ng-icon
                       [name]="s.status === StructureStatus.SUSPENDED ? 'lucidePlay' : 'lucidePause'"
-                      size="15">
+                      size="16">
                     </ng-icon>
                   </button>
                 }
@@ -178,21 +178,21 @@
                   class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-secondary-500
                          rounded-lg transition"
                   title="Contacter">
-                  <ng-icon name="lucideMail" size="15"></ng-icon>
+                  <ng-icon name="lucideMail" size="16"></ng-icon>
                 </button>
 
                 <a [routerLink]="['/structures', s.id]"
                   class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700
                          rounded-lg transition"
                   title="Voir le détail">
-                  <ng-icon name="lucideEye" size="15"></ng-icon>
+                  <ng-icon name="lucideEye" size="16"></ng-icon>
                 </a>
 
                 <button (click)="onDelete(s)"
                   class="p-1.5 text-primary-300 hover:bg-red-50 hover:text-red-500
                          rounded-lg transition"
                   title="Supprimer">
-                  <ng-icon name="lucideTrash2" size="15"></ng-icon>
+                  <ng-icon name="lucideTrash2" size="16"></ng-icon>
                 </button>
 
               </div>

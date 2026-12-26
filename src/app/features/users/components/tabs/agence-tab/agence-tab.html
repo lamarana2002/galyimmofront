@@ -1,6 +1,6 @@
 @if (loading()) {
   <div class="flex items-center justify-center gap-2 py-20 text-sm text-primary-400">
-    <ng-icon name="lucideLoader" size="18" class="animate-spin" />
+    <ng-icon name="lucideLoader" size="20" class="animate-spin" />
     Chargement...
   </div>
 } @else if (!structure()) {
@@ -26,7 +26,7 @@
             <img [src]="coverPreview()" alt="cover" class="w-full h-full object-cover" />
           } @else {
             <div class="flex h-full items-center justify-center">
-              <ng-icon name="lucideImage" size="28" class="text-primary-200"></ng-icon>
+              <ng-icon name="lucideImage" size="24" class="text-primary-200"></ng-icon>
             </div>
           }
           <label
@@ -55,7 +55,7 @@
           <label
             class="flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 bg-gray-50 border border-dashed border-gray-200 rounded-xl hover:border-secondary-300 hover:bg-secondary-50 hover:text-secondary-600 transition"
           >
-            <ng-icon name="lucideUpload" size="13"></ng-icon>
+            <ng-icon name="lucideUpload" size="14"></ng-icon>
             Changer le logo
             <input type="file" accept="image/*" class="hidden" (change)="onLogoSelected($event)" />
           </label>

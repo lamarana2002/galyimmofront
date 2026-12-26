@@ -17,7 +17,7 @@
         (click)="close()"
         class="rounded-lg p-1.5 text-primary-400 transition-colors hover:bg-gray-100 hover:text-primary-700"
       >
-        <ng-icon name="lucideX" size="18" />
+        <ng-icon name="lucideX" size="20" />
       </button>
     </div>
 
@@ -42,7 +42,7 @@
           <label
             class="absolute -bottom-1 -right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-secondary-500 text-white shadow-sm hover:bg-secondary-600"
           >
-            <ng-icon name="lucideUpload" size="11" />
+            <ng-icon name="lucideUpload" size="12" />
             <input
               type="file"
               accept="image/*"
@@ -200,7 +200,7 @@
                 (click)="showPassword.set(!showPassword())"
                 class="absolute right-3 top-[34px] text-primary-300 hover:text-primary-600"
               >
-                <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" size="15" />
+                <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" size="16" />
               </button>
             </div>
             <div>
@@ -307,10 +307,10 @@
         "
       >
         @if (saving()) {
-          <ng-icon name="lucideLoader" size="15" class="animate-spin" />
+          <ng-icon name="lucideLoader" size="16" class="animate-spin" />
           Enregistrement...
         } @else {
-          <ng-icon name="lucideSave" size="15" />
+          <ng-icon name="lucideSave" size="16" />
           {{ isEdit() ? 'Mettre à jour' : "Créer l'utilisateur" }}
         }
       </button>
