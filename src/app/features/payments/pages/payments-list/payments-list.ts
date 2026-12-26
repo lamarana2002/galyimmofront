@@ -18,6 +18,7 @@ import { Pagination } from '../../../../shared/components/pagination/pagination'
 import { formatPaymentPeriod, getPaymentMethodLabel } from '../../utils/payment.utils';
 import { PaymentDetailDrawer } from '../../../properties/components/shared-tabs/unit-payments-tab/payment-detail-drawer';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 
 type PaymentStatus = 'validated' | 'pending' | 'rejected';
 type StatusFilter = 'all' | PaymentStatus;
@@ -34,7 +35,7 @@ interface PaymentRow extends FacturePayment {
 @Component({
   selector: 'app-payments-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, Pagination, PaymentDetailDrawer, LoadingComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, Pagination, PaymentDetailDrawer, LoadingComponent, EmptyStateComponent],
   providers: [
     provideIcons({
       lucideBanknote,

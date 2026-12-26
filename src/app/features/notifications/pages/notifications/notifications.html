@@ -67,13 +67,7 @@
           <p class="text-xs text-primary-400 font-medium italic">Chargement...</p>
         </div>
       } @else if (filteredNotifications().length === 0) {
-        <div class="p-8 text-center">
-          <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-            <ng-icon name="lucideInbox" size="32"></ng-icon>
-          </div>
-          <p class="text-sm font-semibold text-primary-800">Aucune notification</p>
-          <p class="text-xs text-primary-400 mt-1">Plateforme à jour.</p>
-        </div>
+        <app-empty-state icon="lucideInbox" title="Aucune notification" subtitle="Plateforme à jour." />
       } @else {
         <div class="divide-y divide-gray-100/50">
           @for (n of filteredNotifications(); track n.id) {

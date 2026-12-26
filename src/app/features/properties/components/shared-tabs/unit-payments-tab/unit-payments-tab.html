@@ -27,13 +27,11 @@
 
   @if (!locationId) {
     <!-- Pas de contrat actif -->
-    <div class="flex flex-col items-center justify-center py-16 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">
-        <ng-icon name="lucideBanknote" size="24" class="text-primary-200"></ng-icon>
-      </div>
-      <p class="text-sm font-semibold text-primary-900">Aucun contrat actif</p>
-      <p class="text-xs text-primary-400 mt-1 max-w-xs">Affectez un locataire pour commencer à gérer les paiements.</p>
-    </div>
+    <app-empty-state
+      icon="lucideBanknote"
+      title="Aucun contrat actif"
+      subtitle="Affectez un locataire pour commencer à gérer les paiements."
+    />
   } @else {
     <!-- ══ LAYOUT 2 COLONNES ══ -->
     <div class="flex gap-4 items-start">

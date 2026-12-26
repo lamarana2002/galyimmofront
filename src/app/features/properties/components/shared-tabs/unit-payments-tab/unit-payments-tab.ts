@@ -36,11 +36,12 @@ import {
 } from '../../../../../features/payments/utils/payment.utils';
 import { PaymentDetailDrawer } from './payment-detail-drawer';
 import { LoadingComponent } from '../../../../../shared/components/loading/loading';
+import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-unit-payments-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, LoadingComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, LoadingComponent, EmptyStateComponent],
   providers: [
     provideIcons({
       lucidePlus,

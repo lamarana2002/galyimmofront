@@ -60,14 +60,10 @@
   </div>
 } @else {
   <!-- État vide -->
-  <div class="flex flex-col items-center py-16 text-center">
-    <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mb-3">
-      <ng-icon name="lucideBuilding" size="24" class="text-gray-300"></ng-icon>
-    </div>
-    <p class="font-semibold text-primary-500">Aucun bien enregistré</p>
-    <p class="text-sm text-primary-400 mt-1">Cette structure n'a pas encore de biens</p>
-    <button class="mt-4 px-4 py-2 text-sm font-semibold text-secondary-600 bg-secondary-50 hover:bg-secondary-100 border border-secondary-200 rounded-xl transition">
-      + Ajouter un bien
-    </button>
-  </div>
+  <app-empty-state
+    icon="lucideBuilding"
+    title="Aucun bien enregistré"
+    subtitle="Cette structure n'a pas encore de biens"
+    actionLabel="+ Ajouter un bien"
+  />
 }
