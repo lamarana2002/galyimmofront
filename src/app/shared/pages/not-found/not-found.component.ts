@@ -65,14 +65,14 @@ import { Router } from '@angular/router';
       display: flex;
       justify-content: center;
       align-items: center;
-      color: var(--color-secondary-500, #c87254);
+      color: var(--color-secondary-500, #b35a3e);
       box-shadow: 0 0 30px rgba(200, 114, 84, 0.2);
     }
     .error-code {
       font-size: 5rem;
       font-weight: 800;
       margin: 0;
-      background: linear-gradient(to right, var(--color-secondary-400, #f2a285), var(--color-secondary-500, #c87254));
+      background: linear-gradient(to right, var(--color-secondary-400, #d3835f), var(--color-secondary-500, #b35a3e));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: -2px;
@@ -104,7 +104,7 @@ import { Router } from '@angular/router';
       transition: all 0.2s ease;
     }
     .btn-primary {
-      background: var(--color-secondary-500, #c87254);
+      background: var(--color-secondary-500, #b35a3e);
       color: white;
       border: none;
       box-shadow: 0 4px 14px rgba(200, 114, 84, 0.4);

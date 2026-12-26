@@ -27,31 +27,31 @@
     --color-primary-800: #172630;
     --color-primary-900: #0e1a21;
 
-    /* ===== SECONDARY COLOR (Terracotta/Orange) ===== */
-    --color-secondary: #c87254;
-    --color-secondary-50: #fdf3ef;
-    --color-secondary-100: #fbe2d7;
-    --color-secondary-200: #f8ccbc;
-    --color-secondary-300: #f5b5a0;
-    --color-secondary-400: #f2a285;
-    --color-secondary-500: #c87254;  /* Base secondary */
-    --color-secondary-600: #b06448;
-    --color-secondary-700: #94543c;
-    --color-secondary-800: #784430;
-    --color-secondary-900: #5c3324;
+    /* ===== SECONDARY COLOR (Terracotta assombri — argile/latérite) ===== */
+    --color-secondary: #b35a3e;
+    --color-secondary-50: #fbf0ec;
+    --color-secondary-100: #f6ddd3;
+    --color-secondary-200: #efc3b2;
+    --color-secondary-300: #e5a68e;
+    --color-secondary-400: #d3835f;
+    --color-secondary-500: #b35a3e;  /* Base secondary */
+    --color-secondary-600: #9c4d34;
+    --color-secondary-700: #823f2a;
+    --color-secondary-800: #693221;
+    --color-secondary-900: #4d2518;
 
-    /* ===== TERTIARY COLOR (Light Beige) ===== */
-    --color-tertiary: #f3f0ec;
+    /* ===== TERTIARY COLOR (Neutre, sans teinte crème) ===== */
+    --color-tertiary: #fafaf9;
     --color-tertiary-50: #ffffff;
     --color-tertiary-100: #ffffff;
-    --color-tertiary-200: #fefdfc;
-    --color-tertiary-300: #fcf9f6;
-    --color-tertiary-400: #faf5f1;
-    --color-tertiary-500: #f3f0ec;  /* Base tertiary */
-    --color-tertiary-600: #d9d6d2;
-    --color-tertiary-700: #bcb9b6;
-    --color-tertiary-800: #9f9c99;
-    --color-tertiary-900: #82807d;
+    --color-tertiary-200: #fdfdfc;
+    --color-tertiary-300: #fcfcfb;
+    --color-tertiary-400: #fbfbfa;
+    --color-tertiary-500: #fafaf9;  /* Base tertiary */
+    --color-tertiary-600: #e2e1df;
+    --color-tertiary-700: #c7c6c3;
+    --color-tertiary-800: #aaa9a6;
+    --color-tertiary-900: #8c8b88;
 
     /* ===== SEMANTIC COLOR VARIABLES ===== */
     /* Brand colors (based on primary) */
@@ -88,10 +88,10 @@
     --color-fg-on-bg: var(--color-primary-900);
 
     /* ===== STATUS COLORS ===== */
-    --color-success: #10b981;
-    --color-success-soft: #d1fae5;
-    --color-warning: #f59e0b;
-    --color-warning-soft: #fef3c7;
+    --color-success: #0e7c5a;
+    --color-success-soft: #d7efe4;
+    --color-warning: #c8872e;
+    --color-warning-soft: #f3e6cb;
     --color-error: #ef4444;
     --color-error-soft: #fee2e2;
     --color-info: var(--color-primary-500);
@@ -124,7 +124,7 @@
 
 /* ─── Page utilities ────────────────────────────────────────────── */
 @utility bg-page {
-  background-color: #f4f1ee;
+  background-color: #fafaf9;
 }
 
 @utility tracking-heading {
