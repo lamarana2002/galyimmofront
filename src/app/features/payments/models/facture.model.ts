@@ -50,6 +50,15 @@ export interface CreateRentPaymentPayload {
   notes?: string;
 }
 
+// Payer une échéance précise (front-changes.md §8.2 B) : va uniquement sur
+// cette facture, même si des mois plus anciens sont impayés.
+export interface CreateFacturePaymentPayload {
+  amount: number;
+  method: PaymentMethod;
+  paid_at?: string;
+  notes?: string;
+}
+
 export interface FactureListResponse {
   success: boolean;
   data: Facture[];

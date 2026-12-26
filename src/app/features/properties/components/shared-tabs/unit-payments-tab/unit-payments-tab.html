@@ -182,6 +182,16 @@
                 </span>
               </div>
             </div>
+
+            @if (sf.balance_due > 0) {
+              <button
+                (click)="payFacture()"
+                class="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition-all"
+              >
+                <ng-icon name="lucideBanknote" size="13"></ng-icon>
+                Payer cette facture
+              </button>
+            }
           </div>
         }
 
@@ -287,5 +297,15 @@
   <app-payment-detail-drawer
     [payment]="drawerPayment()!"
     (close)="closeDrawer()"
+  />
+}
+
+<!-- ══ MODALE PAIEMENT CIBLÉ SUR LA FACTURE SÉLECTIONNÉE ══ -->
+@if (showFacturePaymentModal() && selectedFacture(); as sf) {
+  <app-payment-modal
+    [factureId]="sf.id"
+    [balanceDue]="sf.balance_due"
+    (close)="closeFacturePaymentModal()"
+    (paymentSuccess)="onFacturePaymentSuccess($event)"
   />
 }

@@ -11,7 +11,7 @@ import {
   lucideCheckCircle
 } from '@ng-icons/lucide';
 import { PaymentService } from '../../../features/payments/services/payment.service';
-import { CreateRentPaymentPayload, FacturePayment, PaymentMethod } from '../../../features/payments/models/facture.model';
+import { CreateFacturePaymentPayload, CreateRentPaymentPayload, FacturePayment, PaymentMethod } from '../../../features/payments/models/facture.model';
 
 @Component({
   selector: 'app-payment-modal',
@@ -31,6 +31,9 @@ import { CreateRentPaymentPayload, FacturePayment, PaymentMethod } from '../../.
 })
 export class PaymentModalComponent {
   @Input() contractId!: number;
+  // Si renseigné, le versement cible uniquement cette échéance
+  // (POST /factures/{id}/payments) au lieu du bail entier.
+  @Input() factureId?: number;
   @Input() balanceDue: number = 0;
   @Output() close = new EventEmitter<void>();
   @Output() paymentSuccess = new EventEmitter<FacturePayment>();
@@ -76,12 +79,17 @@ export class PaymentModalComponent {
     this.isSubmitting = true;
     this.errorMessage = '';
 
-    const payload: CreateRentPaymentPayload = {
-      ...this.paymentForm.value,
-      contract_id: this.contractId,
-    };
+    const payment$ = this.factureId
+      ? this.paymentService.createPaymentForFacture(
+          this.factureId,
+          this.paymentForm.value as CreateFacturePaymentPayload,
+        )
+      : this.paymentService.createPayment({
+          ...this.paymentForm.value,
+          contract_id: this.contractId,
+        } as CreateRentPaymentPayload);
 
-    this.paymentService.createPayment(payload).subscribe({
+    payment$.subscribe({
       next: (res) => {
         this.isSubmitting = false;
         this.paymentSuccess.emit(res.data);
