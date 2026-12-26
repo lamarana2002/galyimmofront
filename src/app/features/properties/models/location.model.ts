@@ -68,6 +68,9 @@ export interface ILocationModel {
   financial_summary?: ILocationFinancialSummary;
   caution?: ILocationDeposit;
   factures?: ILocationFactureSummary[];
+  // ending_soon = date_fin à ≤30 jours, ended = date_fin dépassée (le bail
+  // reste "rented" tant qu'il n'est ni renouvelé ni résilié — front-changes.md §7.3 bis).
+  term?: 'running' | 'ending_soon' | 'ended';
 
   // Relations
   locataire?: ILocataire;

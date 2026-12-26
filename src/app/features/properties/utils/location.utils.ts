@@ -1,6 +1,8 @@
 import { LocationStatusEnum } from "../enums/location-status.enum";
 import { DepositStatus } from "../models/location.model";
 
+export type LocationTerm = 'running' | 'ending_soon' | 'ended';
+
 export class LocationHelper {
     static getStatusBadgeClass(status: string): string {
     const map: Record<LocationStatusEnum, string> = {
@@ -63,5 +65,24 @@ export class LocationHelper {
       settled: 'Réglée',
     };
     return map[status as DepositStatus] ?? '—';
+  }
+
+  // term === 'running' n'a pas besoin de badge : rien d'anormal à signaler.
+  static getTermBadgeClass(term?: LocationTerm | string | null): string {
+    const map: Record<LocationTerm, string> = {
+      running: '',
+      ending_soon: 'bg-orange-100 text-orange-700 border-orange-200',
+      ended: 'bg-red-100 text-red-600 border-red-200',
+    };
+    return map[term as LocationTerm] ?? '';
+  }
+
+  static getTermLabel(term?: LocationTerm | string | null): string {
+    const map: Record<LocationTerm, string> = {
+      running: '',
+      ending_soon: 'Se termine bientôt',
+      ended: 'Terminé : à traiter',
+    };
+    return map[term as LocationTerm] ?? '';
   }
 }

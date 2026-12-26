@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   lucideFileText,
@@ -32,7 +32,8 @@ import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { LocationHelper } from '../../utils/location.utils';
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { TerminateLeaseModal } from '../../components/modals/terminate-lease-modal/terminate-lease-modal';
+import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 
 @Component({
   selector: 'app-contrats',
@@ -48,7 +49,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
     LoadingComponent,
     EmptyStateComponent,
     RenewLocationModal,
-    ConfirmDialogComponent,
+    TerminateLeaseModal,
   ],
   templateUrl: './contrats.html',
   viewProviders: [
@@ -74,7 +75,12 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 export class Contrats implements OnInit, OnDestroy {
   private readonly locationService = inject(LocationService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroy$ = new Subject<void>();
+
+  // Vient d'une notification "fin_de_bail" (?location_id=…) : surligne la ligne
+  // correspondante si elle est visible sur la page chargée.
+  highlightedLocationId = signal<number | null>(null);
 
   LocationStatusEnum = LocationStatusEnum;
   LocationHelper = LocationHelper;
@@ -91,6 +97,7 @@ export class Contrats implements OnInit, OnDestroy {
 
   searchQuery = signal('');
   activeStatus = signal<'all' | 'active' | 'expired' | 'terminated' | 'pending'>('all');
+  activeTerm = signal<'all' | 'ending_soon' | 'ended'>('all');
 
   // Actions
   renewingId = signal<number | null>(null);
@@ -113,6 +120,15 @@ export class Contrats implements OnInit, OnDestroy {
     { label: 'Expirés', value: 'expired' },
     { label: 'Résiliés', value: 'terminated' },
     { label: 'En attente', value: 'pending' },
+  ];
+
+  readonly termFilters: Array<{
+    label: string;
+    value: 'all' | 'ending_soon' | 'ended';
+  }> = [
+    { label: 'Toutes échéances', value: 'all' },
+    { label: 'Se termine bientôt', value: 'ending_soon' },
+    { label: 'Terminé : à traiter', value: 'ended' },
   ];
 
   readonly totalPages = computed(() => Math.ceil(this.totalItems() / this.itemsPerPage()));
@@ -159,6 +175,8 @@ export class Contrats implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    const locationId = this.route.snapshot.queryParamMap.get('location_id');
+    this.highlightedLocationId.set(locationId ? Number(locationId) : null);
     this.loadContracts();
   }
 
@@ -171,8 +189,13 @@ export class Contrats implements OnInit, OnDestroy {
     this.loading.set(true);
     this.error.set(null);
 
+    const term = this.activeTerm();
     this.locationService
-      .findAll({ page, perPage: this.itemsPerPage() })
+      .findAll({
+        page,
+        perPage: this.itemsPerPage(),
+        term: term === 'all' ? undefined : term,
+      })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
@@ -182,6 +205,11 @@ export class Contrats implements OnInit, OnDestroy {
           this.itemsPerPage.set(response.per_page);
           this.totalItems.set(response.total);
           this.loading.set(false);
+
+          const highlighted = this.highlightedLocationId();
+          if (highlighted && !response.data.some((l) => l.id === highlighted)) {
+            this.toast.info('Le bail recherché ne figure pas sur cette page : essayez de le retrouver via la recherche.');
+          }
         },
         error: (err) => {
           this.error.set(err?.error?.message ?? 'Erreur lors du chargement des contrats.');
@@ -223,10 +251,16 @@ export class Contrats implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
+  onTermFilterChange(term: 'all' | 'ending_soon' | 'ended'): void {
+    this.activeTerm.set(term);
+    this.loadContracts(1);
+  }
+
   resetFilters(): void {
     this.searchQuery.set('');
     this.activeStatus.set('all');
-    this.applyFilters();
+    this.activeTerm.set('all');
+    this.loadContracts(1);
   }
 
   onPageChange(page: number): void {
@@ -277,13 +311,13 @@ export class Contrats implements OnInit, OnDestroy {
     this.pendingTerminateLocation.set(null);
   }
 
-  confirmTerminate(): void {
+  confirmTerminate(payload?: TerminateLocationPayload): void {
     const location = this.pendingTerminateLocation();
     if (!location || this.terminatingId()) return;
 
     this.terminatingId.set(location.id);
     this.locationService
-      .terminate(location.id)
+      .terminate(location.id, payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
