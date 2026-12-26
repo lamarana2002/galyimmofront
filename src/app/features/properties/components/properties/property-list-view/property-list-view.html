@@ -63,7 +63,7 @@
                     >
                       <ng-icon
                         [name]="property.property_type?.icon || 'lucideHome'"
-                        size="18"
+                        size="20"
                         class="text-primary-300"
                       ></ng-icon>
                     </div>
@@ -178,24 +178,24 @@
               >
                 <a
                   [routerLink]="['/properties', property.id]"
-                  class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700 rounded-lg transition-all"
+                  class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700 rounded-lg transition"
                   title="Voir"
                 >
-                  <ng-icon name="lucideEye" size="15"></ng-icon>
+                  <ng-icon name="lucideEye" size="16"></ng-icon>
                 </a>
                 <button
                   (click)="editProperty(property.id)"
-                  class="p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition-all"
+                  class="p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition"
                   title="Modifier"
                 >
-                  <ng-icon name="lucidePencil" size="15"></ng-icon>
+                  <ng-icon name="lucidePencil" size="16"></ng-icon>
                 </button>
                 <button
                   (click)="confirmDelete(property)"
-                  class="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-500 rounded-lg transition-all"
+                  class="p-1.5 text-red-400 hover:bg-red-50 hover:text-red-500 rounded-lg transition"
                   title="Supprimer"
                 >
-                  <ng-icon name="lucideTrash2" size="15"></ng-icon>
+                  <ng-icon name="lucideTrash2" size="16"></ng-icon>
                 </button>
               </div>
             </td>

@@ -96,7 +96,7 @@ const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'unknown', Sta
       display: flex;
       justify-content: center;
       align-items: center;
-      color: var(--color-secondary-500, #c87254);
+      color: var(--color-secondary-500, #b35a3e);
       box-shadow: 0 0 30px rgba(200, 114, 84, 0.2);
     }
     .error-title {
@@ -129,7 +129,7 @@ const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'unknown', Sta
       display: inline-block;
     }
     .btn-primary {
-      background: var(--color-secondary-500, #c87254);
+      background: var(--color-secondary-500, #b35a3e);
       color: white;
       border: none;
       box-shadow: 0 4px 14px rgba(200, 114, 84, 0.4);

@@ -9,6 +9,7 @@ import { ILocationModel } from '../../../models/location.model';
 import { LocationStatusEnum } from '../../../enums/location-status.enum';
 import { LocationHelper } from '../../../utils/location.utils';
 import { LeaseDetailDrawer } from '../lease-detail-drawer/lease-detail-drawer';
+import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
 
 @Component({
   selector: 'app-leases-tab',
@@ -54,6 +55,6 @@ export class LeasesTab {
   });
 
   getInitials(nom: string, prenom: string): string {
-    return `${prenom?.[0] ?? ''}${nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${prenom ?? ''} ${nom ?? ''}`);
   }
 }

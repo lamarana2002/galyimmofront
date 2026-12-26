@@ -8,11 +8,12 @@ import { DatePipe } from '@angular/common';
 
 import { StructureModel } from '../../../models/structure.model';
 import { getInitials, getOwnerFullName } from '../../../utils/structure.utils';
+import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-owner-tap',
   standalone: true,
-  imports: [NgIconComponent, DatePipe],
+  imports: [NgIconComponent, DatePipe, EmptyStateComponent],
   templateUrl: './owner-tap.html',
   viewProviders: [provideIcons({
     lucideUser, lucideMail, lucidePhone, lucideMapPin,

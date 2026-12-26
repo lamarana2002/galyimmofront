@@ -74,6 +74,7 @@ import { PropertyDocumentService } from '../../../properties/services/property-d
 import { UploadPropertyDocumentPayload } from '../../../properties/interfaces/upload-property-document-payload.interface';
 import { PropertyDocument } from '../../../properties/models/property-document.model';
 import { ContactService } from '../../../../shared/services/contact.service';
+import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
 @Component({
   selector: 'app-structure-details',
@@ -84,6 +85,7 @@ import { ContactService } from '../../../../shared/services/contact.service';
     RouterLink,
     NgIconComponent,
     DatePipe,
+    LoadingComponent,
     SlicePipe,
     PropertiesTab,
     OwnerTap,

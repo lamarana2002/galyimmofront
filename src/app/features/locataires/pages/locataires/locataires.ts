@@ -16,6 +16,7 @@ import { UserStatusEnum }    from '../../enums/user-status.enum';
 import { LocataireService }  from '../../services/locataire.service';
 import { ToastService }      from '../../../../shared/services/toast.service';
 import { LocataireModal }    from '../../components/modals/locataire-modal/locataire-modal';
+import { getInitials as getInitialsFromName } from '../../../structures/utils/structure.utils';
 
 import { Pagination }             from '../../../../shared/components/pagination/pagination';
 import { LoadingComponent }       from '../../../../shared/components/loading/loading';
@@ -252,7 +253,7 @@ export class Locataires implements OnInit, OnDestroy {
 
   // ── Helpers ───────────────────────────────────────────────────
   getInitials(l: ILocataire): string {
-    return `${l.prenom?.[0] ?? ''}${l.nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${l.prenom ?? ''} ${l.nom ?? ''}`);
   }
 
   getStatusCount(status: string): number {

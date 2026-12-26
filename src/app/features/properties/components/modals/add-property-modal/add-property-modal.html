@@ -21,7 +21,7 @@
         type="button"
         (click)="closeModal()"
         [disabled]="saving()"
-        class="p-1.5 hover:bg-gray-200 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        class="p-1.5 hover:bg-gray-200 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
       </button>
@@ -47,7 +47,7 @@
                 [(ngModel)]="form().name"
                 type="text"
                 placeholder="Ex: Résidence Les Palmiers"
-                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 [class.border-red-300]="errors['name']"
                 [class.border-gray-200]="!errors['name']"
               />
@@ -63,7 +63,7 @@
                 [ngModel]="selectedTypeId()"
                 (ngModelChange)="onTypeChange($event)"
                 [disabled]="!!editingProperty()"
-                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400 disabled:cursor-not-allowed"
+                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400 disabled:cursor-not-allowed focus:ring-2 focus:ring-secondary-100"
                 [class.border-red-300]="errors['property_type_id']"
                 [class.border-gray-200]="!errors['property_type_id']"
               >
@@ -86,7 +86,7 @@
                 id="prop-status"
                 [(ngModel)]="form().status"
                 [disabled]="isCurrentlyRented()"
-                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400"
+                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400 focus:ring-2 focus:ring-secondary-100"
                 [class.border-red-300]="errors['status']"
                 [class.border-gray-200]="!errors['status']"
               >
@@ -120,7 +120,7 @@
                   id="prop-country"
                   [ngModel]="selectedCountryId()"
                   (ngModelChange)="onCountryChange($event)"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 >
                   <option [ngValue]="null">Sélectionner un pays</option>
                   @for (country of countries(); track country.id) {
@@ -136,7 +136,7 @@
                   [ngModel]="selectedRegionId()"
                   (ngModelChange)="onRegionChange($event)"
                   [disabled]="!regions().length"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50 focus:ring-2 focus:ring-secondary-100"
                 >
                   <option [ngValue]="null">Sélectionner une région</option>
                   @for (r of regions(); track r.id) {
@@ -152,7 +152,7 @@
                   [ngModel]="selectedVilleId()"
                   (ngModelChange)="onVilleChange($event)"
                   [disabled]="!villes().length"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50 focus:ring-2 focus:ring-secondary-100"
                 >
                   <option [ngValue]="null">Sélectionner</option>
                   @for (v of villes(); track v.id) {
@@ -168,7 +168,7 @@
                   [ngModel]="selectedCommuneId()"
                   (ngModelChange)="onCommuneChange($event)"
                   [disabled]="!communes().length"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50 focus:ring-2 focus:ring-secondary-100"
                 >
                   <option [ngValue]="null">Sélectionner</option>
                   @for (c of communes(); track c.id) {
@@ -184,7 +184,7 @@
                   [ngModel]="selectedQuartierId()"
                   (ngModelChange)="onQuartierChange($event)"
                   [disabled]="!quartiers().length"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50 focus:ring-2 focus:ring-secondary-100"
                 >
                   <option [ngValue]="null">Sélectionner</option>
                   @for (q of quartiers(); track q.id) {
@@ -202,7 +202,7 @@
                   [ngModel]="selectedSquareAreaId()"
                   (ngModelChange)="onSquareAreaChange($event)"
                   [disabled]="!squareAreas().length"
-                  class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50"
+                  class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:opacity-50 focus:ring-2 focus:ring-secondary-100"
                   [class.border-red-300]="errors['square_area_id']"
                   [class.border-gray-200]="!errors['square_area_id']"
                 >
@@ -226,7 +226,7 @@
                   [(ngModel)]="form().repere"
                   type="text"
                   placeholder="Ex: À côté de la mosquée, 2ème porte à gauche"
-                  class="w-full pl-9 pr-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full pl-9 pr-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                   [class.border-red-300]="errors['repere']"
                   [class.border-gray-200]="!errors['repere']"
                 />
@@ -251,7 +251,7 @@
                 <label for="prop-rent" class="block text-xs font-semibold text-primary-600 mb-1.5">Loyer mensuel</label>
                 <div class="relative">
                   <input id="prop-rent" [(ngModel)]="form().rent_amount" type="number" min="0" placeholder="0"
-                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                 </div>
               </div>
@@ -259,7 +259,7 @@
                 <label for="prop-deposit" class="block text-xs font-semibold text-primary-600 mb-1.5">Caution</label>
                 <div class="relative">
                   <input id="prop-deposit" [(ngModel)]="form().security_deposit" type="number" min="0" placeholder="0"
-                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                 </div>
               </div>
@@ -276,7 +276,7 @@
           type="button"
           (click)="showDetails.set(!showDetails())"
           [attr.aria-expanded]="showDetails()"
-          class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-primary-700 bg-white border border-dashed border-gray-300 hover:border-secondary-400 hover:bg-gray-50 rounded-2xl transition-all"
+          class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-primary-700 bg-white border border-dashed border-gray-300 hover:border-secondary-400 hover:bg-gray-50 rounded-2xl transition"
         >
           <span class="flex items-center gap-2">
             <ng-icon name="lucideLayers" size="16" class="text-secondary-500"></ng-icon>
@@ -298,20 +298,20 @@
               <div>
                 <label for="prop-code" class="block text-xs font-semibold text-primary-600 mb-1.5">Code / Réf.</label>
                 <input id="prop-code" [(ngModel)]="form().code" type="text" placeholder="Ex: IMM-2024-001"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
               </div>
               <div>
                 <label for="prop-surface" class="block text-xs font-semibold text-primary-600 mb-1.5">Surface totale</label>
                 <div class="relative">
                   <input id="prop-surface" [(ngModel)]="form().total_surface" type="number" step="0.01" min="0" placeholder="0"
-                    class="w-full pl-3 pr-10 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                    class="w-full pl-3 pr-10 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">m²</span>
                 </div>
               </div>
               <div>
                 <label for="prop-floors" class="block text-xs font-semibold text-primary-600 mb-1.5">Nombre d'étages</label>
                 <input id="prop-floors" [(ngModel)]="form().total_floors" type="number" min="0" placeholder="0"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
               </div>
             </div>
 
@@ -323,23 +323,23 @@
                   <div>
                     <label for="prop-rooms" class="block text-xs font-semibold text-primary-600 mb-1.5">Pièces (total)</label>
                     <input id="prop-rooms" [(ngModel)]="form().rooms" type="number" min="0" placeholder="0"
-                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   </div>
                   <div>
                     <label for="prop-bedrooms" class="block text-xs font-semibold text-primary-600 mb-1.5">Chambres</label>
                     <input id="prop-bedrooms" [(ngModel)]="form().bedrooms" type="number" min="0" placeholder="0"
-                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   </div>
                   <div>
                     <label for="prop-bathrooms" class="block text-xs font-semibold text-primary-600 mb-1.5">Salles d'eau</label>
                     <input id="prop-bathrooms" [(ngModel)]="form().bathrooms" type="number" min="0" placeholder="0"
-                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                      class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   </div>
                   <div>
                     <label for="prop-charges" class="block text-xs font-semibold text-primary-600 mb-1.5">Charges / mois</label>
                     <div class="relative">
                       <input id="prop-charges" [(ngModel)]="form().monthly_charges" type="number" min="0" placeholder="0"
-                        class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                        class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                       <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                     </div>
                   </div>
@@ -356,7 +356,7 @@
                     <label for="prop-sale-price" class="block text-xs font-semibold text-primary-600 mb-1.5">Prix de vente</label>
                     <div class="relative">
                       <input id="prop-sale-price" [(ngModel)]="form().sale_price" type="number" min="0" placeholder="0"
-                        class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                        class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                       <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                     </div>
                   </div>
@@ -365,7 +365,7 @@
                   <label for="prop-condo-fees" class="block text-xs font-semibold text-primary-600 mb-1.5">Charges de copropriété</label>
                   <div class="relative">
                     <input id="prop-condo-fees" [(ngModel)]="form().condo_fees" type="number" min="0" placeholder="0"
-                      class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                      class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                     <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                   </div>
                 </div>
@@ -379,19 +379,19 @@
                 <div>
                   <label for="prop-lat" class="block text-xs font-semibold text-primary-600 mb-1.5">Latitude</label>
                   <input id="prop-lat" [(ngModel)]="form().latitude" type="number" step="any" placeholder="0.0000"
-                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                 </div>
                 <div>
                   <label for="prop-lng" class="block text-xs font-semibold text-primary-600 mb-1.5">Longitude</label>
                   <input id="prop-lng" [(ngModel)]="form().longitude" type="number" step="any" placeholder="0.0000"
-                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                 </div>
                 <div>
                   <label for="prop-w3w" class="block text-xs font-semibold text-primary-600 mb-1.5">What3Words</label>
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-red-500 font-bold text-xs">///</span>
                     <input id="prop-w3w" [(ngModel)]="form().what3words" type="text" placeholder="index.home.raft"
-                      class="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white" />
+                      class="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100" />
                   </div>
                 </div>
               </div>
@@ -414,7 +414,7 @@
                   <div>
                     <input type="file" (change)="onCoverImageSelected($event)" accept="image/*" class="hidden" #fileInput />
                     <button type="button" (click)="fileInput.click()"
-                      class="px-4 py-2 text-xs font-semibold text-primary-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition-all shadow-sm">
+                      class="px-4 py-2 text-xs font-semibold text-primary-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition shadow-sm">
                       Parcourir les fichiers
                     </button>
                     <p class="text-[10px] text-primary-400 mt-1.5">Format supporté : PNG, JPG, JPEG (Max 5MB)</p>
@@ -424,7 +424,7 @@
               <div>
                 <label for="prop-description" class="block text-xs font-semibold text-primary-600 mb-1.5">Description complète</label>
                 <textarea id="prop-description" [(ngModel)]="form().description" rows="3" placeholder="Idéalement situé, ce bien offre..."
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none"></textarea>
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none focus:ring-2 focus:ring-secondary-100"></textarea>
               </div>
               <label for="prop-active" class="flex items-center gap-2.5 cursor-pointer">
                 <input id="prop-active" type="checkbox" [(ngModel)]="form().is_active"
@@ -446,7 +446,7 @@
         type="button"
         (click)="closeModal()"
         [disabled]="saving()"
-        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed"
       >
         Annuler
       </button>
@@ -454,7 +454,7 @@
         type="button"
         (click)="save()"
         [disabled]="saving()"
-        class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed"
       >
         @if (saving()) {
           <div
