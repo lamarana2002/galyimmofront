@@ -19,7 +19,7 @@
     <div class="space-y-3 mb-5">
       @for (plan of ['freemium', 'premium']; track plan) {
         <label
-          class="flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all"
+          class="flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition"
           [class]="
             selectedPlan === plan
               ? 'border-secondary-400 bg-secondary-50'
@@ -48,13 +48,13 @@
     <div class="flex gap-2">
       <button
         (click)="onConfirmChangePlan()"
-        class="flex-1 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all"
+        class="flex-1 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition"
       >
         Confirmer
       </button>
       <button
         (click)="onCancel()"
-        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all"
+        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition"
       >
         Annuler
       </button>

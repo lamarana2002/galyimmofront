@@ -93,7 +93,9 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       f.locataire &&
       f.interval &&
       f.methodePayement &&
-      f.date
+      f.date &&
+      f.montant !== null &&
+      f.montant >= 0
     );
   });
 
@@ -184,6 +186,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       interval:           f.interval,
       methode_payement:   f.methodePayement,
       date_location:      f.date,
+      montant_recu:       f.montant ?? 0,
       description:        f.description || undefined,
     };
 

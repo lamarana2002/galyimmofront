@@ -14,6 +14,7 @@ import {
 
 import { ILocationModel } from '../../../models/location.model';
 import { LocationHelper } from '../../../utils/location.utils';
+import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
 
 @Component({
   selector: 'app-lease-detail-drawer',
@@ -42,7 +43,7 @@ export class LeaseDetailDrawer {
   LocationHelper = LocationHelper;
 
   getInitials(nom?: string, prenom?: string): string {
-    return `${prenom?.[0] ?? ''}${nom?.[0] ?? ''}`.toUpperCase();
+    return getInitialsFromName(`${prenom ?? ''} ${nom ?? ''}`);
   }
 
   close(): void {

@@ -15,7 +15,7 @@
     </div>
     <button (click)="close()"
       class="rounded-lg p-1.5 text-primary-400 transition-colors hover:bg-gray-100 hover:text-primary-700">
-      <ng-icon name="lucideX" size="18" />
+      <ng-icon name="lucideX" size="20" />
     </button>
   </div>
 
@@ -57,8 +57,8 @@
                 type="text"
                 placeholder="Rechercher un locataire..."
                 class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-4 text-sm
-                       text-primary-800 placeholder-primary-300 transition-all
-                       focus:border-secondary-400 focus:bg-white focus:outline-none"
+                       text-primary-800 placeholder-primary-300 transition
+                       focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
               />
             </div>
             <!-- Bouton nouveau locataire -->
@@ -66,7 +66,7 @@
               title="Créer un nouveau locataire"
               class="flex items-center gap-1.5 rounded-xl border border-dashed border-secondary-300
                      bg-secondary-50 px-3 py-2 text-xs font-semibold text-secondary-600
-                     transition-all hover:bg-secondary-100">
+                     transition hover:bg-secondary-100">
               <ng-icon name="lucidePlus" size="14" />
               Nouveau
             </button>
@@ -124,7 +124,7 @@
             (ngModelChange)="setDate($event)"
             type="date"
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           />
         </div>
 
@@ -136,7 +136,7 @@
               [ngModel]="form().interval"
               (ngModelChange)="setInterval($event)"
               class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                     text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                     text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             >
               @for (opt of intervalOptions; track opt.value) {
                 <option [value]="opt.value">{{ opt.label }}</option>
@@ -145,16 +145,18 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-primary-600 mb-1.5">Montant loyer (Info)</label>
+            <label class="block text-xs font-semibold text-primary-600 mb-1.5">Montant reçu <span class="text-red-400">*</span></label>
             <input
               [ngModel]="form().montant"
-              [disabled]="true"
+              (ngModelChange)="setMontant($event)"
               type="number"
-              class="w-full rounded-xl border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm
-                     text-primary-800 focus:outline-none cursor-not-allowed"
+              min="0"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
+                     text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             />
           </div>
         </div>
+        <p class="text-xs text-primary-400 -mt-1">Ce que le locataire verse réellement à la signature. Laissez à 0 si rien n'est versé.</p>
 
         <!-- Méthode de paiement -->
         <div>
@@ -163,7 +165,7 @@
             [ngModel]="form().methodePayement"
             (ngModelChange)="setMethode($event)"
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           >
             <option value="">Sélectionner...</option>
             @for (opt of paymentOptions; track opt.value) {
@@ -181,7 +183,7 @@
             rows="3"
             placeholder="Détails supplémentaires ou notes sur la location..."
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           ></textarea>
         </div>
 
@@ -193,20 +195,20 @@
   <div class="flex gap-3 border-t border-gray-100 px-6 py-4 flex-shrink-0">
     <button (click)="close()"
       class="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold
-             text-primary-600 transition-all hover:bg-gray-50">
+             text-primary-600 transition hover:bg-gray-50">
       Annuler
     </button>
     <button (click)="submit()" [disabled]="!isValid() || saving()"
       class="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold
-             text-white transition-all"
+             text-white transition"
       [class]="isValid() && !saving()
         ? 'bg-secondary-500 hover:bg-secondary-600'
         : 'bg-gray-200 text-gray-400 cursor-not-allowed'">
       @if (saving()) {
-        <ng-icon name="lucideLoader" size="15" class="animate-spin" />
+        <ng-icon name="lucideLoader" size="16" class="animate-spin" />
         Enregistrement...
       } @else {
-        <ng-icon name="lucideSave" size="15" />
+        <ng-icon name="lucideSave" size="16" />
         Créer la location
       }
     </button>

@@ -51,7 +51,7 @@ export class RenewLocationModal implements OnInit {
     this.form = this.fb.group({
       interval:         [1,   [Validators.required, Validators.min(1), Validators.pattern('^[0-9]+$')]],
       methode_payement: ['mobile_money', Validators.required],
-      montant_recu:     [this.rentAmount, [Validators.min(0)]],
+      montant_recu:     [this.rentAmount, [Validators.required, Validators.min(0)]],
       description:      [''],
     });
 
@@ -74,7 +74,7 @@ export class RenewLocationModal implements OnInit {
     const payload: RenewLocationPayload = {
       interval:         Number(raw.interval),
       methode_payement: raw.methode_payement,
-      montant_recu:     raw.montant_recu ?? undefined,
+      montant_recu:     Number(raw.montant_recu),
       description:      raw.description || undefined,
     };
 

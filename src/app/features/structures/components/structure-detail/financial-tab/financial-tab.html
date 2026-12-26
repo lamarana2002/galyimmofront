@@ -6,14 +6,14 @@
       <p
         class="text-xs font-bold text-primary-400 uppercase tracking-wider mb-3 flex items-center gap-2"
       >
-        <ng-icon name="lucideCrown" size="13"></ng-icon> Plan actuel
+        <ng-icon name="lucideCrown" size="14"></ng-icon> Plan actuel
       </p>
       <span
         class="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-bold rounded-xl border"
         [class]="getPlanBadgeClass(structure.plan)"
       >
         @if (structure.plan === StructurePlanType.PREMIUM) {
-          <ng-icon name="lucideCrown" size="11"></ng-icon>
+          <ng-icon name="lucideCrown" size="12"></ng-icon>
         }
         {{ getPlanLabel(structure.plan) }}
       </span>
@@ -26,7 +26,7 @@
       <p
         class="text-xs font-bold text-primary-400 uppercase tracking-wider mb-3 flex items-center gap-2"
       >
-        <ng-icon name="lucideTrendingUp" size="13"></ng-icon> Total encaissé
+        <ng-icon name="lucideTrendingUp" size="14"></ng-icon> Total encaissé
       </p>
       @if (payments.length > 0) {
         <p class="text-2xl font-bold text-primary-900">
@@ -48,7 +48,7 @@
         class="text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2"
         [class]="hasPaymentsPending ? 'text-orange-500' : 'text-primary-400'"
       >
-        <ng-icon name="lucideAlertTriangle" size="13"></ng-icon> En attente
+        <ng-icon name="lucideAlertTriangle" size="14"></ng-icon> En attente
       </p>
       @if (payments.length > 0) {
         <p

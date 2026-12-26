@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
       <div class="flex items-center gap-3">
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary-100">
-          <ng-icon name="lucideShield" size="18" class="text-secondary-600" />
+          <ng-icon name="lucideShield" size="20" class="text-secondary-600" />
         </div>
         <div>
           <h2 class="text-base font-bold text-primary-900">{{ title() }}</h2>
@@ -18,7 +18,7 @@
       </div>
       <button (click)="close()"
         class="rounded-lg p-1.5 text-primary-400 transition-colors hover:bg-gray-100 hover:text-primary-700">
-        <ng-icon name="lucideX" size="18" />
+        <ng-icon name="lucideX" size="20" />
       </button>
     </div>
 
@@ -33,7 +33,7 @@
         <input [ngModel]="roleName()" (ngModelChange)="roleName.set($event)"
           type="text" placeholder="ex: gestionnaire, agent..."
           class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-primary-800
-                 placeholder-primary-300 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none" />
+                 placeholder-primary-300 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100" />
       </div>
 
       <!-- Permissions -->
@@ -100,19 +100,19 @@
     <div class="flex gap-3 border-t border-gray-100 px-6 py-4">
       <button (click)="close()"
         class="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-primary-600
-               transition-all hover:bg-gray-50">
+               transition hover:bg-gray-50">
         Annuler
       </button>
       <button (click)="save()" [disabled]="!isValid() || saving()"
-        class="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-white transition-all"
+        class="flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold text-white transition"
         [class]="isValid() && !saving()
           ? 'bg-secondary-500 hover:bg-secondary-600'
           : 'bg-gray-200 text-gray-400 cursor-not-allowed'">
         @if (saving()) {
-          <ng-icon name="lucideLoader" size="15" class="animate-spin" />
+          <ng-icon name="lucideLoader" size="16" class="animate-spin" />
           Enregistrement...
         } @else {
-          <ng-icon name="lucideSave" size="15" />
+          <ng-icon name="lucideSave" size="16" />
           {{ isEdit() ? 'Mettre à jour' : 'Créer le rôle' }}
         }
       </button>

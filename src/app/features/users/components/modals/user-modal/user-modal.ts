@@ -143,7 +143,9 @@ export class UserModal implements OnInit, OnDestroy {
       f.login.trim() &&
       f.email.trim() &&
       f.telephone.trim() &&
-      f.genre.trim()
+      f.genre.trim() &&
+      // Au moins un rôle est obligatoire à la création (front-changes.md §3.1/3.4).
+      (this.isEdit() || f.selectedRoles.length > 0)
     );
     // En création, le mot de passe est généré et envoyé par email : rien à
     // valider ici. En édition, on ne le change que si les deux champs sont

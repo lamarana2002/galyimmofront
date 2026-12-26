@@ -1,17 +1,35 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideSearchX, lucideCirclePlus } from '@ng-icons/lucide';
+import {
+  lucideSearchX,
+  lucideCirclePlus,
+  lucideBuilding2,
+  lucideBuilding,
+  lucideInbox,
+  lucideBanknote,
+  lucideUserX,
+} from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-empty-state',
   standalone: true,
   imports: [CommonModule, NgIconComponent],
-  viewProviders: [provideIcons({ lucideSearchX, lucideCirclePlus })],
+  viewProviders: [
+    provideIcons({
+      lucideSearchX,
+      lucideCirclePlus,
+      lucideBuilding2,
+      lucideBuilding,
+      lucideInbox,
+      lucideBanknote,
+      lucideUserX,
+    }),
+  ],
   template: `
     <div class="flex flex-col items-center justify-center gap-4 py-16 text-center">
       <div class="flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-50">
-        <ng-icon [name]="icon()" size="28" class="text-primary-400" />
+        <ng-icon [name]="icon()" size="24" class="text-primary-400" />
       </div>
       <div class="space-y-1">
         <p class="text-base font-semibold text-primary-800">{{ title() }}</p>

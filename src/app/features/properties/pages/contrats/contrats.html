@@ -28,14 +28,14 @@
               (ngModelChange)="onSearchChange($event)"
               type="text"
               placeholder="Rechercher contrat, locataire, unité..."
-              class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition-all"
+              class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition focus:ring-2 focus:ring-secondary-100"
             />
           </div>
           <div class="flex flex-wrap items-center gap-1 bg-gray-100 rounded-xl p-1">
             @for (filter of statusFilters; track filter.value) {
               <button
                 (click)="onStatusFilterChange(filter.value)"
-                class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all"
+                class="px-3 py-1.5 text-xs font-semibold rounded-lg transition"
                 [class]="
                   activeStatus() === filter.value
                     ? 'bg-white text-primary-900 shadow-sm'
@@ -64,7 +64,7 @@
             class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
             [class]="kpi.bgClass"
           >
-            <ng-icon [name]="kpi.icon" size="18" [class]="kpi.iconClass"></ng-icon>
+            <ng-icon [name]="kpi.icon" size="20" [class]="kpi.iconClass"></ng-icon>
           </div>
           <div>
             <p class="text-2xl font-bold text-primary-900 leading-none">
@@ -83,14 +83,14 @@
         class="flex flex-col items-center py-24 text-center bg-red-50 rounded-2xl border border-red-200"
       >
         <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-4">
-          <ng-icon name="lucideTriangleAlert" size="28" class="text-red-500"></ng-icon>
+          <ng-icon name="lucideTriangleAlert" size="24" class="text-red-500"></ng-icon>
         </div>
         <p class="font-semibold text-red-600">{{ errorMsg }}</p>
         <button
           (click)="loadContracts()"
-          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition-all"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
         >
-          <ng-icon name="lucideRefreshCw" size="13"></ng-icon>
+          <ng-icon name="lucideRefreshCw" size="14"></ng-icon>
           Réessayer
         </button>
       </div>
@@ -197,10 +197,10 @@
                           [href]="location.contrat_url"
                           target="_blank"
                           rel="noreferrer"
-                          class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                          class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                           title="Télécharger le contrat"
                         >
-                          <ng-icon name="lucideDownload" size="15"></ng-icon>
+                          <ng-icon name="lucideDownload" size="16"></ng-icon>
                         </a>
                       }
                       @if (location.property?.id) {
@@ -209,20 +209,20 @@
                           <a
                             [routerLink]="['/properties', location.property!.id, 'units', location.unite_location!.id]"
                             [queryParams]="{ tab: 'locations' }"
-                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                             title="Voir l'unité"
                           >
-                            <ng-icon name="lucideHome" size="15"></ng-icon>
+                            <ng-icon name="lucideHome" size="16"></ng-icon>
                           </a>
                         } @else {
                           <!-- Bien simple → /properties/11?tab=contrats -->
                           <a
                             [routerLink]="['/properties', location.property!.id]"
                             [queryParams]="{ tab: 'contrats' }"
-                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition-all"
+                            class="p-2 text-primary-400 hover:text-primary-700 rounded-lg hover:bg-primary-50 transition"
                             title="Voir le bien"
                           >
-                            <ng-icon name="lucideHome" size="15"></ng-icon>
+                            <ng-icon name="lucideHome" size="16"></ng-icon>
                           </a>
                         }
                       }
@@ -230,18 +230,18 @@
                         <button
                           (click)="renewContract(location)"
                           [disabled]="renewingId() === location.id"
-                          class="p-2 text-amber-500 hover:text-amber-700 rounded-lg hover:bg-amber-50 transition-all disabled:opacity-50"
+                          class="p-2 text-amber-500 hover:text-amber-700 rounded-lg hover:bg-amber-50 transition disabled:opacity-50"
                           title="Renouveler le contrat"
                         >
-                          <ng-icon name="lucideRotateCcw" size="15"></ng-icon>
+                          <ng-icon name="lucideRotateCcw" size="16"></ng-icon>
                         </button>
                         <button
                           (click)="terminateContract(location)"
                           [disabled]="terminatingId() === location.id"
-                          class="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 transition-all disabled:opacity-50"
+                          class="p-2 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50 transition disabled:opacity-50"
                           title="Résilier le contrat"
                         >
-                          <ng-icon name="lucideX" size="15"></ng-icon>
+                          <ng-icon name="lucideX" size="16"></ng-icon>
                         </button>
                       }
                     </div>

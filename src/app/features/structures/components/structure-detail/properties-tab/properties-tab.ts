@@ -16,11 +16,12 @@ import { StructureService } from '../../../services/structure.service';
 import { PropertyTypeStyleConfig } from '../../../../properties/interfaces/property-type-styleConfig.interface';
 import { PropertyStatusEnum } from '../../../../properties/enums/property-status.enum';
 import { getPropertyFullAddress } from '../../../../properties/utils/property.utils';
+import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-properties-tab',
   standalone: true,
-  imports: [NgIcon, TitleCasePipe, FormsModule],
+  imports: [NgIcon, TitleCasePipe, FormsModule, EmptyStateComponent],
   templateUrl: './properties-tab.html',
   viewProviders: [
     provideIcons({

@@ -37,7 +37,7 @@
         <input
           [(ngModel)]="contactSubject"
           type="text"
-          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400"
+          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100"
         />
       </div>
       <div>
@@ -46,7 +46,7 @@
           [(ngModel)]="contactMessage"
           rows="4"
           placeholder="Votre message..."
-          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none"
+          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none focus:ring-2 focus:ring-secondary-100"
         >
         </textarea>
       </div>
@@ -55,13 +55,13 @@
       <button
         (click)="sendContactMessage()"
         [disabled]="!contactMessage.trim()"
-        class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition-all disabled:opacity-50"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50"
       >
         <ng-icon name="lucideSend" size="14"></ng-icon> Envoyer
       </button>
       <button
         (click)="cancelToSendMessage()"
-        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition-all"
+        class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-50 rounded-xl transition"
       >
         Annuler
       </button>
