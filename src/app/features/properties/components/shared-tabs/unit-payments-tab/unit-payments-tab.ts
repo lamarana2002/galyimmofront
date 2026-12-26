@@ -35,11 +35,12 @@ import {
   getPaymentMethodLabel,
 } from '../../../../../features/payments/utils/payment.utils';
 import { PaymentDetailDrawer } from './payment-detail-drawer';
+import { LoadingComponent } from '../../../../../shared/components/loading/loading';
 
 @Component({
   selector: 'app-unit-payments-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer],
+  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, LoadingComponent],
   providers: [
     provideIcons({
       lucidePlus,

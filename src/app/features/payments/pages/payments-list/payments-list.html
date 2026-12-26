@@ -94,10 +94,7 @@
   <!-- ══ CONTENU PRINCIPAL ══ -->
   <div class="px-6 py-5">
     @if (isLoading()) {
-      <div class="flex flex-col items-center justify-center min-h-[50vh]">
-        <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary-200 border-t-primary-600"></div>
-        <p class="mt-4 text-primary-600 font-medium">Chargement des transactions...</p>
-      </div>
+      <app-loading message="Chargement des transactions..." containerClass="min-h-[50vh]" />
     } @else {
       <!-- Conteneur Tableau -->
       <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">

@@ -52,10 +52,7 @@
             <p class="text-xs text-primary-400 mt-1">Cliquez sur une facture à droite pour voir ses paiements.</p>
           </div>
         } @else if (isLoadingPayments()) {
-          <div class="flex flex-col items-center justify-center py-16">
-            <div class="animate-spin rounded-full h-8 w-8 border-4 border-primary-200 border-t-primary-600 mb-3"></div>
-            <p class="text-xs text-primary-400">Chargement des paiements...</p>
-          </div>
+          <app-loading message="Chargement des paiements..." containerClass="py-16" />
         } @else {
           <!-- Header facture sélectionnée -->
           <div class="flex items-center gap-2 mb-3">
