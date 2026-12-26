@@ -1,10 +1,13 @@
 # Changements de l'API à reporter dans le back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `refactor/identity-module`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `fix/lease-amount-required`.
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
 signalée plus bas (`/locations/{id}` en PUT, PATCH et DELETE).
 
-Ce document liste ce que le front doit adapter, écran par écran. La traduction des statuts
+Ce document liste ce que le front doit adapter, écran par écran. **Ne suppose pas que le
+front actuel connaît déjà la logique de l'API** : les sections 7 (baux) et 8 (factures et
+paiements) décrivent le contrat complet de ces routes (payload, réponses, erreurs,
+règles), à suivre tel quel. La traduction des statuts
 en anglais, plus ancienne, est décrite à part dans [status-migration.md](status-migration.md).
 
 Légende :
@@ -45,6 +48,7 @@ traiter une seule fois, dans un intercepteur.
 | `L'inscription de votre agence a été refusée.` | agence `rejected` | idem |
 | `Votre agence est bloquée. Contactez GalyImmo.` | agence `blocked` | idem |
 | `Accès réservé à l'agence. Utilisez l'application mobile.` | un compte locataire sur le back-office | déconnecter |
+| `Vous n'avez pas la permission d'effectuer cette action.` | le rôle de l'utilisateur ne permet pas cette action (voir 3.4) | afficher le message ; ne **pas** déconnecter |
 
 Les trois réponses liées au statut de l'agence contiennent en plus
 `"structure_status": "pending" | "rejected" | "blocked"`. Le front peut s'en servir
@@ -97,6 +101,25 @@ Le format de la requête ne change pas. Le compte créé devient automatiquement
   - 🟢 **toutes les autres sessions sont coupées**. La session en cours reste
     connectée. On peut l'indiquer à l'utilisateur.
 
+### 2.5 🟢 Mot de passe oublié (nouveau)
+
+Deux écrans publics à créer :
+
+1. **« Mot de passe oublié »** (lien sous le formulaire de connexion) :
+   `POST /forgot-password` avec `{ "email": "…" }`. La réponse est **toujours** un 200
+   avec le même message, que le compte existe ou non : l'afficher tel quel.
+   Un 429 veut dire « trop de demandes, réessayez dans une minute ».
+2. **Page `/reset-password`** : c'est la cible du lien envoyé par email
+   (`http://localhost:4200/reset-password?token=…&email=…`). Elle lit `token` et `email`
+   dans l'URL, demande le nouveau mot de passe deux fois, puis envoie
+   `POST /reset-password` avec `{ "email", "token", "password", "password_confirmation" }`.
+   - 200 : rediriger vers la connexion (toutes les sessions ont été coupées) ;
+   - 422 sur `token` (« Ce lien est invalide ou a expiré… ») : proposer de refaire une demande ;
+   - 422 sur `password` : au moins 8 caractères, confirmation identique.
+
+Le lien est valable 60 minutes et ne sert qu'une fois. L'adresse du front utilisée dans
+le lien vient de `FRONTEND_URL` dans le `.env` de l'API : la changer pour la prod.
+
 ---
 
 ## 3. Personnel, rôles, permissions (`/users`, `/roles`, `/permissions`)
@@ -112,7 +135,8 @@ champs de plus :
 | `telephone` | **obligatoire** (avant : facultatif) |
 | `genre` | **nouveau, obligatoire** : `Masculin` ou `Feminin` |
 | `pays`, `ville`, `adresse` | 🟢 nouveaux, facultatifs (par défaut : Guinée, Conakry, « Non spécifiée ») |
-| `roles[]`, `permissions[]` | facultatifs (identifiants) |
+| `roles[]` | **obligatoire**, au moins un rôle (identifiants) |
+| `permissions[]` | facultatif (identifiants) |
 
 Le membre est créé avec `droit: "user"`. Son identifiant de connexion est son email, et
 son mot de passe lui est envoyé par email.
@@ -138,9 +162,30 @@ son mot de passe lui est envoyé par email.
 - 🟢 **Conseil :** pour remplir les listes déroulantes, utiliser uniquement
   `GET /roles` et `GET /permissions`. Elles contiennent exactement ce qui est accepté.
 
-> ⚠️ Les permissions ne sont **pas encore vérifiées** sur les routes : un `agent` peut tout
-> faire dans son agence. C'est le prochain chantier du back. Le front peut déjà masquer
-> des boutons selon les permissions de `GET /me`.
+### 3.4 Permissions vérifiées sur chaque route
+
+🔴 Chaque route du back-office vérifie maintenant la permission du rôle (403 sinon,
+voir 1.2). En résumé :
+
+| Rôle | Peut |
+|---|---|
+| `proprietaire` | tout dans son agence, y compris le personnel, les rôles et la fiche de l'agence |
+| `gestionnaire` | biens et unités (sans supprimer), locataires (sans supprimer), baux (créer, renouveler, résilier), paiements, relances, dépôt de documents |
+| `agent` | lecture, créer un locataire, encaisser un paiement |
+
+Matrice complète : [identity.md](identity.md#matrice-des-rôles-rolesandpermissionsseeder).
+
+🟢 **Masquer les boutons** : `GET /me` renvoie `permissions` (la liste des noms, rôles
+compris). Par exemple, n'afficher « Résilier » que si `locations.delete` y figure.
+
+🟠 Personnel :
+- `roles` est **obligatoire** à la création d'un membre (au moins un rôle) ;
+- le dernier propriétaire de l'agence ne peut être ni suspendu, ni supprimé, ni privé du
+  rôle (422 : `C'est le dernier propriétaire de l'agence : désignez d'abord un autre
+  propriétaire.`) ;
+- suspendre ou réactiver un membre demande la permission `users.block`.
+- 🟢 Nouvelles permissions attribuables : `invoices.index`, `invoices.show`,
+  `invoices.send`, `roles.index`, `roles.manage`.
 
 ---
 
@@ -203,6 +248,10 @@ se reconnaît à `structure_id: null` dans `GET /me`.
   un immeuble). Sinon : 422 de validation.
 - 🟠 Une unité, une photo ou un document sur le bien d'une autre agence donne un 422 sur
   `property_id` ou `unite_location_id`.
+- 🟢 Dans le détail et la liste des biens, chaque unité de `units[]` contient maintenant
+  **`unit_type_id` et `unit_type`** (`{ id, name, slug }`, par exemple « Appartement »).
+  `unit_type` vaut `null` si l'unité n'a pas de type propre ; pour un bien simple, le type
+  est celui du bien (`property_type`).
 - 🟢 `location_history` (fiche d'une unité) affiche maintenant les **dates de début et de
   fin, et le loyer**, y compris pour les baux résiliés (`status: "terminated"`). Avant,
   ces champs étaient vides.
@@ -257,78 +306,223 @@ se reconnaît à `structure_id: null` dans `GET /me`.
 - Modifier l'email ou le téléphone d'un locataire met aussi à jour son identifiant de
   connexion (email s'il en a un, sinon téléphone).
 - Archiver un locataire lui coupe l'accès à l'app mobile.
+- 🟢 **Nouveau bouton « Réinitialiser le mot de passe »** sur la fiche d'un locataire
+  (permission `locataires.update`), surtout pour ceux **sans email** qui ne peuvent pas
+  recevoir le code de l'app : `POST /locataires/{id}/reset-password`. La réponse contient
+  un bloc `credentials` (`login`, `password`) à afficher **une seule fois**, comme à la
+  création. Le locataire est déconnecté de l'app. 422 si le locataire n'a pas de compte
+  mobile.
 
 ---
 
 ## 7. Baux (`/locations`)
 
-- 🔴 **`PUT`, `PATCH` et `DELETE /locations/{id}` n'existent plus** (405). Ces routes
-  n'avaient jamais eu de code derrière et renvoyaient 500. La résiliation se fait
-  toujours par `DELETE /locations/{id}/terminate`.
-- 🟠 Créer un bail avec le locataire d'une autre agence donne un 422 sur `locataire_id`.
-- 🟠 Créer un bail sur une unité non louable donne un 422 : `Ce bien ne se loue pas (voir
-  son type).` Sur une unité indisponible : `Cette unité n'est pas disponible pour la
-  location.`
-- 🟢 **`financial_summary`** dans un bail :
-  ```json
-  { "expected_rent": 1200000, "total_paid": 300000, "balance_due": 900000, "overdue": 100000 }
-  ```
-  `overdue` = ce qui est **dû à ce jour** (échéances passées non payées). C'est la bonne
-  valeur pour une alerte « en retard ». `balance_due`, lui, inclut les mois à venir.
-- 🟠 **La résiliation** annule les échéances futures. Le mois en cours reste dû en
-  entier. Le remboursement porte sur ce qui a été **payé d'avance** pour les mois
-  annulés. Un bail résilié disparaît de `GET /locations`, mais ses factures et ses
-  paiements restent visibles par l'agence, et dans l'historique de l'unité.
+Cette section décrit **tout le contrat** des baux, pas seulement ce qui a changé : le
+front actuel ne doit pas être supposé à jour.
+
+### 7.1 Le principe
+
+- Un bail lie **un locataire** à **une unité** pour une durée, comptée en **mois** pour
+  une unité normale, en **jours** pour une unité meublée (`interval`).
+- **À la signature, l'API crée tout l'échéancier** : une facture par mois, due chaque
+  mois à la date d'entrée (entrée le 10 → échéances le 10 ; entrée le 31 → dernier jour
+  des mois courts). Pour un meublé : **une seule facture** pour tout le séjour.
+- Ensuite, chaque versement est réparti sur ces factures (section 8).
+
+### 7.2 Créer un bail : `POST /locations` (permission `locations.create`)
+
+```json
+{
+  "locataire_id": 12,
+  "unite_locations_id": 8,
+  "date_location": "2026-01-10",
+  "interval": 12,
+  "methode_payement": "cash",
+  "montant_recu": 500000,
+  "description": "…"
+}
+```
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `locataire_id` | oui | un locataire **de l'agence** (sinon 422) |
+| `unite_locations_id` | oui | une unité **disponible** (`available`), avec un loyer, dans un bien louable |
+| `date_location` | oui | date d'entrée, `AAAA-MM-JJ` |
+| `interval` | oui | entier ≥ 1 : nombre de **mois** (ou de **jours** si l'unité est meublée) |
+| `methode_payement` | oui | texte libre (`cash`, `orange_money`, `virement`…), 100 caractères max |
+| `montant_recu` | 🔴 **oui** | ce que le locataire **verse réellement** à la signature, ≥ 0 |
+| `description` | non | texte libre |
+
+🔴 **`montant_recu` est obligatoire.** C'est l'argent effectivement reçu, **pas** le
+montant du bail :
+- `0` : rien n'est versé, toutes les échéances restent impayées ;
+- un mois de loyer : seul le 1er mois est réglé, les rappels suivront pour les autres ;
+- loyer × `interval` : tout le bail est payé d'avance ;
+- plus que le total du bail : 422 (`Le montant versé (…) dépasse le reste dû sur ce bail (…).`).
+
+Le versement est réparti **du premier mois au dernier**. Exemple : loyer 1 000 000,
+3 mois, `montant_recu` 1 400 000 → mois 1 `paid`, mois 2 `partial` (400 000), mois 3
+`unpaid`.
+
+Le formulaire doit donc avoir un champ « Montant reçu », **envoyé dans le payload**. Le
+pré-remplir avec un mois de loyer est un bon défaut ; l'agent le corrige.
+
+**Réponse 201** : `{ "success": true, "message": "Location effectuée avec succès.", "data": { …bail… } }`.
+L'unité passe en `rented`. Le contrat PDF et le reçu du versement sont générés et
+envoyés au locataire (email s'il en a un, et app mobile).
+
+**Erreurs 422 possibles** :
+- validation (`errors` présent) : champ manquant, `locataire_id` d'une autre agence ;
+- règles métier (`message` seul) : `Cette unité n'est pas disponible pour la location.`,
+  `Ce bien ne se loue pas (voir son type).`, loyer absent, montant trop élevé.
+
+### 7.3 Un bail dans les réponses (`GET /locations`, `GET /locations/{id}`)
+
+| Champ | Sens |
+|---|---|
+| `id`, `reference` | `reference` au format `CTR-2026-00001` |
+| `locataire_id`, `property_id`, `unite_locations_id` | |
+| `date_location`, `date_fin` | début et fin du bail |
+| `jours_restants` | jours jusqu'à `date_fin` (négatif si dépassée) |
+| `interval` | durée en mois (ou jours pour un meublé) |
+| `montant` | total du bail (loyer × durée) |
+| `status` | `active` |
+| `payment_status` | `en retard` (une échéance passée non soldée) ou `à jour` |
+| `contrat_url` | lien du contrat PDF |
+| `financial_summary` | `{ expected_rent, total_paid, balance_due, overdue }` |
+| `locataire`, `property`, `unite_location` | objets liés (selon la route) |
+| `factures` | les échéances du bail (format en 8.1) |
+| `payements` | les versements (format en 8.2) |
+
+`financial_summary` :
+- `expected_rent` : total des échéances (hors annulées) ;
+- `total_paid` : total versé ;
+- `balance_due` : reste à payer **sur tout le bail**, mois à venir compris ;
+- `overdue` : ce qui est **en retard à ce jour** (échéances passées non soldées). C'est
+  la valeur à utiliser pour une alerte « en retard ».
+
+`GET /locations` est paginé : `?per_page=15`, réponse avec `meta.current_page`,
+`meta.last_page`, `meta.total`. Un bail résilié n'y apparaît plus.
+
+### 7.4 Renouveler : `POST /locations/{id}/renew` (permission `locations.update`)
+
+```json
+{ "interval": 6, "methode_payement": "cash", "montant_recu": 500000, "description": "…" }
+```
+
+- `interval` : nombre de mois (ou jours) **ajoutés** à la fin du bail. Les échéances
+  correspondantes sont créées.
+- 🔴 `montant_recu` est **obligatoire** (≥ 0), comme à la création. Il règle **d'abord
+  ce qui reste dû** sur le bail, puis les nouveaux mois.
+- Réponse 200 : `{ "success": true, "message": "Location renouvelée avec succès.", "receipt_url": "…", "data": { …bail… } }`.
+
+### 7.5 Résilier : `DELETE /locations/{id}/terminate` (permission `locations.delete`)
+
+Pas de corps. Effets :
+- l'unité redevient `available` ;
+- **le mois en cours reste dû en entier** (pas de prorata) ;
+- les échéances **futures** passent en `cancelled` ;
+- ce qui avait été payé d'avance sur ces échéances est à **rembourser** : l'agence et le
+  locataire reçoivent une notification avec le nombre de mois et le montant. Le
+  remboursement lui-même se fait hors de l'application ;
+- le bail disparaît de `GET /locations`, mais ses factures et paiements restent visibles
+  (`GET /factures`), et le locataire garde ses contrats et reçus dans l'app.
+
+### 7.6 Routes qui n'existent pas
+
+🔴 `PUT`, `PATCH` et `DELETE /locations/{id}` n'existent pas (405). On ne modifie pas un
+bail : on le renouvelle ou on le résilie.
 
 ---
 
-## 8. Factures et paiements (`/factures`) : changement de modèle
+## 8. Factures et paiements (`/factures`)
 
-🔴 **C'est le changement le plus important.** Avant, un bail avait **une seule facture**
-pour toute sa durée. Maintenant, il a **une facture par échéance**, chaque mois, à la
-date anniversaire de l'entrée. Toutes les échéances sont créées à la signature (et au
-renouvellement).
+### 8.1 Les factures (échéances)
 
-### 8.1 Liste et détail des factures
+🔴 **Un bail a une facture par échéance** : un bail de 12 mois a **12 factures**, toutes
+créées à la signature. Les listes et les totaux du front doivent grouper par bail et/ou
+filtrer par période.
 
-- 🔴 Un bail de 12 mois a **12 factures**. Les listes et les totaux du front doivent en
-  tenir compte : grouper par bail, filtrer par période, etc.
-- 🟠 Nouvelle valeur de `status` : **`cancelled`** (échéance annulée par une résiliation).
-  Les valeurs possibles sont donc `unpaid`, `partial`, `paid` et `cancelled`.
-- Champs d'une facture : `id`, `reference`, `contract_id`, `amount`, `paid_amount`,
-  `balance_due`, `date_echeance`, `period_start`, `period_end`, `status`, `type`,
-  `description`, `payments[]`.
-- 🟢 Dans `payments[]`, **`allocated_amount`** = la part de ce paiement affectée à
-  **cette** facture. Un paiement peut régler plusieurs échéances : son `amount` total est
-  alors plus grand que `allocated_amount`.
+`GET /factures` (permission `invoices.index`) et `GET /factures/{id}` (`invoices.show`).
 
-### 8.2 Enregistrer un paiement de loyer (`POST /factures` ou `POST /locations/{id}/payments`)
+| Champ | Sens |
+|---|---|
+| `id`, `reference` | |
+| `contract_id` | le bail (entier) |
+| `amount` | montant de l'échéance |
+| `paid_amount`, `balance_due` | déjà payé, reste à payer sur **cette** échéance |
+| `date_echeance` | date d'échéance |
+| `period_start`, `period_end` | mois couvert (« du 10/01 au 09/02 ») |
+| `status` | `unpaid`, `partial`, `paid`, ou `cancelled` (annulée par une résiliation) |
+| `type`, `description` | `rent` ; « Loyer du … au … » |
+| `payments[]` | les versements qui ont réglé (une partie de) cette échéance |
 
-- 🔴 **Seul le montant compte.** L'API l'affecte automatiquement aux **plus anciennes**
-  échéances impayées. Les dates de période envoyées sont acceptées mais **ignorées**. Le
-  formulaire peut se limiter à : bail, montant, méthode, date de paiement, notes.
-- 🟠 Un montant **supérieur au reste dû sur le bail** donne un 422 : `Le montant versé
-  (…) dépasse le reste dû sur ce bail (…).`
-- `notes` est facultatif.
+Dans `payments[]`, **`allocated_amount`** est la part du versement affectée à **cette**
+facture. Un versement peut régler plusieurs échéances : son `amount` est alors plus grand
+que `allocated_amount`.
+
+### 8.2 Enregistrer un versement : deux façons
+
+**A. Versement sur le bail (le cas normal)** : `POST /locations/{id}/payments`
+(ou `POST /factures` avec `contract_id`), permission `paiements.create`.
+
+```json
+{ "amount": 1500000, "method": "cash", "paid_at": "2026-12-26", "notes": "…" }
+```
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `amount` | oui | ≥ 1 |
+| `method` | oui | texte libre |
+| `paid_at` | non | date du versement ; aujourd'hui par défaut |
+| `notes` | non | décrit le versement sur le reçu |
+| `contract_id` | oui pour `POST /factures` | le bail |
+
+🔴 **On n'envoie que le montant, pas le mois.** L'API répartit le versement sur les
+échéances non soldées, **de la plus ancienne à la plus récente**. Exemple, loyer 500 000,
+novembre impayé :
+
+| Versement | Ce qu'il règle |
+|---|---|
+| 500 000 | novembre |
+| 1 500 000 | novembre, décembre, janvier (avance) |
+| 700 000 | novembre, et 200 000 sur décembre (`partial`) |
+| plus que le reste dû sur le bail | 422 : `Le montant versé (…) dépasse le reste dû sur ce bail (…).` |
+
+`period_start` et `period_end` sont acceptés mais **ignorés** : inutile de les demander.
+
+**B. Versement sur une échéance précise** : `POST /factures/{id}/payments`, permission
+`paiements.create`, même corps (`amount`, `method`, `paid_at`, `notes`).
+
+Le versement va **uniquement** sur cette facture, même si des mois plus anciens sont
+impayés. Payer plus que le reste de cette échéance donne un 422. C'est la seule façon de
+dire « ce versement est pour mars » : un bouton « Payer » sur la ligne d'une facture.
+
+**Réponse des deux** : `{ "success": true, "message": "…", "data": { …versement… } }`.
+
+Un versement : `id`, `contract_id`, `facture_id` (la **première** échéance réglée),
+`amount`, `allocated_amount`, `method`, `paid_at` (`"2026-02-01 00:00:00"`), `status`,
+`receipt_number`, `receipt_url`, `notes`.
 
 ### 8.3 Reçus (quittances)
 
-- 🟢 **Chaque paiement produit un reçu PDF numéroté** (`QUI-2026-00042`). Le locataire est
-  prévenu dans l'app, et par email s'il en a un.
-- Les champs `receipt_number` et `receipt_url` sont présents dans la réponse d'un paiement
-  et dans les `payments[]`. Avant, un paiement de loyer ordinaire n'avait pas de reçu.
-- Le PDF détaille les mois réglés.
+- 🟢 **Chaque versement produit un reçu PDF numéroté** (`QUI-2026-00042`), y compris à
+  la signature et au renouvellement. Lien dans `receipt_url`, numéro dans
+  `receipt_number` (peut être `null` pour de très anciens versements).
+- Le PDF liste les mois réglés, avec « Soldé » ou « Reste à payer ». Son titre est
+  « Quittance de loyer » si tout est soldé, « Reçu de paiement » sinon.
+- Le locataire est prévenu dans l'app, et par email s'il en a un.
 
-### 8.4 Formats
+### 8.4 Envoyer les factures
 
-- 🟠 `paid_at` d'un paiement est renvoyé au format `"2026-02-01 00:00:00"` (avant :
-  `"2026-02-01"`). C'est le même format que dans `GET /factures/{id}`.
-- 🟠 `contract_id` est toujours un **entier** (avant : parfois une chaîne `"15"`).
+- `POST /factures/{id}/send` (permission `invoices.send`) : envoie une facture au locataire.
+- `POST /factures/send-bulk` : envoie toutes les factures impayées **de l'agence**, en
+  ignorant les baux résiliés.
 
-### 8.5 Envoi des factures
+### 8.5 Rappels automatiques (rien à faire côté front)
 
-- `POST /factures/send-bulk` n'envoie plus qu'aux locataires **de l'agence**, et ignore
-  les baux résiliés. Avant, il plantait dès que plusieurs agences existaient.
+Chaque jour à 8h, l'API relance les échéances non soldées : 3 jours avant, le lendemain,
+puis chaque semaine. L'agence reçoit un récapitulatif.
 
 ---
 
@@ -336,6 +530,7 @@ renouvellement).
 
 | Priorité | Écran | Tâche |
 |---|---|---|
+| 0 | Création de bail | 🔴 **envoyer `montant_recu`** (le champ « montant » du formulaire existe mais n'est pas envoyé : sans lui l'API répond 422). Idem au renouvellement |
 | 1 | Intercepteur HTTP | 403 suspendu → déconnexion ; 403 agence → écran d'attente ; 404 « Ressource introuvable. » ; 422 avec ou sans `errors` |
 | 2 | Factures et paiements | une facture par échéance, statut `cancelled`, formulaire de paiement réduit au montant, 422 de trop-perçu, liens vers les reçus |
 | 3 | Locataires | email facultatif, affichage unique des `credentials` |
@@ -344,3 +539,4 @@ renouvellement).
 | 6 | Biens et unités | `has_units` déduit du type, statut `rented` retiré des choix, messages 422 |
 | 7 | Menus | masquer agences, catalogue des types et contenu du site public pour les agences |
 | 8 | Baux | `financial_summary.overdue`, plus de PUT/DELETE `/locations/{id}` |
+| 9 | Connexion | écrans « mot de passe oublié » et `/reset-password` ; bouton de réinitialisation sur la fiche locataire |
