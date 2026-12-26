@@ -75,6 +75,15 @@ export class LocataireService {
     return this.http.post<ApiResponse<ILocataire>>(`${this.baseUrl}/${id}/restore`, {});
   }
 
+  // Génère un nouveau mot de passe, affiché une seule fois (front-changes.md §6).
+  // Le locataire est déconnecté de l'app mobile. 422 s'il n'a pas de compte mobile.
+  resetPassword(id: number): Observable<ApiResponse<null> & { credentials: LocataireCredentials }> {
+    return this.http.post<ApiResponse<null> & { credentials: LocataireCredentials }>(
+      `${this.baseUrl}/${id}/reset-password`,
+      {},
+    );
+  }
+
   // ── PRIVATE ───────────────────────────────────────────────────
 
   private buildParams(params?: IQueryParam & { search?: string }): HttpParams {

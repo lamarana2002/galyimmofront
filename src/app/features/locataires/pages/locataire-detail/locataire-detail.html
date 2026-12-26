@@ -85,6 +85,14 @@
               </button>
             }
             <button
+              *appHasPermission="['locataires.update']"
+              (click)="confirmResetPassword()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-xl transition-all"
+            >
+              <ng-icon name="lucideKeyRound" size="13"></ng-icon>
+              Réinitialiser le mot de passe
+            </button>
+            <button
               (click)="openEdit()"
               class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all"
             >
@@ -239,6 +247,28 @@
         [initialSubject]="''"
         (sendMessage)="sendContactMessage($event)"
         (cancel)="showContactModal.set(false)"
+      />
+    }
+
+    <!-- ══ CONFIRMATION RÉINITIALISATION MOT DE PASSE ══ -->
+    @if (showResetConfirm()) {
+      <app-confirm-dialog
+        title="Réinitialiser le mot de passe ?"
+        message="Un nouveau mot de passe sera généré et le locataire sera déconnecté de l'application mobile."
+        confirmLabel="Réinitialiser"
+        [loading]="resetLoading()"
+        (confirmed)="resetPassword()"
+        (cancelled)="cancelResetPassword()"
+      />
+    }
+
+    <!-- ══ IDENTIFIANTS GÉNÉRÉS ══ -->
+    @if (resetCredentials(); as creds) {
+      <app-credentials-modal
+        [login]="creds.login"
+        [password]="creds.password"
+        message="Remettez ce nouveau mot de passe au locataire : il ne pourra plus être affiché ensuite."
+        (closed)="resetCredentials.set(null)"
       />
     }
   }

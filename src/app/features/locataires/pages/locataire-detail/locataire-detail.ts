@@ -15,6 +15,7 @@ import {
   lucideBanknote,
   lucideArrowRight,
   lucideAlertTriangle,
+  lucideKeyRound,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -29,6 +30,8 @@ import { LocataireModal } from '../../components/modals/locataire-modal/locatair
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
+import { CredentialsModal } from '../../components/modals/credentials-modal/credentials-modal';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { getInitials } from '../../../structures/utils/structure.utils';
 
 @Component({
@@ -44,6 +47,8 @@ import { getInitials } from '../../../structures/utils/structure.utils';
     ConfirmDialogComponent,
     ContactModal,
     EmptyStateComponent,
+    CredentialsModal,
+    HasPermissionDirective,
   ],
   templateUrl: './locataire-detail.html',
   viewProviders: [
@@ -60,6 +65,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
       lucideBanknote,
       lucideArrowRight,
       lucideAlertTriangle,
+      lucideKeyRound,
     }),
   ],
 })
@@ -83,6 +89,9 @@ export class LocataireDetail implements OnInit, OnDestroy {
   showDeleteConfirm = signal(false);
   deleteLoading = signal(false);
   showContactModal = signal(false);
+  showResetConfirm = signal(false);
+  resetLoading = signal(false);
+  resetCredentials = signal<{ login: string; password: string } | null>(null);
 
   deleteMessage = computed(() => {
     const l = this.locataire();
@@ -180,6 +189,37 @@ export class LocataireDetail implements OnInit, OnDestroy {
         error: (err) => {
           this.toast.error(err?.error?.message ?? 'Erreur lors de la suppression.');
           this.deleteLoading.set(false);
+        },
+      });
+  }
+
+  // ── Réinitialisation du mot de passe ─────────────────────────
+  confirmResetPassword(): void {
+    this.showResetConfirm.set(true);
+  }
+
+  cancelResetPassword(): void {
+    this.showResetConfirm.set(false);
+  }
+
+  resetPassword(): void {
+    const target = this.locataire();
+    if (!target) return;
+
+    this.resetLoading.set(true);
+    this.service
+      .resetPassword(target.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.resetLoading.set(false);
+          this.showResetConfirm.set(false);
+          this.resetCredentials.set(res.credentials);
+        },
+        error: (err) => {
+          this.resetLoading.set(false);
+          this.showResetConfirm.set(false);
+          this.toast.error(err?.error?.message ?? "Erreur lors de la réinitialisation du mot de passe.");
         },
       });
   }
