@@ -40,6 +40,7 @@ import {
   lucideWrench,
   lucideRefreshCw,
   lucideRotateCcw,
+  lucideSofa,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -132,6 +133,7 @@ export type GalleryImage = IUnitGallery;
       lucideWrench,
       lucideRefreshCw,
       lucideRotateCcw,
+      lucideSofa,
     }),
   ],
 })

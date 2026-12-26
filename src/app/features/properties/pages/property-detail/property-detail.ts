@@ -41,6 +41,7 @@ import {
   lucideUserPlus,
   lucideXCircle,
   lucideRotateCcw,
+  lucideSofa,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -159,6 +160,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
       lucideUserPlus,
       lucideXCircle,
       lucideRotateCcw,
+      lucideSofa,
     }),
   ],
 })
