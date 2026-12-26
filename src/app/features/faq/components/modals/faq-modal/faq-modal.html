@@ -19,7 +19,7 @@
           type="text"
           placeholder="Question de la FAQ"
           maxlength="500"
-          class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none"
+          class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-100"
         />
       </label>
 
@@ -30,7 +30,7 @@
           (ngModelChange)="form.update(f => ({ ...f, answer: $event }))"
           rows="6"
           placeholder="Réponse de la FAQ"
-          class="mt-2 w-full resize-none rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none"
+          class="mt-2 w-full resize-none rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-100"
         ></textarea>
       </label>
 
@@ -40,7 +40,7 @@
           <select
             [ngModel]="form().is_visible"
             (ngModelChange)="form.update(f => ({ ...f, is_visible: $event }))"
-            class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none"
+            class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-100"
           >
             <option [ngValue]="true">Oui</option>
             <option [ngValue]="false">Non</option>
@@ -55,7 +55,7 @@
             type="number"
             min="0"
             placeholder="0"
-            class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none"
+            class="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-primary-900 focus:border-secondary-500 focus:outline-none focus:ring-2 focus:ring-secondary-100"
           />
         </label>
       </div>

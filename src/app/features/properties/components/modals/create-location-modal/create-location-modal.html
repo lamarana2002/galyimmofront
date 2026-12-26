@@ -58,7 +58,7 @@
                 placeholder="Rechercher un locataire..."
                 class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-4 text-sm
                        text-primary-800 placeholder-primary-300 transition-all
-                       focus:border-secondary-400 focus:bg-white focus:outline-none"
+                       focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
               />
             </div>
             <!-- Bouton nouveau locataire -->
@@ -124,7 +124,7 @@
             (ngModelChange)="setDate($event)"
             type="date"
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           />
         </div>
 
@@ -136,7 +136,7 @@
               [ngModel]="form().interval"
               (ngModelChange)="setInterval($event)"
               class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                     text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                     text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
             >
               @for (opt of intervalOptions; track opt.value) {
                 <option [value]="opt.value">{{ opt.label }}</option>
@@ -163,7 +163,7 @@
             [ngModel]="form().methodePayement"
             (ngModelChange)="setMethode($event)"
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           >
             <option value="">Sélectionner...</option>
             @for (opt of paymentOptions; track opt.value) {
@@ -181,7 +181,7 @@
             rows="3"
             placeholder="Détails supplémentaires ou notes sur la location..."
             class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none"
+                   text-primary-800 transition-all focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
           ></textarea>
         </div>
 

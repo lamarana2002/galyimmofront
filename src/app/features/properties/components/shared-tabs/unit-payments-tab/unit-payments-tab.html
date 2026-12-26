@@ -208,13 +208,13 @@
               placeholder="N° de facture..."
               [ngModel]="searchQuery()"
               (ngModelChange)="setSearch($event)"
-              class="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white"
+              class="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
             />
             <div class="grid grid-cols-2 gap-1.5">
               <select
                 [ngModel]="selectedMonth()"
                 (ngModelChange)="setMonth($event)"
-                class="w-full px-2 py-1.5 text-[11px] border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-2 py-1.5 text-[11px] border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               >
                 <option [ngValue]="null">Mois</option>
                 @for (m of months; track m.value) {
@@ -224,7 +224,7 @@
               <select
                 [ngModel]="selectedYear()"
                 (ngModelChange)="setYear($event)"
-                class="w-full px-2 py-1.5 text-[11px] border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-2 py-1.5 text-[11px] border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               >
                 <option [ngValue]="null">Année</option>
                 @for (y of availableYears(); track y) {

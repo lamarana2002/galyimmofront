@@ -55,7 +55,7 @@
           <select
             [ngModel]="selectedMonth()"
             (ngModelChange)="onMonthChange($event)"
-            class="px-3 py-2 text-xs font-semibold text-primary-600 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400"
+            class="px-3 py-2 text-xs font-semibold text-primary-600 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100"
           >
             <option [ngValue]="null">Tous les mois</option>
             @for (m of months; track m.value) {
@@ -65,7 +65,7 @@
           <select
             [ngModel]="selectedYear()"
             (ngModelChange)="onYearChange($event)"
-            class="px-3 py-2 text-xs font-semibold text-primary-600 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400"
+            class="px-3 py-2 text-xs font-semibold text-primary-600 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100"
           >
             <option [ngValue]="null">Toutes les années</option>
             @for (y of availableYears(); track y) {

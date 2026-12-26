@@ -126,7 +126,7 @@
             (ngModelChange)="form.update(f => ({...f, nom: $event}))"
             type="text"
             placeholder="Ex: Diallo"
-            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
             [class.border-red-300]="form().nom === '' && saving()"
           />
         </div>
@@ -140,7 +140,7 @@
             (ngModelChange)="form.update(f => ({...f, prenom: $event}))"
             type="text"
             placeholder="Ex: Fatoumata"
-            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
           />
         </div>
 
@@ -152,7 +152,7 @@
           <select
             [ngModel]="form().sexe"
             (ngModelChange)="form.update(f => ({...f, sexe: $event}))"
-            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white transition-colors"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white transition-colors focus:ring-2 focus:ring-secondary-100"
           >
             <option value="">Sélectionner</option>
             @for (option of genreOptions; track option.value) {
@@ -178,7 +178,7 @@
               (ngModelChange)="form.update(f => ({...f, telephone: $event}))"
               type="tel"
               placeholder="6XX XX XX XX"
-              class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors"
+              class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
             />
           </div>
         </div>
@@ -201,7 +201,7 @@
             (ngModelChange)="form.update(f => ({...f, email: $event}))"
             type="email"
             placeholder="exemple@mail.com"
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors"
+            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
           />
         </div>
         <p class="text-[11px] text-primary-400 mt-1">
@@ -231,7 +231,7 @@
             (ngModelChange)="form.update(f => ({...f, description: $event}))"
             rows="3"
             placeholder="Profession, informations utiles..."
-            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none transition-colors"
+            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 resize-none transition-colors focus:ring-2 focus:ring-secondary-100"
           >
           </textarea>
         </div>

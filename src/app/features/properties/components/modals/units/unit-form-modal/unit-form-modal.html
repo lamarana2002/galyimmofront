@@ -44,7 +44,7 @@
                 id="unit-type"
                 [ngModel]="unitForm().unit_type_id"
                 (ngModelChange)="updateForm('unit_type_id', $event)"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               >
                 <option [ngValue]="null">— Aucun type —</option>
                 @for (type of unitTypeOptions(); track type.id) {
@@ -69,7 +69,7 @@
                 [attr.aria-invalid]="unitNumberError()"
                 [class.border-red-400]="unitNumberError()"
                 [class.border-gray-200]="!unitNumberError()"
-                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
               @if (unitNumberError()) {
                 <p class="mt-1 text-[11px] text-red-500">Le numéro est obligatoire.</p>
@@ -84,7 +84,7 @@
                 type="number"
                 min="-1"
                 placeholder="0"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -105,7 +105,7 @@
                   [ngModel]="unitForm().surface"
                   (ngModelChange)="updateNumber('surface', $event)"
                   type="number" step="0.01" min="0" placeholder="0"
-                  class="w-full pl-3 pr-10 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full pl-3 pr-10 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">m²</span>
               </div>
@@ -117,7 +117,7 @@
                 [ngModel]="unitForm().rooms"
                 (ngModelChange)="updateNumber('rooms', $event)"
                 type="number" min="0" placeholder="0"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
             <div>
@@ -127,7 +127,7 @@
                 [ngModel]="unitForm().status"
                 (ngModelChange)="updateForm('status', $event)"
                 [disabled]="isCurrentlyRented()"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400 focus:ring-2 focus:ring-secondary-100"
               >
                 @for (s of statusOptions(); track s.value) {
                   <option [value]="s.value">{{ s.label }}</option>
@@ -157,7 +157,7 @@
                   [ngModel]="unitForm().rent_amount"
                   (ngModelChange)="updateNumber('rent_amount', $event)"
                   type="number" min="0" placeholder="0"
-                  class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
               </div>
@@ -170,7 +170,7 @@
                   [ngModel]="unitForm().security_deposit"
                   (ngModelChange)="updateNumber('security_deposit', $event)"
                   type="number" min="0" placeholder="0"
-                  class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
                 <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
               </div>
@@ -209,7 +209,7 @@
                   (ngModelChange)="updateForm('entrance', $event)"
                   type="text"
                   placeholder="Ex: Bât A"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
               </div>
               <div>
@@ -220,7 +220,7 @@
                   (ngModelChange)="updateForm('lot_number', $event)"
                   type="text"
                   placeholder="Ex: LOT-12"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
               </div>
               <div>
@@ -230,7 +230,7 @@
                   [ngModel]="unitForm().bedrooms"
                   (ngModelChange)="updateNumber('bedrooms', $event)"
                   type="number" min="0" placeholder="0"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
               </div>
               <div>
@@ -240,7 +240,7 @@
                   [ngModel]="unitForm().bathrooms"
                   (ngModelChange)="updateNumber('bathrooms', $event)"
                   type="number" min="0" placeholder="0"
-                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                  class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                 />
               </div>
               <div>
@@ -251,7 +251,7 @@
                     [ngModel]="unitForm().monthly_charges"
                     (ngModelChange)="updateNumber('monthly_charges', $event)"
                     type="number" min="0" placeholder="0"
-                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                   />
                   <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                 </div>
@@ -264,7 +264,7 @@
                     [ngModel]="unitForm().sale_price"
                     (ngModelChange)="updateNumber('sale_price', $event)"
                     type="number" min="0" placeholder="0"
-                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                    class="w-full pl-3 pr-12 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
                   />
                   <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-400">GNF</span>
                 </div>
@@ -302,7 +302,7 @@
                 (ngModelChange)="updateForm('description', $event)"
                 rows="2"
                 placeholder="Informations supplémentaires concernant l'unité..."
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none focus:ring-2 focus:ring-secondary-100"
               ></textarea>
             </div>
 

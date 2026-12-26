@@ -65,7 +65,7 @@
                 [(ngModel)]="form().title"
                 type="text"
                 placeholder="Ex: Titre de propriété"
-                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -74,7 +74,7 @@
             <label class="block text-xs font-bold text-primary-800 mb-1.5 uppercase tracking-wider">Type de document <span class="text-red-500">*</span></label>
             <select
               [(ngModel)]="form().type"
-              class="w-full px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+              class="w-full px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
             >
               @for (type of docTypes; track type.value) {
                 <option [value]="type.value">{{ type.label }}</option>
@@ -90,7 +90,7 @@
                 [(ngModel)]="form().reference_number"
                 type="text"
                 placeholder="Ex: REF-12345"
-                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -107,7 +107,7 @@
               <input
                 [(ngModel)]="form().issue_date"
                 type="date"
-                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@
               <input
                 [(ngModel)]="form().expiry_date"
                 type="date"
-                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
               />
             </div>
           </div>
@@ -145,7 +145,7 @@
           [(ngModel)]="form().description"
           rows="2"
           placeholder="Détails supplémentaires sur le document..."
-          class="w-full px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none"
+          class="w-full px-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white resize-none focus:ring-2 focus:ring-secondary-100"
         ></textarea>
       </div>
 
