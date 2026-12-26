@@ -35,11 +35,13 @@ import {
   getPaymentMethodLabel,
 } from '../../../../../features/payments/utils/payment.utils';
 import { PaymentDetailDrawer } from './payment-detail-drawer';
+import { PaymentModalComponent } from '../../../../../shared/components/payment-modal/payment-modal';
+import { ToastService } from '../../../../../shared/services/toast.service';
 
 @Component({
   selector: 'app-unit-payments-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer],
+  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, PaymentModalComponent],
   providers: [
     provideIcons({
       lucidePlus,
@@ -62,11 +64,13 @@ export class UnitPaymentsTab implements OnChanges {
   @Output() addPayment = new EventEmitter<void>();
 
   private factureService = inject(FactureService);
+  private toast = inject(ToastService);
 
   factures = signal<Facture[]>([]);
   selectedFacture = signal<Facture | null>(null);
   payments = signal<FacturePayment[]>([]);
   drawerPayment = signal<FacturePayment | null>(null);
+  showFacturePaymentModal = signal(false);
 
   isLoadingFactures = signal(false);
   isLoadingPayments = signal(false);
@@ -185,6 +189,26 @@ export class UnitPaymentsTab implements OnChanges {
 
   onAddPayment(): void {
     this.addPayment.emit();
+  }
+
+  payFacture(): void {
+    this.showFacturePaymentModal.set(true);
+  }
+
+  closeFacturePaymentModal(): void {
+    this.showFacturePaymentModal.set(false);
+  }
+
+  onFacturePaymentSuccess(payment: FacturePayment): void {
+    this.showFacturePaymentModal.set(false);
+    this.toast.success(
+      payment.receipt_number
+        ? `Paiement enregistré avec succès. Reçu ${payment.receipt_number}.`
+        : 'Paiement enregistré avec succès.',
+    );
+    const current = this.selectedFacture();
+    this.loadFactures();
+    if (current) this.selectFacture(current);
   }
 
   reload(): void {

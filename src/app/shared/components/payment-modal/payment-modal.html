@@ -10,7 +10,7 @@
         <div class="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
           <ng-icon name="lucideBanknote" size="16" class="text-primary-700"></ng-icon>
         </div>
-        <h3 class="text-sm font-bold text-gray-900">Enregistrer un paiement</h3>
+        <h3 class="text-sm font-bold text-gray-900">{{ factureId ? 'Payer cette facture' : 'Enregistrer un paiement' }}</h3>
       </div>
       <button type="button" (click)="onClose()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
         <ng-icon name="lucideX" size="16"></ng-icon>
@@ -37,7 +37,7 @@
         @if (balanceDue > 0) {
           <p class="mt-1 text-xs text-emerald-600 font-medium flex items-center gap-1">
             <ng-icon name="lucideCheckCircle" size="12"></ng-icon>
-            Reste à payer : {{ balanceDue | number }} GNF pré-rempli.
+            {{ factureId ? 'Reste sur cette facture' : 'Reste à payer sur le bail' }} : {{ balanceDue | number }} GNF pré-rempli.
           </p>
         }
       </div>
