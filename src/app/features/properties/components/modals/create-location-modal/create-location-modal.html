@@ -158,6 +158,43 @@
         </div>
         <p class="text-xs text-primary-400 -mt-1">Ce que le locataire verse réellement à la signature. Laissez à 0 si rien n'est versé.</p>
 
+        <!-- Caution convenue + reçue -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-primary-600 mb-1.5">Caution convenue <span class="text-red-400">*</span></label>
+            <input
+              [ngModel]="form().caution"
+              (ngModelChange)="setCaution($event)"
+              type="number"
+              min="0"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
+                     text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-primary-600 mb-1.5">Caution reçue <span class="text-red-400">*</span></label>
+            <input
+              [ngModel]="form().cautionRecue"
+              (ngModelChange)="setCautionRecue($event)"
+              type="number"
+              min="0"
+              [max]="form().caution ?? 0"
+              class="w-full rounded-xl border bg-gray-50 px-3 py-2.5 text-sm
+                     text-primary-800 transition focus:bg-white focus:outline-none focus:ring-2"
+              [class.border-gray-200]="(form().cautionRecue ?? 0) <= (form().caution ?? 0)"
+              [class.focus:border-secondary-400]="(form().cautionRecue ?? 0) <= (form().caution ?? 0)"
+              [class.focus:ring-secondary-100]="(form().cautionRecue ?? 0) <= (form().caution ?? 0)"
+              [class.border-red-300]="(form().cautionRecue ?? 0) > (form().caution ?? 0)"
+            />
+          </div>
+        </div>
+        @if ((form().cautionRecue ?? 0) > (form().caution ?? 0)) {
+          <p class="text-xs text-red-500 -mt-1">La caution reçue ne peut pas dépasser la caution convenue.</p>
+        } @else {
+          <p class="text-xs text-primary-400 -mt-1">Le reste pourra être versé plus tard. Laissez les deux à 0 si aucune caution n'est demandée.</p>
+        }
+
         <!-- Méthode de paiement -->
         <div>
           <label class="block text-xs font-semibold text-primary-600 mb-1.5">Méthode de paiement <span class="text-red-400">*</span></label>
