@@ -396,13 +396,11 @@
 
 <!-- ══ MODAL RÉSILIATION CONTRAT ══ -->
 @if (showTerminateConfirm()) {
-  <app-confirm-dialog
-    title="Résilier le contrat ?"
-    message="Le contrat sera résilié. Cette action est irréversible."
-    confirmLabel="Résilier"
+  <app-terminate-lease-modal
+    [caution]="unite()?.current_location?.caution"
     [loading]="terminatingLocation()"
-    (confirmed)="terminateLocation()"
-    (cancelled)="showTerminateConfirm.set(false)"
+    (confirmed)="terminateLocation($event)"
+    (close)="showTerminateConfirm.set(false)"
   />
 }
 
