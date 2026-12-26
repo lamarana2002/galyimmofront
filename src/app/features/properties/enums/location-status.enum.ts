@@ -1,5 +1,5 @@
 export enum LocationStatusEnum {
-    ACTIVE = 'actif',
+    ACTIVE = 'active',
     EXPIRED = 'expired',
     TERMINATED = 'terminated',
     PENDING = 'pending',

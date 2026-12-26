@@ -3,12 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BASE_URL } from '../../../shared/constants/app.constant';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
-import {
-  Facture,
-  FacturePayment,
-  FactureListResponse,
-  AddPaymentToFacturePayload,
-} from '../models/facture.model';
+import { Facture, FactureListResponse } from '../models/facture.model';
 
 @Injectable({ providedIn: 'root' })
 export class FactureService {
@@ -32,15 +27,5 @@ export class FactureService {
 
   getById(id: number): Observable<ApiResponse<Facture>> {
     return this.http.get<ApiResponse<Facture>>(`${this.baseUrl}/${id}`);
-  }
-
-  addPayment(
-    factureId: number,
-    payload: AddPaymentToFacturePayload
-  ): Observable<ApiResponse<FacturePayment>> {
-    return this.http.post<ApiResponse<FacturePayment>>(
-      `${this.baseUrl}/${factureId}/payments`,
-      payload
-    );
   }
 }

@@ -156,16 +156,24 @@ export class AddPropertyModal implements OnInit, OnDestroy {
   showRentalConfig = computed(() => !!this.selectedType()?.is_rentable && !this.hasUnits());
   showSalePrice = computed(() => !!this.selectedType()?.is_sellable);
 
+  // Un bien loué suit le bail en cours : tout changement de statut est
+  // rejeté par le back (422) tant qu'il est loué (§5.2).
+  isCurrentlyRented = computed(() => this.editingProperty()?.status === PropertyStatusEnum.RENTED);
+
   statusOptions = computed(() => {
+    if (this.isCurrentlyRented()) {
+      return ALL_STATUSES.filter(s => s.value === PropertyStatusEnum.RENTED);
+    }
+
     const type = this.selectedType();
     const editing = this.editingProperty();
 
     return ALL_STATUSES.filter(s => {
-      if (editing && s.value === editing.status) return true;
+      if (s.value === PropertyStatusEnum.RENTED) return false;
       if (!editing && !CREATABLE_STATUSES.has(s.value)) return false;
       if (!type) return true;
       if ((s.value === PropertyStatusEnum.FOR_SALE || s.value === PropertyStatusEnum.SOLD) && !type.is_sellable) return false;
-      if ((s.value === PropertyStatusEnum.FOR_RENT || s.value === PropertyStatusEnum.RENTED) && !type.is_rentable) return false;
+      if (s.value === PropertyStatusEnum.FOR_RENT && !type.is_rentable) return false;
       return true;
     });
   });
@@ -465,8 +473,10 @@ export class AddPropertyModal implements OnInit, OnDestroy {
         this.closeModal();
       },
       error: (err) => {
-        if (err.error?.errors) {
-          this.errors = err.error.errors;
+        // Un changement de statut interdit renvoie un format StatusChangeResource,
+        // avec l'erreur dans data.errors plutôt qu'errors (front-changes.md §5.2).
+        if (err.error?.errors || err.error?.data?.errors) {
+          this.errors = err.error.errors ?? err.error.data.errors;
         }
         this.toast.error(err?.error?.message ?? 'Erreur lors de la sauvegarde.');
         this.saving.set(false);

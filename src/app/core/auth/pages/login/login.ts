@@ -14,11 +14,11 @@ export class LoginComponent implements OnInit {
 
   form = { login: '', password: '' };
 
-  showPassword   = signal(false);
-  submitted      = signal(false);
-  loading        = signal(false);
-  errorMessage   = signal('');
-  sessionExpired = signal(false);
+  showPassword  = signal(false);
+  submitted     = signal(false);
+  loading       = signal(false);
+  errorMessage  = signal('');
+  logoutNotice  = signal('');
 
   constructor(
     private authService: AuthService,
@@ -26,8 +26,15 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Détecter si redirection pour session expirée
-    this.sessionExpired.set(this.route.snapshot.queryParamMap.get('reason') === 'session_expired');
+    // Détecter si redirection après une déconnexion forcée
+    const params = this.route.snapshot.queryParamMap;
+    const reason = params.get('reason');
+
+    if (reason === 'session_expired') {
+      this.logoutNotice.set('Votre session a expiré. Veuillez vous reconnecter.');
+    } else if (reason === 'account_blocked') {
+      this.logoutNotice.set(params.get('message') ?? 'Votre compte a été suspendu.');
+    }
   }
 
   togglePassword(): void {

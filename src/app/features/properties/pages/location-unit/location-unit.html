@@ -420,8 +420,8 @@
 
 @if (showPaymentModal()) {
   <app-payment-modal
-    [contractId]="unite()?.current_location?.id?.toString() ?? ''"
+    [contractId]="unite()?.current_location?.id ?? 0"
     (close)="closePaymentModal()"
-    (paymentSuccess)="onPaymentSuccess()"
+    (paymentSuccess)="onPaymentSuccess($event)"
   />
 }

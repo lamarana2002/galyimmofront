@@ -406,9 +406,9 @@
     <!-- ══ MODAL PAIEMENT ══ -->
     @if (showPaymentModal()) {
       <app-payment-modal
-        [contractId]="b.units?.[0]?.current_location?.id?.toString() ?? ''"
+        [contractId]="b.units?.[0]?.current_location?.id ?? 0"
         (close)="closePaymentModal()"
-        (paymentSuccess)="onPaymentSuccess()"
+        (paymentSuccess)="onPaymentSuccess($event)"
       />
     }
 

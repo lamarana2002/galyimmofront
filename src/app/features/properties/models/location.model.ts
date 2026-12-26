@@ -1,7 +1,6 @@
 // models/location.model.ts
 
 import { PropertyModel } from './property.model';
-import { Payement } from './payment.model';
 import { ILocationUnit } from './location-unit.model';
 import { ILocataire } from '../../locataires/models/locataire.model';
 import { LocationStatusEnum } from '../enums/location-status.enum';
@@ -18,7 +17,11 @@ export interface ILocationFactureSummary {
 export interface ILocationFinancialSummary {
   expected_rent: number;
   total_paid: number;
+  // Reste à payer total, échéances futures comprises.
   balance_due: number;
+  // Montant réellement en retard à ce jour (échéances passées non payées) :
+  // c'est la bonne valeur pour une alerte "en retard" (front-changes.md §7).
+  overdue: number;
 }
 
 export interface ILocationModel {
@@ -42,7 +45,6 @@ export interface ILocationModel {
   locataire?: ILocataire;
   property?: PropertyModel;
   unite_location?: ILocationUnit;
-  payements?: Payement[];
 
   // Timestamps
   created_at: string;

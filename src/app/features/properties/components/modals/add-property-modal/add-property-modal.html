@@ -85,7 +85,8 @@
               <select
                 id="prop-status"
                 [(ngModel)]="form().status"
-                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white"
+                [disabled]="isCurrentlyRented()"
+                class="w-full px-3 py-2 text-sm border rounded-xl focus:outline-none focus:border-secondary-400 bg-white disabled:bg-gray-100 disabled:text-primary-400"
                 [class.border-red-300]="errors['status']"
                 [class.border-gray-200]="!errors['status']"
               >
@@ -95,6 +96,11 @@
                 }
               </select>
               @if (errors['status']) { <p class="text-red-500 text-[10px] mt-1">{{ errors['status'] }}</p> }
+              @if (isCurrentlyRented()) {
+                <p class="text-primary-400 text-[10px] mt-1">
+                  Son statut suit le bail en cours : résiliez le bail pour le modifier.
+                </p>
+              }
             </div>
           </div>
         </div>

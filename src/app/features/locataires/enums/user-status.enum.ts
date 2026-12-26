@@ -1,4 +1,4 @@
 export enum UserStatusEnum  {
-   ARCHIVE = 'archive' ,
-   ACTIF =  'actif',
+   ARCHIVE = 'archived' ,
+   ACTIF =  'active',
 }

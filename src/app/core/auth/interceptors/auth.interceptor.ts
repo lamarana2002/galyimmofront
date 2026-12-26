@@ -1,13 +1,19 @@
 import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { AuthService } from "../services/auth.service";
+import { AgencyAccessService, AgencyAccessStatus } from "../services/agency-access.service";
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { catchError, throwError } from "rxjs";
 
+interface ForbiddenErrorBody {
+  message?: string;
+  structure_status?: AgencyAccessStatus;
+}
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-  const router      = inject(Router);
+  const authService  = inject(AuthService);
+  const agencyAccess = inject(AgencyAccessService);
+  const router       = inject(Router);
 
   const token = authService.getToken();
 
@@ -30,10 +36,29 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           queryParams: { reason: 'session_expired' }
         });
       }
+
       // Accès refusé
       if (err.status === 403) {
-        router.navigate(['/403']);
+        const body = (err.error ?? {}) as ForbiddenErrorBody;
+        const message = body.message ?? '';
+
+        if (body.structure_status) {
+          // Agence en attente / refusée / bloquée : l'utilisateur reste
+          // connecté mais ne peut plus accéder au reste du back-office.
+          agencyAccess.set({ status: body.structure_status, message });
+          router.navigate(['/agence-statut']);
+        } else if (message.includes('compte utilisateur') || message.includes('application mobile')) {
+          // Compte suspendu/rejeté (jeton déjà révoqué côté serveur),
+          // ou locataire qui tente d'utiliser le back-office.
+          authService.logout();
+          router.navigate(['/auth/login'], {
+            queryParams: { reason: 'account_blocked', message }
+          });
+        } else {
+          router.navigate(['/403']);
+        }
       }
+
       return throwError(() => err);
     })
   );

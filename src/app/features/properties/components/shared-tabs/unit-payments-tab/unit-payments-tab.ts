@@ -26,8 +26,14 @@ import {
   lucideCalendar,
 } from '@ng-icons/lucide';
 import { FactureService } from '../../../../../features/payments/services/facture.service';
-import { Facture, FacturePayment } from '../../../../../features/payments/models/facture.model';
-import { formatPaymentPeriod, getPaymentMethodLabel } from '../../../../../features/payments/utils/payment.utils';
+import { Facture, FacturePayment, FactureStatus } from '../../../../../features/payments/models/facture.model';
+import {
+  formatPaymentPeriod,
+  getFactureStatusBadgeClass,
+  getFactureStatusDotClass,
+  getFactureStatusLabel,
+  getPaymentMethodLabel,
+} from '../../../../../features/payments/utils/payment.utils';
 import { PaymentDetailDrawer } from './payment-detail-drawer';
 
 @Component({
@@ -196,5 +202,17 @@ export class UnitPaymentsTab implements OnChanges {
   getProgressPercent(facture: Facture): number {
     if (!facture.amount) return 0;
     return Math.min(100, Math.round((facture.paid_amount / facture.amount) * 100));
+  }
+
+  getStatusLabel(status: FactureStatus): string {
+    return getFactureStatusLabel(status);
+  }
+
+  getStatusDotClass(status: FactureStatus): string {
+    return getFactureStatusDotClass(status);
+  }
+
+  getStatusBadgeClass(status: FactureStatus): string {
+    return getFactureStatusBadgeClass(status);
   }
 }

@@ -20,6 +20,8 @@ import { Subject, switchMap, takeUntil } from 'rxjs';
 
 import { ILocataire } from '../../models/locataire.model';
 import { UserStatusEnum } from '../../enums/user-status.enum';
+import { LocationStatusEnum } from '../../../properties/enums/location-status.enum';
+import { LocationHelper } from '../../../properties/utils/location.utils';
 import { LocataireService } from '../../services/locataire.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { ContactService } from '../../../../shared/services/contact.service';
@@ -122,9 +124,8 @@ export class LocataireDetail implements OnInit, OnDestroy {
   // ── Helpers ───────────────────────────────────────────────────
   readonly getInitials = getInitials;
 
-  // Statut libre renvoyé par le backend pour ce résumé (ex: "en cours")
   isLocationOngoing(status: string): boolean {
-    return status.toLowerCase() === 'en cours';
+    return status === LocationStatusEnum.ACTIVE;
   }
 
   getLocationCardClass(status: string): string {
@@ -132,9 +133,11 @@ export class LocataireDetail implements OnInit, OnDestroy {
   }
 
   getLocationBadgeClass(status: string): string {
-    return this.isLocationOngoing(status)
-      ? 'bg-green-100 text-green-700 border-green-200'
-      : 'bg-gray-100 text-gray-500 border-gray-200';
+    return LocationHelper.getStatusBadgeClass(status);
+  }
+
+  getLocationStatusLabel(status: string): string {
+    return LocationHelper.getStatusLabel(status);
   }
 
   // ── Modale édition ────────────────────────────────────────────
@@ -188,7 +191,7 @@ export class LocataireDetail implements OnInit, OnDestroy {
 
   sendContactMessage(data: { subject: string; message: string }): void {
     const target = this.locataire();
-    if (!target) return;
+    if (!target?.email) return;
 
     this.contactService
       .sendEmail({ email: target.email, subject: data.subject, body: data.message })

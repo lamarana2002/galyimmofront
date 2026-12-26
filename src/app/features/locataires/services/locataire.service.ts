@@ -8,7 +8,16 @@ import { ILocataire } from '../models/locataire.model';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
-import { CreateLocatairePayload, UpdateLocatairePayload } from '../interfaces/locataire-payload.interface';
+import {
+  CreateLocatairePayload,
+  LocataireCredentials,
+  UpdateLocatairePayload,
+} from '../interfaces/locataire-payload.interface';
+
+export interface LocataireCreateResponse extends ApiResponse<ILocataire> {
+  // Présent uniquement si le locataire a été créé sans email (§6).
+  credentials?: LocataireCredentials;
+}
 
 @Injectable({ providedIn: 'root' })
 export class LocataireService {
@@ -30,8 +39,8 @@ export class LocataireService {
 
   // ── CREATE ────────────────────────────────────────────────────
 
-  create(payload: CreateLocatairePayload): Observable<ApiResponse<ILocataire>> {
-    return this.http.post<ApiResponse<ILocataire>>(
+  create(payload: CreateLocatairePayload): Observable<LocataireCreateResponse> {
+    return this.http.post<LocataireCreateResponse>(
       this.baseUrl,
       toFormDataIfNeeded(payload)
     );

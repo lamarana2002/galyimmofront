@@ -3,7 +3,8 @@ import { PropertyModel } from "../../properties/models/property.model";
 import { ILocationUnit } from "../../properties/models/location-unit.model";
 
 // Résumé d'une location tel que renvoyé par GET /locataires/{id}.
-// status est une chaîne libre (ex: "en cours"), pas un LocationStatusEnum.
+// status reflète la vraie valeur de Location.status (LocationStatusEnum.ACTIVE),
+// ou 'terminated' si le contrat est archivé.
 export interface ILocataireLocationSummary {
   id: number;
   property_id: number;
@@ -21,7 +22,9 @@ export interface ILocataire {
   prenom: string;
   full_name: string;
   telephone: string;
-  email: string;
+  // Facultatif : sans email, le locataire se connecte à l'app mobile
+  // avec son téléphone (front-changes.md §6).
+  email: string | null;
   sexe: string | null;
   description: string | null;
   image: string;

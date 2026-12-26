@@ -86,6 +86,7 @@ import { UnitPaymentsTab } from '../../components/shared-tabs/unit-payments-tab/
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
+import { FacturePayment } from '../../../payments/models/facture.model';
 import { LocationService } from '../../services/location.service';
 import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
@@ -234,8 +235,12 @@ export class PropertyDetail implements OnInit, OnDestroy {
     this.showPaymentModal.set(false);
   }
 
-  onPaymentSuccess(): void {
-    this.toast.success('Paiement enregistré avec succès.');
+  onPaymentSuccess(payment: FacturePayment): void {
+    this.toast.success(
+      payment.receipt_number
+        ? `Paiement enregistré avec succès. Reçu ${payment.receipt_number}.`
+        : 'Paiement enregistré avec succès.',
+    );
     this.showPaymentModal.set(false);
     this.paymentsTabRef?.reload();
   }

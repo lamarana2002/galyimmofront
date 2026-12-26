@@ -10,7 +10,7 @@ export interface PropertyDocument {
   title:       string;
   description: string | null;
 
-  file_path:      string;
+  // file_path n'est plus renvoyé par l'API (document privé, front-changes.md §5.5)
   original_name:  string;
   file_size:      number;
   mime_type?:     string;

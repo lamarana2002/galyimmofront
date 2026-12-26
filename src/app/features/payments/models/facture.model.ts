@@ -1,4 +1,8 @@
-export type FactureStatus = 'completed' | 'pending';
+// unpaid/partial/paid : avancement du paiement de l'échéance.
+// cancelled : échéance annulée par une résiliation (voir front-changes.md §8.1).
+export type FactureStatus = 'unpaid' | 'partial' | 'paid' | 'cancelled';
+
+export type PaymentMethod = 'cash' | 'bank_transfer' | 'cheque' | 'mobile_money_manual';
 
 export interface Facture {
   id: number;
@@ -23,20 +27,27 @@ export interface FacturePayment {
   contract_id: number;
   facture_id: number;
   amount: number;
+  // Part de ce paiement affectée à cette facture : un paiement peut régler
+  // plusieurs échéances, auquel cas amount (total versé) > allocated_amount.
+  allocated_amount: number;
   method: string;
   paid_at: string;
-  status: 'completed' | 'pending';
+  status: 'validated' | 'pending' | 'rejected';
+  receipt_number: string | null;
   receipt_url: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
 }
 
-export interface AddPaymentToFacturePayload {
+// Enregistrer un paiement de loyer : seul le montant compte, le back
+// l'affecte automatiquement aux plus anciennes échéances impayées du bail.
+export interface CreateRentPaymentPayload {
+  contract_id: number;
   amount: number;
-  method: string;
-  notes?: string;
+  method: PaymentMethod;
   paid_at?: string;
+  notes?: string;
 }
 
 export interface FactureListResponse {

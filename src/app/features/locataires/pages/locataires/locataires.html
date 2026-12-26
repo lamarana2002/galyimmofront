@@ -215,7 +215,7 @@
                       size="11"
                       class="text-primary-300 flex-shrink-0"
                     ></ng-icon>
-                    {{ l.email }}
+                    {{ l.email || '—' }}
                   </p>
                   <p class="flex items-center gap-1.5 text-xs text-primary-500">
                     <ng-icon
@@ -329,7 +329,7 @@
                     <td class="px-4 py-4">
                       <p class="text-xs text-primary-700 flex items-center gap-1">
                         <ng-icon name="lucideMail" size="11" class="text-primary-300"></ng-icon>
-                        {{ l.email }}
+                        {{ l.email || '—' }}
                       </p>
                       <p class="text-xs text-primary-500 flex items-center gap-1 mt-1">
                         <ng-icon name="lucidePhone" size="11" class="text-primary-300"></ng-icon>

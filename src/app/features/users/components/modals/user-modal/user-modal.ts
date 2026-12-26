@@ -142,11 +142,15 @@ export class UserModal implements OnInit, OnDestroy {
       f.nom.trim() &&
       f.login.trim() &&
       f.email.trim() &&
-      f.telephone.trim()
+      f.telephone.trim() &&
+      f.genre.trim()
     );
+    // En création, le mot de passe est généré et envoyé par email : rien à
+    // valider ici. En édition, on ne le change que si les deux champs sont
+    // remplis et identiques.
     const passwordOk = this.isEdit()
       ? !f.password || (f.password.length >= 6 && f.password === f.password_confirmation)
-      : f.password.length >= 6 && f.password === f.password_confirmation;
+      : true;
     return hasRequiredFields && passwordOk;
   });
 
@@ -279,8 +283,6 @@ export class UserModal implements OnInit, OnDestroy {
         ville: f.ville,
         adresse: f.adresse,
         description: f.description,
-        password: f.password,
-        password_confirmation: f.password_confirmation,
         roles: f.selectedRoles,
       };
       if (f.avatar instanceof File) payload.avatar = f.avatar;
