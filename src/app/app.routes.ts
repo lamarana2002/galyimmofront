@@ -121,6 +121,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./core/auth/pages/register/register').then((m) => m.RegisterComponent),
       },
+      {
+        path: 'forgot-password',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./core/auth/pages/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+      },
+      {
+        path: 'reset-password',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./core/auth/pages/reset-password/reset-password').then((m) => m.ResetPassword),
+      },
     ],
   },
 
