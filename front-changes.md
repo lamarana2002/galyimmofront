@@ -1,13 +1,16 @@
-# Changements de l'API à reporter dans le back-office Angular
+# API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `fix/lease-amount-required`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `docs/split-front-guides`.
+**Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
+[front-showcase.md](front-showcase.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
 signalée plus bas (`/locations/{id}` en PUT, PATCH et DELETE).
 
-Ce document liste ce que le front doit adapter, écran par écran. **Ne suppose pas que le
-front actuel connaît déjà la logique de l'API** : les sections 7 (baux) et 8 (factures et
-paiements) décrivent le contrat complet de ces routes (payload, réponses, erreurs,
-règles), à suivre tel quel. La traduction des statuts
+Ce document décrit, écran par écran, **le contrat complet** des routes du back-office :
+payload, réponses, erreurs et règles. **Ne suppose pas que le front actuel connaît déjà la
+logique de l'API** : chaque section est à suivre telle quelle, et les marques 🔴 🟠 🟢
+signalent ce qui a changé. Toutes les URL sont relatives à `/api/v1`. N'est pas encore
+décrit en détail : les demandes de contact (à venir). La traduction des statuts
 en anglais, plus ancienne, est décrite à part dans [status-migration.md](status-migration.md).
 
 Légende :
@@ -44,11 +47,11 @@ traiter une seule fois, dans un intercepteur.
 | Message | Cause | Que faire côté front |
 |---|---|---|
 | `Ce compte utilisateur a été suspendu.` / `… rejeté.` | le compte a été suspendu pendant la session. **Le jeton est supprimé côté serveur** | 🔴 déconnecter l'utilisateur et renvoyer vers l'écran de connexion avec ce message |
-| `Votre agence est en attente d'approbation.` | agence `pending` | 🔴 afficher un écran d'attente (voir 2.2) |
+| `Votre agence est en attente d'approbation.` | agence `pending` | 🔴 afficher un écran d'attente (voir 2.3) |
 | `L'inscription de votre agence a été refusée.` | agence `rejected` | idem |
 | `Votre agence est bloquée. Contactez GalyImmo.` | agence `blocked` | idem |
 | `Accès réservé à l'agence. Utilisez l'application mobile.` | un compte locataire sur le back-office | déconnecter |
-| `Vous n'avez pas la permission d'effectuer cette action.` | le rôle de l'utilisateur ne permet pas cette action (voir 3.4) | afficher le message ; ne **pas** déconnecter |
+| `Vous n'avez pas la permission d'effectuer cette action.` | le rôle de l'utilisateur ne permet pas cette action (voir 3.5) | afficher le message ; ne **pas** déconnecter |
 
 Les trois réponses liées au statut de l'agence contiennent en plus
 `"structure_status": "pending" | "rejected" | "blocked"`. Le front peut s'en servir
@@ -65,43 +68,138 @@ message `Ce numéro de téléphone est déjà utilisé par un autre compte.`
 
 ## 2. Connexion, inscription, profil
 
-### 2.1 Connexion (`POST /login`)
+### 2.1 Connexion : `POST /login` (public)
 
-- 🟠 **Un compte locataire est refusé** (403 : `Les locataires se connectent depuis
-  l'application mobile.`).
-- Le jeton d'un membre d'agence est toujours limité à son agence. Le front n'a rien à faire
-  de ce côté.
+```json
+{ "login": "awa.diallo@agence.gn", "password": "…", "device_name": "back-office" }
+```
 
-### 2.2 Agence non approuvée
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `login` | oui | l'identifiant du compte : **l'email** pour un membre du personnel |
+| `password` | oui | |
+| `device_name` | oui | nom libre de l'appareil (sert à nommer le jeton), par exemple `back-office` |
 
-Tant que son agence n'est pas approuvée, un utilisateur peut :
+**Réponse 200** :
+```json
+{ "success": true, "token": "12|Xyz…", "user": { …utilisateur, voir 2.6… } }
+```
+Le jeton s'envoie ensuite sur chaque requête : `Authorization: Bearer 12|Xyz…`. Il ne
+périme pas : il reste valable jusqu'à la déconnexion, un changement de mot de passe ou une
+suspension.
+
+**Erreurs** :
+- 422 sur `login` : `Les identifiants fournis sont incorrects.` (même message si le compte
+  n'existe pas) ;
+- 403 `Ce compte utilisateur a été suspendu.` / `Ce compte utilisateur a été rejeté.` ;
+- 🟠 403 `Les locataires se connectent depuis l'application mobile.` : un compte locataire
+  n'entre jamais dans le back-office.
+
+Un membre d'agence reçoit un jeton **limité à son agence** : il ne voit jamais les données
+d'une autre agence (elles répondent 404). Rien à faire côté front.
+
+### 2.2 Session : `GET /me`, `POST /logout`
+
+- `GET /me` → `{ "success": true, "user": { … } }`, avec `roles` (objets) et `permissions`
+  (liste de noms, rôles compris). C'est **la** source pour savoir quoi afficher (3.5).
+  - un **super admin** se reconnaît à `structure_id: null` ;
+  - `user.status` : `active`, `suspended`… ;
+  - `user.droit` : `admin` (propriétaire inscrit), `user` (personnel ajouté).
+- `POST /logout` → `{ "success": true, "message": "Déconnecté avec succès." }`. Seul le
+  jeton de la requête est supprimé : les autres appareils restent connectés.
+
+### 2.3 Agence non approuvée
+
+Une agence est créée `pending` (2.4) et ne travaille qu'une fois `approved` par le super
+admin (section 4). Tant qu'elle n'est pas approuvée, ses utilisateurs peuvent :
 - se connecter, appeler `GET /me` et `POST /logout` ;
-- voir et modifier son profil (`/profile`) ;
-- voir et modifier **sa propre agence** (`GET` et `PUT /structures/{id}`) ;
-- lire ses notifications.
+- voir et modifier leur profil (2.5) ;
+- voir et modifier **leur propre agence** (`GET` et `PUT /structures/{id}`) ;
+- lire leurs notifications (2.7).
 
-🔴 Toutes les autres routes répondent 403 (voir 1.2). Il faut un **écran « Agence en
-attente / refusée / bloquée »** qui ne charge pas le tableau de bord.
+🔴 Toutes les autres routes répondent 403 (voir 1.2), avec `structure_status`. Il faut un
+**écran « Agence en attente / refusée / bloquée »** qui ne charge pas le tableau de bord.
+Le statut de l'agence est aussi lisible dans `GET /structures/{structure_id}`.
 
-### 2.3 Inscription (`POST /inscription`)
+### 2.4 Inscription d'une agence : `POST /inscription` (public, `multipart/form-data`)
 
-Le format de la requête ne change pas. Le compte créé devient automatiquement le
-**propriétaire** de l'agence (`droit: "admin"`, rôle `proprietaire`). L'agence est créée
-`pending` : après inscription et connexion, on arrive sur l'écran d'attente.
+Le formulaire crée **l'agence et son propriétaire** en une fois :
 
-### 2.4 Profil (`/profile`)
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `user[prenom]`, `user[nom]` | oui | texte, 255 max |
+| `user[telephone]` | oui | unique sur la plateforme (1.3) |
+| `user[login]` | oui | identifiant de connexion, unique. **Mettre l'email** : c'est ce que le personnel saisit pour se connecter |
+| `user[email]` | oui | email unique |
+| `user[password]`, `user[password_confirmation]` | oui | 8 caractères au moins, identiques |
+| `user[pays]`, `user[ville]`, `user[adresse]` | oui | texte |
+| `user[genre]` | oui | `Masculin` ou `Feminin` |
+| `structure[name]` | oui | nom de l'agence |
+| `structure[cover]` | oui | image, 5 Mo max |
+| `structure[logo]` | non | image, 5 Mo max |
+| `structure[plan]` | oui | `freemium` ou `premium` |
+| `structure[description]` | non | texte |
+| `structure[site_web]`, `structure[facebook]` | non | URL complètes (`https://…`) |
 
-- 🟠 `telephone`, `genre`, `adresse`, `ville` et `pays` **ne peuvent plus être vidés**
-  (422). Avant, la requête plantait (500).
-- Le téléphone est normalisé et doit être unique (voir 1.3).
-- 🟠 **Changer le mot de passe** (`PUT /profile/password`) :
-  - un mauvais mot de passe actuel donne un 422 sur `current_password`
-    (`Le mot de passe actuel est incorrect.`) ;
-  - le nouveau mot de passe doit faire au moins 8 caractères ;
-  - 🟢 **toutes les autres sessions sont coupées**. La session en cours reste
-    connectée. On peut l'indiquer à l'utilisateur.
+**Réponse 201** : `{ "success": true, "message": "Inscription réussie. Veuillez attendre l'approbation de votre compte.", "data": { "user": {…}, "structure": {…} } }`.
 
-### 2.5 🟢 Mot de passe oublié (nouveau)
+- Le compte créé est le **propriétaire** de l'agence (`droit: "admin"`, rôle `proprietaire`).
+- L'agence est `pending` : après connexion, on arrive sur l'écran d'attente (2.3).
+- Aucun jeton n'est renvoyé : enchaîner avec `POST /login`.
+
+### 2.5 Profil de l'utilisateur connecté : `/profile`
+
+- `GET /profile` → `{ "success": true, "data": { …utilisateur… } }`.
+- `PUT /profile` (`multipart/form-data` si un avatar est envoyé) : seuls les champs envoyés
+  changent.
+
+| Champ | Règle |
+|---|---|
+| `prenom`, `nom` | texte, 255 max |
+| `email` | email unique |
+| `telephone` | 🟠 **ne peut pas être vidé**, normalisé et unique (1.3) |
+| `genre` | 🟠 ne peut pas être vidé : `Masculin` ou `Feminin` |
+| `adresse`, `ville`, `pays` | 🟠 ne peuvent pas être vidés |
+| `description` | texte, peut être vide |
+| `avatar` | image, 2 Mo max |
+
+Réponse : `{ "success": true, "message": "Profil mis à jour avec succès.", "data": { … } }`.
+
+- `PUT /profile/password` :
+  ```json
+  { "current_password": "…", "password": "…", "password_confirmation": "…" }
+  ```
+  - 422 sur `current_password` : `Le mot de passe actuel est incorrect.` ;
+  - 422 sur `password` : 8 caractères au moins, confirmation identique ;
+  - réponse : `{ "success": true, "message": "Mot de passe modifié avec succès." }` ;
+  - 🟢 **toutes les autres sessions sont coupées**, la session en cours reste connectée.
+    On peut l'indiquer à l'utilisateur.
+
+### 2.6 Un utilisateur dans les réponses
+
+| Champ | Sens |
+|---|---|
+| `id`, `prenom`, `nom`, `full_name` | |
+| `email`, `telephone`, `login` | `login` = identifiant de connexion |
+| `genre`, `pays`, `ville`, `adresse`, `description` | |
+| `avatar` | URL complète, ou `null` |
+| `droit` | `admin` (propriétaire inscrit) ou `user` |
+| `status` | `active` ou `suspended` (et `rejected` pour d'anciens comptes) |
+| `structure_id` | agence ; `null` = super admin |
+| `roles` | rôles (objets `{ id, name, … }`) |
+| `permissions` | noms des permissions, rôles compris (`["locations.create", …]`) |
+| `created_at`, `updated_at` | |
+
+### 2.7 Notifications : `/notifications`
+
+- `GET /notifications?per_page=20` → `{ "success": true, "non_lues": 3, "data": [ … ], "meta": { current_page, last_page, per_page, total } }`.
+  Une notification : `id`, `type`, `sujet`, `message`, `data` (tout le contenu, dont
+  l'identifiant du bail ou de la facture concernée), `lu` (booléen), `lu_at`, `created_at`.
+- `PUT /notifications/{id}/read` → marque comme lue ; `PUT /notifications/read-all` → toutes.
+- Types envoyés au personnel : rappels de loyer (récapitulatif par agence), fin de bail
+  (`fin_de_bail`, section 7.3 bis), remboursement à faire après une résiliation.
+
+### 2.8 🟢 Mot de passe oublié (nouveau)
 
 Deux écrans publics à créer :
 
@@ -117,55 +215,92 @@ Deux écrans publics à créer :
    - 422 sur `token` (« Ce lien est invalide ou a expiré… ») : proposer de refaire une demande ;
    - 422 sur `password` : au moins 8 caractères, confirmation identique.
 
-Le lien est valable 60 minutes et ne sert qu'une fois. L'adresse du front utilisée dans
-le lien vient de `FRONTEND_URL` dans le `.env` de l'API : la changer pour la prod.
+Le lien est valable 60 minutes et ne sert qu'une fois. Un compte suspendu ou d'une agence
+bloquée ne reçoit rien (la réponse reste la même). L'adresse du front utilisée dans le
+lien vient de `FRONTEND_URL` dans le `.env` de l'API : la changer pour la prod.
 
 ---
 
 ## 3. Personnel, rôles, permissions (`/users`, `/roles`, `/permissions`)
 
-### 3.1 Création d'un membre (`POST /users`)
+Toutes ces routes demandent une agence approuvée (2.3) et une permission (3.5).
 
-🔴 **La création plantait toujours (500).** Elle fonctionne maintenant, mais demande deux
-champs de plus :
+### 3.1 Liste et détail du personnel
 
-| Champ | Statut |
-|---|---|
-| `prenom`, `nom`, `email` | obligatoires (inchangé) |
-| `telephone` | **obligatoire** (avant : facultatif) |
-| `genre` | **nouveau, obligatoire** : `Masculin` ou `Feminin` |
-| `pays`, `ville`, `adresse` | 🟢 nouveaux, facultatifs (par défaut : Guinée, Conakry, « Non spécifiée ») |
-| `roles[]` | **obligatoire**, au moins un rôle (identifiants) |
-| `permissions[]` | facultatif (identifiants) |
+- `GET /users?per_page=15` (`users.index`) → `{ "success": true, "data": [ …utilisateurs (2.6)… ], "meta": { current_page, last_page, per_page, total } }`,
+  du plus récent au plus ancien.
+- `GET /users/{id}` (`users.show`) → `{ "success": true, "data": { … } }`.
+- 🟠 **`/users` ne contient que le personnel de l'agence**, jamais les locataires : un
+  locataire par `/users/{id}` répond 404. Les locataires se gèrent par `/locataires`
+  (section 6).
 
-Le membre est créé avec `droit: "user"`. Son identifiant de connexion est son email, et
-son mot de passe lui est envoyé par email.
+### 3.2 Ajouter un membre : `POST /users` (`users.create`)
 
-### 3.2 Liste et modification
+```json
+{
+  "prenom": "Awa", "nom": "Diallo", "email": "awa@agence.gn", "telephone": "621000001",
+  "genre": "Feminin", "roles": [3], "permissions": []
+}
+```
 
-- 🟠 **`/users` ne montre plus les locataires**, seulement le personnel. Le `GET`, le
-  `PUT` ou le `DELETE` d'un locataire par `/users/{id}` répond 404. Les locataires se
-  gèrent par `/locataires`.
-- 🟢 `PUT /users/{id}` accepte aussi `genre`, `pays`, `ville` et `adresse`.
-- Suspendre un membre (`status: "suspended"`) **le déconnecte immédiatement** de tous ses
-  appareils.
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `prenom`, `nom` | oui | texte, 255 max |
+| `email` | oui | unique : c'est aussi son identifiant de connexion |
+| `telephone` | 🔴 **oui** | normalisé, unique (1.3) |
+| `genre` | 🔴 **oui** | `Masculin` ou `Feminin` |
+| `pays`, `ville`, `adresse` | non | par défaut : Guinée, Conakry, « Non spécifiée » |
+| `roles[]` | 🔴 **oui**, au moins un | identifiants de rôles attribuables (3.4) |
+| `permissions[]` | non | identifiants de permissions **en plus** de celles des rôles (3.4) |
 
-### 3.3 Rôles et permissions attribuables
+**Réponse 201** : `{ "success": true, "message": "Utilisateur créé avec succès. Un email de bienvenue a été envoyé.", "data": { … } }`.
+Le membre est créé `active`, avec `droit: "user"` ; **son mot de passe lui est envoyé par
+email** (le front ne le voit jamais).
 
-- 🟠 Dans `roles[]`, seuls sont acceptés les rôles `proprietaire`, `gestionnaire`, `agent`
-  et les rôles créés par l'agence elle-même. Un autre identifiant donne un 422 sur
-  `roles.N` : `Ce rôle n'existe pas ou ne peut pas être attribué.`
-- 🟠 Dans `permissions[]`, seules sont acceptées les permissions renvoyées par
-  `GET /permissions`. Un autre identifiant donne un 422 sur `permissions.N`.
-- 🟠 Une agence ne peut pas créer un rôle nommé `super-admin` ou `locataire`
-  (422 sur `name`).
-- 🟢 **Conseil :** pour remplir les listes déroulantes, utiliser uniquement
-  `GET /roles` et `GET /permissions`. Elles contiennent exactement ce qui est accepté.
+### 3.3 Modifier, suspendre, supprimer
 
-### 3.4 Permissions vérifiées sur chaque route
+- `PUT /users/{id}` (`users.update`) : les mêmes champs que la création, tous facultatifs,
+  plus `status` (`active` ou `suspended`). Envoyer `roles` **remplace** tous ses rôles
+  (au moins un) ; idem pour `permissions`.
+  - changer `status` demande **en plus** la permission `users.block` (403 sinon) ;
+  - 🟠 suspendre un membre **le déconnecte immédiatement** de tous ses appareils ;
+  - réponse : `{ "success": true, "message": "Utilisateur mis à jour avec succès.", "data": { … } }`.
+- `DELETE /users/{id}` (`users.delete`) → `{ "success": true, "message": "Utilisateur supprimé avec succès." }`.
+  - 403 `Vous ne pouvez pas vous supprimer vous-même.`
+- 🟠 **Le dernier propriétaire** de l'agence ne peut être ni suspendu, ni supprimé, ni
+  privé du rôle `proprietaire` : 422 `C'est le dernier propriétaire de l'agence : désignez
+  d'abord un autre propriétaire.`
 
-🔴 Chaque route du back-office vérifie maintenant la permission du rôle (403 sinon,
-voir 1.2). En résumé :
+### 3.4 Rôles et permissions
+
+- `GET /roles` (`roles.index`) → `{ "success": true, "data": [ { id, name, structure_id, permissions: [ … ] } ] }` :
+  les rôles attribuables, c'est-à-dire les **rôles de base** (`proprietaire`,
+  `gestionnaire`, `agent`, avec `structure_id: null`) et ceux que l'agence a créés.
+- `GET /roles/{id}` (`roles.index`).
+- `POST /roles` (`roles.manage`) : `{ "name": "caissier", "permissions": [12, 15] }`
+  → 201 `Rôle créé avec succès.` avec le rôle et ses permissions.
+  - `name` unique dans l'agence ; 🟠 `super-admin` et `locataire` sont interdits (422).
+- `PUT /roles/{id}` (`roles.manage`) : mêmes champs ; `permissions` remplace la liste.
+- `DELETE /roles/{id}` (`roles.manage`) → `Rôle supprimé avec succès.`
+- 🟠 **Les rôles de base** (`structure_id: null`) sont partagés par toutes les agences : les
+  modifier ou les supprimer donne un 403 `Les rôles de base (propriétaire, gestionnaire,
+  agent) ne se modifient pas : créez un rôle propre à votre agence.` N'afficher
+  « Modifier » et « Supprimer » que sur les rôles de l'agence (`structure_id` renseigné).
+- `GET /permissions` (`roles.index`) → `{ "success": true, "data": [ { id, name, … } ] }` :
+  **exactement** les permissions qu'une agence peut attribuer.
+
+🟠 **Ce qui est accepté** :
+- dans `roles[]` d'un membre : uniquement les rôles de `GET /roles`. Un autre identifiant
+  donne un 422 sur `roles.N` : `Ce rôle n'existe pas ou ne peut pas être attribué.` ;
+- dans `permissions[]` (membre ou rôle) : uniquement les permissions de
+  `GET /permissions`. Sinon 422 sur `permissions.N`.
+
+👉 Remplir les listes déroulantes **uniquement** avec `GET /roles` et `GET /permissions`.
+
+### 3.5 Permissions vérifiées sur chaque route
+
+🔴 Chaque route du back-office vérifie la permission du rôle (403 `Vous n'avez pas la
+permission d'effectuer cette action.` sinon, voir 1.2). Les rôles de base :
 
 | Rôle | Peut |
 |---|---|
@@ -173,90 +308,302 @@ voir 1.2). En résumé :
 | `gestionnaire` | biens et unités (sans supprimer), locataires (sans supprimer), baux (créer, renouveler, résilier), paiements, relances, dépôt de documents |
 | `agent` | lecture, créer un locataire, encaisser un paiement |
 
-Matrice complète : [identity.md](identity.md#matrice-des-rôles-rolesandpermissionsseeder).
+La permission demandée par chaque route est indiquée dans ce document à côté de la
+route. Matrice complète : [identity.md](identity.md#matrice-des-rôles-rolesandpermissionsseeder).
 
-🟢 **Masquer les boutons** : `GET /me` renvoie `permissions` (la liste des noms, rôles
-compris). Par exemple, n'afficher « Résilier » que si `locations.delete` y figure.
-
-🟠 Personnel :
-- `roles` est **obligatoire** à la création d'un membre (au moins un rôle) ;
-- le dernier propriétaire de l'agence ne peut être ni suspendu, ni supprimé, ni privé du
-  rôle (422 : `C'est le dernier propriétaire de l'agence : désignez d'abord un autre
-  propriétaire.`) ;
-- suspendre ou réactiver un membre demande la permission `users.block`.
-- 🟢 Nouvelles permissions attribuables : `invoices.index`, `invoices.show`,
-  `invoices.send`, `roles.index`, `roles.manage`.
+🟢 **Masquer les boutons** : n'afficher une action que si sa permission figure dans
+`permissions` de `GET /me`. Par exemple « Résilier » seulement avec `locations.delete`.
+Le super admin passe toutes les vérifications.
 
 ---
 
-## 4. Agences et contenu du site public (super admin)
+## 4. Agences et contenu du site public
 
-| Route | Accès |
+### 4.1 Les routes des agences (`/structures`)
+
+| Route | Qui | Rôle |
+|---|---|---|
+| `GET /structures?per_page=10` | 🔴 super admin | liste paginée, avec `users_count`, `properties_count`, `documents_count` |
+| `GET /structures/stats` | 🔴 super admin | `{ total, pending, active, rejected, suspended, premium, freemium }` |
+| `POST /structures` | 🔴 super admin | créer une agence (champs de 4.2) |
+| `GET /structures/{id}` | une agence : **la sienne** (une autre répond 404) ; le super admin : toutes | détail |
+| `PUT /structures/{id}` | la sienne, permission `structures.update` (propriétaire) ; le super admin : toutes | modifier (4.2) |
+| `DELETE /structures/{id}` | 🔴 super admin | supprimer |
+| `PUT /structures/{id}/status` | 🔴 super admin | changer le statut (4.3) |
+| `PUT /structures/{id}/plan` | 🔴 super admin | basculer `freemium` ↔ `premium`, sans corps |
+
+👉 Masquer ces menus pour un utilisateur d'agence, sauf la fiche de sa propre agence.
+
+### 4.2 Les champs d'une agence
+
+`multipart/form-data` dès qu'un logo ou une couverture est envoyé :
+
+| Champ | Règle |
 |---|---|
-| `GET /structures`, `POST /structures`, `DELETE /structures/{id}` | 🔴 **super admin uniquement** (403 pour une agence) |
-| `GET /structures/stats`, `PUT /structures/{id}/plan`, `PUT /structures/{id}/status` | 🔴 super admin uniquement |
-| `GET` et `PUT /structures/{id}` | une agence voit et modifie **la sienne** ; celle d'une autre répond 404 |
-| `PUT /structures/{id}` avec `plan` envoyé par une agence | le `plan` est **ignoré sans erreur** : seul le super admin change l'abonnement |
-| `POST`, `PUT`, `DELETE /property-types` | 🔴 super admin uniquement (la lecture reste ouverte) |
-| `/faqs`, `/testimonials`, `/teams`, `/site-parameters` (back-office) | 🔴 **super admin uniquement**. Le site public continue de lire via `/public/*` |
+| `name` | obligatoire à la création, 255 max |
+| `logo`, `cover` | images, 5 Mo max |
+| `facebook`, `web_site` | texte, 255 max |
+| `description` | texte |
+| `plan` | `freemium` ou `premium`. 🟠 **Envoyé par une agence, il est ignoré sans erreur** : seul le super admin change l'abonnement |
 
-👉 Côté front, il faut **masquer ces menus** pour un utilisateur d'agence. Un super admin
-se reconnaît à `structure_id: null` dans `GET /me`.
+Une agence dans les réponses : `id`, `name`, `logo`, `cover`, `facebook`, `web_site`,
+`plan`, `status` (`pending`, `approved`, `rejected`, `blocked`), `description`, les
+compteurs, `owner`, `created_at`, `updated_at`.
+
+### 4.3 Le statut d'une agence (super admin)
+
+`PUT /structures/{id}/status` avec `{ "status": "approved" }`. Transitions autorisées :
+
+| Depuis | Vers |
+|---|---|
+| `pending` | `approved`, `rejected` |
+| `rejected` | `approved` |
+| `approved` | `blocked` |
+| `blocked` | `approved` |
+
+Une autre transition : 422 `Changement de statut non autorisé.` avec le détail dans
+`errors.status`. Réponse 200 : `data` = `{ id, name, old_status, new_status, new_status_label, updated_at }`.
+Bloquer une agence coupe l'accès de tout son personnel (1.2) au prochain appel.
+
+### 4.4 Types de biens (`/property-types`)
+
+- `GET /property-types` : ouvert à tout le back-office. Filtres sans valeur :
+  `?active`, `?for_properties` (types pour un bien), `?for_units` (types pour une unité :
+  ceux qui n'ont pas d'unités). Réponse `{ "data": [ … ] }`, triée par `sort_order`.
+- Un type : `id`, `name`, `slug`, `description`, `can_have_units` (bien **divisé** en
+  unités, comme un immeuble), `is_rentable`, `is_sellable`, `icon`, `sort_order`, `is_active`.
+- `POST`, `PUT`, `DELETE /property-types` : 🔴 super admin uniquement.
+
+### 4.5 Contenu du site public (super admin)
+
+`/faqs`, `/testimonials`, `/teams`, `/site-parameters` du back-office sont 🔴 **réservés au
+super admin**. Masquer ces menus pour les agences (403 sinon).
+
+| Route | Corps | Notes |
+|---|---|---|
+| `GET/POST/PUT/DELETE /faqs` | `question` (≤ 500), `answer`, `is_visible`, `position` | |
+| `GET/POST/PUT/DELETE /testimonials` | `name`, `role`, `content`, `note` (1 à 5), `image` (fichier, ≤ 2 Mo), `is_visible`, `position` | envoi en `multipart/form-data` |
+| `GET/POST/PUT/DELETE /teams` | `name`, `role`, `description`, `image` (≤ 2 Mo), `is_public`, `sort_order` | envoi en `multipart/form-data` |
+| `GET/PUT /site-parameters` | `whatsapp`, `facebook`, `email`, `adresse`, `telephone` | un seul jeu de paramètres |
+
+### 4.6 Le site vitrine
+
+Le site vitrine (public) a son **propre guide** : [front-showcase.md](front-showcase.md). Rien
+à faire ici, sauf retenir qu'une annonce n'y apparaît que si le bien **et** l'unité sont publiés
+(5.5) et que l'agence est approuvée.
 
 ---
 
 ## 5. Biens et unités (`/properties`, `/units`)
 
-### 5.1 Création et modification d'un bien
+### 5.1 Le principe
 
-- 🟠 **`structure_id` est ignoré** pour un utilisateur d'agence : le bien est toujours
-  créé dans son agence. Seul un super admin le choisit.
-- 🟠 **`has_units` est ignoré** : le **type** du bien décide s'il est simple (une seule
-  unité principale) ou divisé (plusieurs unités). Le front peut le déduire de
-  `property_type.can_have_units`.
-- 🟠 `primary_unit` (bien simple) n'accepte que les champs de détail de l'unité (loyer,
-  pièces, surface…). Les champs `status`, `property_id` et `is_primary` sont ignorés.
-- 🟠 Nouvelles erreurs 422 (règles métier, voir 1.1) :
+- **Le type du bien décide de sa nature** (`property_type.can_have_units`) :
+  - **bien simple** (villa, maison, studio…) : il a **une seule unité, son unité
+    principale**, créée avec lui. C'est elle qu'on loue ;
+  - **bien divisé** (immeuble, résidence…) : il a **plusieurs unités** (appartements,
+    bureaux), ajoutées une à une par `POST /units`. On loue chaque unité ;
+  - un **terrain** (type ni divisé ni louable) n'a pas d'unité.
+- **On loue toujours une unité**, jamais un bien : un bail porte sur `unite_locations_id`.
+- Le loyer, la caution et les charges mensuelles sont **sur l'unité** (`rent_amount`,
+  `security_deposit`, `monthly_charges`) ; ils pré-remplissent le formulaire de bail.
+
+### 5.2 Liste, détail, statistiques
+
+- `GET /properties?per_page=12` (`properties.index`) : format paginé standard de Laravel,
+  `{ "data": [ … ], "links": { … }, "meta": { current_page, last_page, per_page, total, … } }`.
+- `GET /properties/{id}` (`properties.show`) → `{ "data": { …bien… } }`.
+- `GET /properties/stats` (`properties.index`) → `{ total, available, rented, under_renovation }`
+  (sans `success` ni `data`).
+
+Un bien dans les réponses :
+
+| Champ | Sens |
+|---|---|
+| `id`, `code` (`BIEN-…`), `name`, `structure_id` | |
+| `property_type_id`, `property_type` | le type (4.4) |
+| `has_units` | `true` = bien divisé (vient du type) |
+| `adresse` | `{ id, square_area: { …quartier, commune, ville, région… }, repere, latitude, longitude, what3words, code_adresse, breadcrumb }` |
+| `total_surface`, `total_floors`, `sale_price`, `condo_fees` | |
+| `status` | 5.4 |
+| `description`, `cover_image` (URL), `amenities` (texte JSON), `is_active` | |
+| `primary_unit` | l'unité principale d'un bien simple (format 5.6), `null` sinon |
+| `units`, `units_count` | les unités : `id`, `unit_code`, `unit_number`, `unit_type_id`, `unit_type` (`{ id, name, slug }` ou `null`), `floor`, `surface`, `rooms`, `bedrooms`, `bathrooms`, `rent_amount`, `monthly_charges`, `security_deposit`, `status` |
+| `gallery` | `[ { id, image } ]` (URL complètes) |
+| `documents` | 5.8 |
+| `stats` | `{ units, rented, available }` |
+| `structure` | l'agence |
+| `created_at`, `updated_at` | |
+
+### 5.3 Créer et modifier un bien
+
+`POST /properties` (`properties.create`) et `PUT /properties/{id}` (`properties.update`),
+en `multipart/form-data` si une image de couverture est envoyée.
+
+| Champ | Création | Règle |
+|---|---|---|
+| `property_type_id` | oui | un type existant (`GET /property-types?for_properties`) |
+| `name` | oui | 255 max |
+| `status` | oui | 5.4 ; `rented` refusé |
+| `code` | non | unique ; généré sinon (`BIEN-…`) |
+| `total_surface`, `total_floors`, `sale_price`, `condo_fees` | non | nombres |
+| `description` | non | |
+| `cover_image` | non | image, 5 Mo max |
+| `amenities` | non | **texte JSON** (`"[\"parking\",\"gardien\"]"`) |
+| `is_active` | non | booléen |
+| `square_area_id`, `repere`, `latitude`, `longitude`, `what3words` | non | l'adresse ; `square_area_id` = dernier niveau de la géographie |
+| `primary_unit` | non | **bien simple seulement** : `primary_unit[rent_amount]`, `[monthly_charges]`, `[security_deposit]`, `[sale_price]`, `[unit_number]`, `[floor]`, `[surface]`, `[rooms]`, `[bedrooms]`, `[bathrooms]`, `[toilets]`, `[description]`, `[amenities][]`, `[is_furnished]` |
+| `structure_id` | super admin seulement | 🟠 ignoré pour une agence : le bien est toujours créé dans la sienne |
+
+- 🟠 `has_units` est **ignoré** : c'est le type qui décide.
+- Dans `primary_unit`, les champs `status`, `property_id` et `is_primary` sont ignorés.
+- En modification, seuls les champs envoyés changent.
+- **Réponses** : 201 `Bien créé avec succès` / 200 `Bien modifié avec succès`, avec
+  `{ "success": true, "message": …, "data": { …bien… } }`.
+
+🟠 **Erreurs 422 de règle métier** (`message` seul, voir 1.1) :
 
 | Message | Cas |
 |---|---|
-| `Ce type de bien ne se loue pas.` | statut `for_rent` sur un type non louable (terrain), ou sur un bien divisé (on loue ses unités, pas l'immeuble entier) |
+| `Ce type de bien ne se loue pas.` | statut `for_rent` sur un type non louable (terrain), ou sur un bien divisé (on loue ses unités) |
 | `Ce type de bien ne se vend pas.` | statut `for_sale` sur un type non vendable |
 | `Impossible de changer un bien simple en bien divisé : supprimez-le et recréez-le avec le bon type.` | changement de type qui change la nature du bien (et l'inverse) |
 
-- Un **terrain** (type non louable) n'a pas d'unité principale.
+### 5.4 Statut d'un bien
 
-### 5.2 Statuts
+Valeurs : `available` (disponible), `for_rent` (en location), `for_sale` (à vendre),
+`rented` (loué), `sold` (vendu), `under_renovation` (en rénovation).
 
-- 🟠 Le statut d'unité **`rented` ne se choisit pas à la main** : il est posé à la
-  signature d'un bail et retiré à la résiliation. Le front doit le retirer des listes de
-  choix.
-  - Le passer à la main donne un 422 : `Le statut « loué » suit les baux : …`.
-  - Changer le statut d'une unité louée donne un 422 : `Cette unité est louée : son statut
-    suit le bail en cours.`
-  - Pour éviter de bloquer le formulaire d'édition, `PUT /units/{id}` accepte encore
-    `rented` s'il est renvoyé **tel quel**.
-- 🟠 Les changements de statut d'un bien suivent des transitions autorisées. Une
-  transition interdite donne un 422 au format `StatusChangeResource`, avec l'erreur dans
-  `data.errors.status`.
+Changement : `PUT /properties/{id}/status` (`properties.update`) avec `{ "status": "for_sale" }`.
 
-### 5.3 Unités
+| Depuis | Vers |
+|---|---|
+| `available` | `for_sale`, `for_rent`, `under_renovation` |
+| `for_sale` | `sold`, `available`, `under_renovation` |
+| `for_rent` | `available`, `under_renovation` |
+| `rented` | `available`, `for_rent`, `under_renovation` |
+| `under_renovation` | `available`, `for_sale`, `for_rent` |
+| `sold` | — (définitif) |
 
-- 🟠 Ajouter une 2ᵉ unité à un bien simple donne un 422 : `Un bien simple n'a qu'une
-  unité : choisissez un type de bien divisible en unités.`
-- 🟠 Le `unit_type_id` d'une unité doit être un type **sans unités** (pas d'immeuble dans
-  un immeuble). Sinon : 422 de validation.
-- 🟠 Une unité, une photo ou un document sur le bien d'une autre agence donne un 422 sur
-  `property_id` ou `unite_location_id`.
-- 🟢 Dans le détail et la liste des biens, chaque unité de `units[]` contient maintenant
-  **`unit_type_id` et `unit_type`** (`{ id, name, slug }`, par exemple « Appartement »).
-  `unit_type` vaut `null` si l'unité n'a pas de type propre ; pour un bien simple, le type
-  est celui du bien (`property_type`).
-- 🟢 `location_history` (fiche d'une unité) affiche maintenant les **dates de début et de
-  fin, et le loyer**, y compris pour les baux résiliés (`status: "terminated"`). Avant,
-  ces champs étaient vides.
+- Réponse 200 : `{ "success": true, "message": "Statut du bien mis à jour avec succès", "data": { id, name, code, status: { old, old_label, new, new_label }, has_units, property_type, updated_at, updated_at_human }, "meta": { timestamp } }`.
+- 🟠 Refus : 422 au format `{ "success": false, "message": "…", "errors": { "status": [ "Impossible de passer de 'Vendu' à 'Disponible'" ] } }`.
+  Afficher `errors.status[0]`.
 
-### 5.4 Suppression
+### 5.5 Publier sur la vitrine
+
+`PUT /properties/{id}/publish` et `/unpublish` (`properties.update`), sans corps. Idem
+pour une unité : `PUT /units/{id}/publish` et `/unpublish` (`units.update`). Réponse :
+`{ "success": true, "message": "Bien publié avec succès.", "data": { … } }`.
+
+🟠 Sur la vitrine, une unité n'apparaît que si **son bien est publié lui aussi**, et que l'agence
+est approuvée (voir [front-showcase.md](front-showcase.md)). Publier une unité d'un bien non publié ne la montre pas.
+
+### 5.6 Unités (`/units`)
+
+- `GET /units` (`units.index`), filtres : `property_id`, `status`, `floor`,
+  `is_furnished` (`0`/`1`), `is_active` (`0`/`1`), `per_page` (15) →
+  `{ "success": true, "data": [ … ], "meta": { … } }`.
+- `GET /units/stats?property_id=` (`units.index`) → `{ "success": true, "data": { total, available, rented, maintenance, furnished, active } }`.
+- `GET /units/{id}` (`units.show`) → `{ "success": true, "data": { …unité… } }`.
+
+Une unité dans les réponses :
+
+| Champ | Sens |
+|---|---|
+| `id`, `unit_code` (`UNIT-…`), `unit_number`, `property_id`, `is_primary` | |
+| `unit_type_id`, `unit_type` | type propre de l'unité (appartement, bureau…), ou `null` |
+| `floor`, `lot_number`, `entrance`, `surface`, `rooms`, `bedrooms`, `bathrooms`, `toilets` | |
+| `rent_amount`, `monthly_charges`, `security_deposit`, `sale_price` | `monthly_charges` peut être `null` (pas de charges) |
+| `total_monthly` | loyer + charges |
+| `status` | `available`, `rented`, `maintenance`, `reserved` |
+| `is_furnished` | meublée : un bail y compte des **jours**, pas des mois |
+| `description`, `amenities` (tableau), `is_active`, `model_3d` (URL) | |
+| `property` | `{ id, name, code, adresse }` |
+| `current_locataire`, `current_location` | le locataire et le bail en cours si l'unité est louée |
+| `location_history` | les baux de l'unité, résiliés compris : `{ id, locataire, contrat, start_date, end_date, rent_amount, status }` |
+| `gallery` | `[ { id, image } ]` |
+
+**Ajouter une unité** : `POST /units` (`units.create`), `multipart/form-data` si un
+modèle 3D est envoyé.
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `property_id` | oui | un bien **de l'agence** (sinon 422 sur `property_id`) |
+| `unit_type_id` | non | un type **sans unités** (`GET /property-types?for_units`) |
+| `rent_amount`, `monthly_charges`, `security_deposit`, `sale_price` | non | nombres ≥ 0 |
+| `unit_number`, `floor`, `lot_number`, `entrance`, `surface`, `rooms`, `bedrooms`, `bathrooms`, `toilets` | non | |
+| `status` | non | `available`, `maintenance` ou `reserved` (jamais `rented`) |
+| `is_furnished`, `is_active` | non | booléens |
+| `description`, `amenities[]` | non | |
+| `model_3d` | non | fichier `.glb`/`.gltf`, 50 Mo max |
+
+- 🟠 Ajouter une 2ᵉ unité à un bien simple : 422 `Un bien simple n'a qu'une unité :
+  choisissez un type de bien divisible en unités.`
+- Réponse 201 : `Unité de location créée avec succès.` avec l'unité.
+
+**Modifier** : `PUT /units/{id}` (`units.update`), mêmes champs, tous facultatifs.
+`status` peut être renvoyé **tel quel** par le formulaire, même `rented` ; pour le
+changer, utiliser la route de statut.
+
+### 5.7 Statut d'une unité
+
+`PUT /units/{id}/status` (`units.update`) avec `{ "status": "maintenance" }`.
+
+- 🟠 On ne choisit à la main que `available`, `maintenance` ou `reserved` :
+  - `rented` est posé à la signature d'un bail et retiré à la résiliation. Le passer à la
+    main donne un 422 `Le statut « loué » suit les baux : il est posé à la signature et
+    retiré à la résiliation.` Le retirer des listes de choix ;
+  - une unité louée ne change pas de statut à la main : 422 `Cette unité est louée : son
+    statut suit le bail en cours.`
+- Réponse 200 : `data` = `{ id, unit_code, old_status, new_status, updated_at }`.
+
+### 5.8 Photos et documents
+
+**Photos** (`multipart/form-data`, champ `image`, jpeg/png/jpg/webp, 5 Mo max) :
+
+| Route | Permission | Corps |
+|---|---|---|
+| `POST /gallery` | `properties.update` | `property_id`, `image` |
+| `DELETE /gallery/{id}` | `properties.update` | |
+| `POST /units/gallery` | `units.update` | `unite_location_id`, `image` |
+| `DELETE /units/gallery/{id}` | `units.update` | |
+
+Réponse d'un ajout : 201 avec `data` = `{ id, image }` (URL complète). Un bien ou une
+unité d'une autre agence : 422 sur `property_id` / `unite_location_id`.
+
+**Documents d'un bien** (titre foncier, plans…) :
+
+- `POST /properties/documents` (`documents.upload`, `multipart/form-data`) :
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `property_id` | oui | un bien de l'agence (sinon 422) |
+| `document` | oui | pdf, jpg, jpeg, png ; 10 Mo max |
+| `type` | oui | `title_deed`, `purchase_act`, `property_tax`, `insurance`, `floor_plan`, `technical_report`, `co_ownership_rules`, `other` |
+| `title` | oui | 255 max |
+| `description`, `reference_number` | non | |
+| `issue_date`, `expiry_date` | non | dates ; `expiry_date` ≥ `issue_date` |
+| `is_public` | non | `true` = **partagé avec les locataires** du bien (visible dans l'app mobile). Faux par défaut : une case « Partager avec les locataires » |
+
+- Un document (réponse de l'ajout et `documents` d'un bien) : `id`, `property_id`, `type`,
+  `type_label`, `title`, `description`, `original_name`, `file_size`, `mime_type`, `url`,
+  `issue_date`, `expiry_date`, `is_public`, `is_validated`.
+- 🔴 **Télécharger** : `url` pointe vers `GET /properties/documents/{id}/download`
+  (`documents.show`), une route qui **exige le jeton**. Un simple `<a href>` ne fonctionne
+  pas : télécharger avec `HttpClient` (`responseType: 'blob'`), puis ouvrir ou
+  enregistrer le fichier.
+- `DELETE /properties/documents/{id}` (`documents.delete`). Le fichier est conservé côté
+  serveur : la suppression est réversible.
+- 🟢 **Corbeille des documents** (permission `documents.delete`, donc le propriétaire) :
+  - `GET /properties/documents/trashed?property_id=` → `{ "success": true, "data": [ …document…, avec en plus deleted_at et property: { id, name, code } ] }`,
+    du dernier supprimé au plus ancien ; sans `property_id`, toute l'agence ;
+  - `PUT /properties/documents/{id}/restore` → `{ "success": true, "message": "Document restauré avec succès.", "data": { …document… } }`.
+    Un document déjà restauré ou d'une autre agence répond 404 ; 422 `Le bien de ce
+    document a été supprimé : le document ne peut pas être restauré.`
+
+### 5.9 Supprimer
+
+`DELETE /properties/{id}` (`properties.delete`) et `DELETE /units/{id}` (`units.delete`).
 
 | Message (422) | Cas |
 |---|---|
@@ -265,53 +612,147 @@ se reconnaît à `structure_id: null` dans `GET /me`.
 | `C'est l'unité principale d'un bien simple : supprimez le bien.` | suppression de l'unité principale |
 | `Impossible de supprimer une unité louée : résiliez d'abord son bail.` | suppression d'une unité louée |
 
-### 5.5 Documents d'un bien (titre foncier, plans…)
-
-- 🔴 **Les documents sont sur un disque privé.** L'`url` d'un document pointe maintenant
-  vers `GET /api/v1/properties/documents/{id}/download`, une route qui **exige le jeton**.
-  **Un simple `<a href>` ne fonctionne plus.** Il faut télécharger le fichier avec
-  `HttpClient` (`responseType: 'blob'`), puis l'ouvrir ou l'enregistrer.
-- 🟠 Ajouter un document au bien d'une autre agence donne maintenant un **422** sur
-  `property_id` (avant : 403).
-- 🟢 La réponse d'un ajout (`POST /properties/documents`) a la même forme que les
-  documents d'un bien : `id`, `type`, `type_label`, `title`, `original_name`, `file_size`,
-  `mime_type`, `url`, `issue_date`, `expiry_date`, `is_public`, `is_validated`. Le
-  `file_path` interne n'est plus renvoyé.
-- 🟢 `is_public: true` = document **partagé avec les locataires** du bien (visible dans
-  l'app mobile). Par défaut, un document n'est pas partagé. On peut l'expliquer dans le
-  formulaire, par exemple avec une case « Partager avec les locataires ».
-- La suppression d'un document est réversible côté serveur : le fichier est conservé.
+Un bien simple sans bail en cours est supprimé avec son unité principale.
 
 ---
 
 ## 6. Locataires (`/locataires`)
 
-- 🟠 **L'email est facultatif.** Sans email, le locataire se connecte à l'app mobile avec
-  son **téléphone**.
-- 🔴 **Création sans email :** la réponse contient un bloc d'identifiants à **afficher une
-  seule fois à l'agent**, qui les remet au locataire :
-  ```json
-  {
-    "success": true,
-    "message": "Locataire créé avec succès. Remettez-lui ses identifiants de connexion à l'application mobile.",
-    "data": { … },
-    "credentials": { "login": "621000001", "password": "Xy7…" }
-  }
-  ```
-  Le mot de passe n'est plus jamais récupérable ensuite. Il faut un affichage clair, avec
-  un bouton « copier ». Avec un email, il n'y a pas de bloc `credentials` : les
-  identifiants partent par email.
-- 🟠 Téléphone normalisé et unique (voir 1.3). L'email doit aussi être unique sur toute la
-  plateforme.
-- Modifier l'email ou le téléphone d'un locataire met aussi à jour son identifiant de
-  connexion (email s'il en a un, sinon téléphone).
-- Archiver un locataire lui coupe l'accès à l'app mobile.
-- 🟢 **Nouveau bouton « Réinitialiser le mot de passe »** sur la fiche d'un locataire
-  (permission `locataires.update`), surtout pour ceux **sans email** qui ne peuvent pas
-  recevoir le code de l'app : `POST /locataires/{id}/reset-password`. La réponse contient
-  un bloc `credentials` (`login`, `password`) à afficher **une seule fois**, comme à la
-  création. Le locataire est déconnecté de l'app. 422 si le locataire n'a pas de compte
-  mobile.
+### 6.1 Liste, détail, statistiques
+
+- `GET /locataires` (`locataires.index`), filtres : `search` (nom, prénom, téléphone ou
+  email), `sexe` (`homme`/`femme`), `per_page` (15) →
+  `{ "success": true, "data": [ … ], "meta": { current_page, last_page, per_page, total } }`.
+- `GET /locataires/stats` (`locataires.index`) → `{ "success": true, "data": { total, homme, femme, archives } }`.
+- `GET /locataires/{id}` (`locataires.show`) → `{ "success": true, "data": { … } }`, avec
+  ses baux.
+
+Un locataire : `id`, `nom`, `prenom`, `full_name`, `telephone`, `email` (peut être
+`null`), `sexe`, `description`, `image` (URL), `status`, `locations` (au détail : `id`,
+`property_id`, `unite_locations_id`, `property`, `unite_location`, `date_location`,
+`montant`, `status`), `created_at`, `updated_at`, `deleted_at`.
+
+### 6.2 Créer : `POST /locataires` (`locataires.create`)
+
+`multipart/form-data` si une photo est envoyée.
+
+| Champ | Obligatoire | Règle |
+|---|---|---|
+| `nom`, `prenom` | oui | 255 max |
+| `telephone` | oui | normalisé, unique sur toute la plateforme (1.3) |
+| `email` | 🟠 **non** | unique sur toute la plateforme |
+| `sexe` | oui | `homme` ou `femme` (attention : pas `Masculin`/`Feminin` comme le personnel) |
+| `description` | non | |
+| `image` | non | jpeg, png, jpg, gif ; 2 Mo max |
+
+La création ouvre aussi son **compte de l'app mobile**. Son identifiant est son email
+s'il en a un, sinon son téléphone.
+
+**Réponse 201, avec email** : `{ "success": true, "message": "Locataire créé avec succès et identifiants envoyés par email.", "data": { … } }`.
+
+🔴 **Réponse 201, sans email** : un bloc d'identifiants à **afficher une seule fois à
+l'agent**, qui les remet au locataire :
+```json
+{
+  "success": true,
+  "message": "Locataire créé avec succès. Remettez-lui ses identifiants de connexion à l'application mobile.",
+  "data": { … },
+  "credentials": { "login": "621000001", "password": "Xy7…" }
+}
+```
+Le mot de passe n'est plus jamais récupérable ensuite : un affichage clair, avec un
+bouton « copier ».
+
+### 6.3 Modifier : `PUT /locataires/{id}` (`locataires.update`)
+
+- 🟠 **`telephone` et `sexe` sont obligatoires à chaque modification** (renvoyer les
+  valeurs actuelles) ; `nom`, `prenom`, `email`, `description`, `image` sont facultatifs.
+- Modifier l'email ou le téléphone met aussi à jour son identifiant de l'app mobile (email
+  s'il en a un, sinon téléphone).
+- Réponse : `{ "success": true, "message": "Locataire mis à jour avec succès.", "data": { … } }`.
+
+### 6.4 Réinitialiser son mot de passe : `POST /locataires/{id}/reset-password` (`locataires.update`)
+
+🟢 Un bouton « Réinitialiser le mot de passe » sur la fiche, surtout pour un locataire
+**sans email**, qui ne peut pas recevoir le code de l'app. Sans corps.
+- Réponse : `{ "success": true, "message": "Nouveau mot de passe généré. Remettez-le au locataire : il ne sera plus affiché.", "credentials": { "login", "password" } }`,
+  à afficher **une seule fois**, comme à la création. Le locataire est déconnecté de l'app.
+- 422 `Ce locataire n'a pas de compte sur l'application mobile.`
+
+### 6.5 Archiver : `DELETE /locataires/{id}` (`locataires.delete`)
+
+- Réponse : `{ "success": true, "message": "Locataire archivé avec succès." }`.
+- Le locataire disparaît de la liste (il compte dans `archives` des statistiques) et
+  **perd l'accès à l'app mobile**.
+
+---
+
+## 6 bis. 🟢 Signalements des locataires (`/tickets`, nouveau)
+
+Les locataires signalent un problème depuis l'app mobile (fuite, panne…). **Jusqu'ici le
+back-office ne les voyait pas du tout.** Il faut un écran « Signalements ».
+
+- `GET /tickets` (`tickets.index`), filtres `status`, `category`, `unite_locations_id`,
+  `per_page` (15) → `{ "success": true, "data": [ … ], "meta": { current_page, last_page, per_page, total, open_count } }`.
+  `open_count` = tickets `open` ou `in_progress` : un badge dans le menu.
+- `GET /tickets/{id}` (`tickets.index`) → `{ "success": true, "data": { … } }`.
+- `PUT /tickets/{id}` (`tickets.manage`) avec `{ "status": "in_progress", "note_agence": "Le plombier passe demain." }` :
+  au moins l'un des deux. La note est montrée au locataire. Réponse : `Signalement mis à jour.` avec le ticket.
+
+Un ticket : `id`, `titre`, `description`, `category`, `category_label`, `status`,
+`status_label`, `next_statuses` (les statuts **possibles** depuis l'actuel : n'afficher
+que ceux-là), `images` (URL), `note_agence`, `resolved_at`,
+`locataire: { id, full_name, telephone, email }`,
+`unite_location: { id, unit_code, unit_number, property_id }`, `created_at`, `updated_at`.
+
+| Statut | Libellé | Peut passer à |
+|---|---|---|
+| `open` | Ouvert | `in_progress`, `resolved`, `closed` |
+| `in_progress` | En cours de traitement | `resolved`, `closed` |
+| `resolved` | Résolu | `closed`, `open` (rouvrir) |
+| `closed` | Fermé | — |
+
+Une transition interdite : 422 `Un signalement « Fermé » ne peut pas passer à « Ouvert ».`
+Catégories : `plumbing`, `electrical`, `air_conditioning`, `carpentry`, `locksmith`,
+`painting`, `other`.
+
+Le propriétaire et les gestionnaires reçoivent une notification (type `nouveau_ticket`)
+et un email à chaque nouveau ticket ; le locataire est prévenu de chaque changement.
+Les agents peuvent lire les tickets, pas les traiter.
+
+---
+
+## 6 ter. Géographie (`/geographie`)
+
+Le référentiel des adresses : **pays > région > ville > commune > quartier > secteur**.
+L'adresse d'un bien pointe sur un **secteur** (`square_area_id`, section 5.3). Les URL ne
+changent pas.
+
+**Lire** (tout compte connecté) : `GET /geographie/countries`, puis
+`countries/{id}/regions`, `regions/{id}/villes`, `villes/{id}/communes`,
+`communes/{id}/quartiers`, `quartiers/{id}/square-areas`. Réponse
+`{ "success": true, "data": [ … ] }`, triée par nom. Un élément : `id`, `nom`, l'identifiant
+de son parent (`country_id`, `region_id`, `ville_id`, `commune_id`, `quartier_id`) et, selon
+le niveau, `code` (pays, région, secteur) et `indicatif` (pays). Pour un sélecteur en
+cascade : charger le niveau suivant quand le précédent est choisi.
+
+**Ajouter** : `POST` sur la même URL que la liste, avec `{ "nom": "…", "code": "…" }`.
+- 🟢 **Une agence peut ajouter un quartier ou un secteur** (permission
+  `geo.manage.sectors`, donc le propriétaire) : prévoir un bouton « Ajouter » dans les
+  sélecteurs de quartier et de secteur du formulaire d'un bien. Réponse 201
+  `Le quartier a été créé.` avec l'élément, à sélectionner aussitôt.
+- Les autres niveaux : super admin seulement.
+- 🟠 Un nom qui existe déjà dans le même parent : 422 sur `nom`
+  (`Ce quartier existe déjà à cet endroit.`).
+
+**Modifier, déplacer, supprimer** (super admin) : `PUT /geographie/{niveau}/{id}` (`nom`,
+`code`, ou l'identifiant d'un autre parent pour déplacer) ; `DELETE /geographie/{niveau}/{id}`,
+avec `{niveau}` = `countries`, `regions`, `villes`, `communes`, `quartiers` ou
+`square-areas`.
+- 🟠 **Seul un niveau vide se supprime** : 422 `Cette commune contient 3 quartiers :
+  supprimez-les d'abord.` ; un secteur utilisé par des biens : 422 `Ce secteur est
+  utilisé par 2 adresses de biens : il ne peut pas être supprimé.` Avant, la suppression
+  effaçait en silence tout ce qui était dessous.
 
 ---
 
@@ -600,10 +1041,13 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 0 quater | Baux, factures | champ `charges` à la création (pré-rempli avec `monthly_charges` de l'unité) ; afficher loyer et charges séparément sur les échéances (`rent_amount`, `charges_amount`) |
 | 1 | Intercepteur HTTP | 403 suspendu → déconnexion ; 403 agence → écran d'attente ; 404 « Ressource introuvable. » ; 422 avec ou sans `errors` |
 | 2 | Factures et paiements | une facture par échéance, statut `cancelled`, formulaire de paiement réduit au montant, 422 de trop-perçu, liens vers les reçus |
-| 3 | Locataires | email facultatif, affichage unique des `credentials` |
-| 4 | Personnel | `telephone` et `genre` obligatoires, listes de rôles et de permissions depuis l'API, plus de locataires dans la liste |
+| 3 | Locataires | email facultatif, affichage unique des `credentials`, `telephone` et `sexe` renvoyés à chaque modification (6) |
+| 4 | Personnel | `telephone`, `genre` et `roles` obligatoires, listes de rôles et de permissions depuis l'API, plus de locataires dans la liste (3) |
 | 5 | Documents des biens | téléchargement avec le jeton (blob) au lieu d'un lien |
-| 6 | Biens et unités | `has_units` déduit du type, statut `rented` retiré des choix, messages 422 |
+| 6 | Biens et unités | `has_units` déduit du type, statut `rented` retiré des choix, transitions de statut, messages 422 (5) |
 | 7 | Menus | masquer agences, catalogue des types et contenu du site public pour les agences |
 | 8 | Baux | `financial_summary.overdue`, plus de PUT/DELETE `/locations/{id}` |
-| 9 | Connexion | écrans « mot de passe oublié » et `/reset-password` ; bouton de réinitialisation sur la fiche locataire |
+| 9 | Connexion | écrans « mot de passe oublié » et `/reset-password` (2.8) ; bouton de réinitialisation sur la fiche locataire (6.4) |
+| 10 | Partout | masquer les boutons selon `permissions` de `GET /me` (3.5) |
+| 11 | Signalements | 🟢 nouvel écran « Signalements » : liste, détail, changement de statut et note (6 bis) |
+| 12 | Formulaire d'un bien | 🟢 bouton « Ajouter un quartier / un secteur » dans les sélecteurs d'adresse (6 ter) |
