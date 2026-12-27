@@ -9,6 +9,7 @@ import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
 import { ILocationModel } from '../models/location.model';
 import { CreateLocationPayload } from '../interfaces/create-location-payload.interface';
 import { RenewLocationPayload } from '../interfaces/renew-location-payload.interface';
+import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
 
 @Injectable({ providedIn: 'root' })
 export class LocationService {
@@ -42,5 +43,9 @@ export class LocationService {
 
   terminate(id: number): Observable<ApiResponse<ILocationModel>> {
     return this.http.delete<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/terminate`);
+  }
+
+  collectDeposit(id: number, payload: CollectDepositPayload): Observable<ApiResponse<ILocationModel>> {
+    return this.http.post<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/deposit`, payload);
   }
 }

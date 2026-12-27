@@ -67,6 +67,7 @@ import { RenewLocationModal } from '../../../../shared/components/renew-location
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
 import { FacturePayment } from '../../../payments/models/facture.model';
+import { CollectDepositModal } from '../../components/modals/collect-deposit-modal/collect-deposit-modal';
 import { getInitials as getInitialsFromName } from '../../../structures/utils/structure.utils';
 
 // Pour la compatibilité avec property-gallery.service.ts
@@ -93,6 +94,7 @@ export type GalleryImage = IUnitGallery;
     PaymentModalComponent,
     UnitSidePanel,
     RenewLocationModal,
+    CollectDepositModal,
   ],
   templateUrl: './location-unit.html',
   viewProviders: [
@@ -164,6 +166,7 @@ export class LocationUnit implements OnInit, OnDestroy {
   showTerminateConfirm = signal(false);
   renewingLocation = signal(false);
   terminatingLocation = signal(false);
+  showCollectDepositModal = signal(false);
 
   @ViewChild('paymentsTab') paymentsTabRef?: UnitPaymentsTab;
 
@@ -377,6 +380,12 @@ export class LocationUnit implements OnInit, OnDestroy {
           this.terminatingLocation.set(false);
         },
       });
+  }
+
+  onDepositCollected(): void {
+    this.toast.success('Caution encaissée avec succès.');
+    this.showCollectDepositModal.set(false);
+    this.loadUnit();
   }
 
   contacterLocataire(data?: { subject: string; message: string }): void {

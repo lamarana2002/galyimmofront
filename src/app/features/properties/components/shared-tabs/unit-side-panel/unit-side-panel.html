@@ -173,6 +173,49 @@
     }
   </div>
 
+  <!-- ── CAUTION ── -->
+  @if (unit()?.current_location?.caution; as caution) {
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between">
+        <p class="text-xs font-bold text-primary-700 uppercase tracking-wider flex items-center gap-2">
+          <ng-icon name="lucideWallet" size="14" class="text-secondary-500"></ng-icon>
+          Caution
+        </p>
+        <span
+          class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border"
+          [class]="LocationHelper.getDepositStatusBadgeClass(caution.status)"
+        >
+          {{ LocationHelper.getDepositStatusLabel(caution.status) }}
+        </span>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-primary-500">Convenue</span>
+          <span class="text-xs font-semibold text-primary-800">{{ caution.amount | number }} GNF</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-primary-500">Versée</span>
+          <span class="text-xs font-semibold text-primary-800">{{ caution.received | number }} GNF</span>
+        </div>
+        @if (caution.outstanding > 0) {
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-primary-500">Reste à encaisser</span>
+            <span class="text-xs font-bold text-orange-600">{{ caution.outstanding | number }} GNF</span>
+          </div>
+        }
+        @if (caution.outstanding > 0) {
+          <button
+            (click)="collectDeposit.emit()"
+            class="mt-1 w-full inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-secondary-700 bg-secondary-50 hover:bg-secondary-100 border border-secondary-200 rounded-lg transition"
+          >
+            <ng-icon name="lucideWallet" size="14"></ng-icon>
+            Encaisser la caution
+          </button>
+        }
+      </div>
+    </div>
+  }
+
   <!-- ── ACTIONS CONTRAT ── -->
   @if (unit()?.current_location?.status === LocationStatusEnum.ACTIVE) {
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">

@@ -1,4 +1,5 @@
 import { LocationStatusEnum } from "../enums/location-status.enum";
+import { DepositStatus } from "../models/location.model";
 
 export class LocationHelper {
     static getStatusBadgeClass(status: string): string {
@@ -42,5 +43,25 @@ export class LocationHelper {
     if (jours < 0) return `Retard de ${Math.abs(jours)} j`;
     if (jours === 0) return "Échéance aujourd'hui";
     return `Échéance dans ${jours} j`;
+  }
+
+  static getDepositStatusBadgeClass(status?: DepositStatus | string | null): string {
+    const map: Record<DepositStatus, string> = {
+      none: 'bg-gray-100 text-gray-500 border-gray-200',
+      pending: 'bg-amber-100 text-amber-700 border-amber-200',
+      held: 'bg-green-100 text-green-700 border-green-200',
+      settled: 'bg-primary-100 text-primary-600 border-primary-200',
+    };
+    return map[status as DepositStatus] ?? 'bg-gray-100 text-gray-500 border-gray-200';
+  }
+
+  static getDepositStatusLabel(status?: DepositStatus | string | null): string {
+    const map: Record<DepositStatus, string> = {
+      none: 'Aucune caution',
+      pending: 'Partiellement versée',
+      held: 'Conservée',
+      settled: 'Réglée',
+    };
+    return map[status as DepositStatus] ?? '—';
   }
 }
