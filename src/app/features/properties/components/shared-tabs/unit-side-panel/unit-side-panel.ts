@@ -15,11 +15,12 @@ import { ILocationUnit } from '../../../models/location-unit.model';
 import { LocationStatusEnum } from '../../../enums/location-status.enum';
 import { LocationHelper } from '../../../utils/location.utils';
 import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-unit-side-panel',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe, NgIconComponent],
+  imports: [CommonModule, DatePipe, DecimalPipe, NgIconComponent, HasPermissionDirective],
   templateUrl: './unit-side-panel.html',
   viewProviders: [
     provideIcons({

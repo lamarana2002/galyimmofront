@@ -75,6 +75,7 @@ import { UploadPropertyDocumentPayload } from '../../../properties/interfaces/up
 import { PropertyDocument } from '../../../properties/models/property-document.model';
 import { ContactService } from '../../../../shared/services/contact.service';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-structure-details',
@@ -98,6 +99,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
     ContactModal,
     AddStructureModal,
     ConfirmDialogComponent,
+    HasPermissionDirective,
   ],
   templateUrl: './structure-details.html',
   viewProviders: [
