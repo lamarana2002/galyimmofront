@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -9,8 +9,11 @@ import {
   lucideArrowRight,
   lucidePlusCircle,
   lucideBuilding,
+  lucideBanknote,
 } from '@ng-icons/lucide';
 import { RouterLink } from '@angular/router';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
+import { QuickPaymentModalComponent } from '../../../../shared/components/quick-payment-modal/quick-payment-modal';
 import {
   ApexAxisChartSeries,
   ApexChart,
@@ -45,7 +48,14 @@ export type ChartOptions = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, NgIconComponent, RouterLink, NgApexchartsModule],
+  imports: [
+    CommonModule,
+    NgIconComponent,
+    RouterLink,
+    NgApexchartsModule,
+    HasPermissionDirective,
+    QuickPaymentModalComponent,
+  ],
   providers: [
     provideIcons({
       lucideHome,
@@ -55,6 +65,7 @@ export type ChartOptions = {
       lucideArrowRight,
       lucidePlusCircle,
       lucideBuilding,
+      lucideBanknote,
     }),
   ],
   templateUrl: './dashboard.html',
@@ -67,6 +78,8 @@ export class DashboardComponent implements OnInit {
   public propertiesChartOptions!: ChartOptions;
 
   userName = this.authService.user()?.prenom || 'Propriétaire';
+
+  showQuickPayment = signal(false);
 
   stats = [
     { title: 'Total Propriétés', value: '12', icon: 'lucideHome', trend: '+2', bg: 'bg-blue-50', text: 'text-blue-600' },

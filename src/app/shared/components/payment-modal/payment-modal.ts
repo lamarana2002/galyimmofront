@@ -35,6 +35,9 @@ export class PaymentModalComponent {
   // (POST /factures/{id}/payments) au lieu du bail entier.
   @Input() factureId?: number;
   @Input() balanceDue: number = 0;
+  // Rappel affiché sous le titre (ex: "Mariama Diallo — APT-005"), utile quand la
+  // modale est ouverte depuis un contexte qui n'affiche pas déjà le bail concerné.
+  @Input() contextLabel?: string;
   @Output() close = new EventEmitter<void>();
   @Output() paymentSuccess = new EventEmitter<FacturePayment>();
 
