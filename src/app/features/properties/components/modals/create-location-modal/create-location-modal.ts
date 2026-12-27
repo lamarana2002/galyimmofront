@@ -21,6 +21,8 @@ interface LocationForm {
   locataire:       ILocataire | null;
   interval:        number;
   montant:         number | null;
+  caution:         number | null;
+  cautionRecue:    number | null;
   methodePayement: string;
   date:            string;
   description:     string;
@@ -65,6 +67,8 @@ export class CreateLocationModal implements OnInit, OnDestroy {
     locataire:       null,
     interval:        1,
     montant:         null,
+    caution:         null,
+    cautionRecue:    null,
     methodePayement: '',
     date:            new Date().toISOString().split('T')[0],
     description:     '',
@@ -98,16 +102,25 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       f.methodePayement &&
       f.date &&
       f.montant !== null &&
-      f.montant >= 0
+      f.montant >= 0 &&
+      f.caution !== null &&
+      f.caution >= 0 &&
+      f.cautionRecue !== null &&
+      f.cautionRecue >= 0 &&
+      f.cautionRecue <= f.caution
     );
   });
 
   // ── Lifecycle ─────────────────────────────────────────────────
   ngOnInit(): void {
-    // Pré-remplir le montant depuis l'unité
+    // Pré-remplir le montant et la caution depuis l'unité (security_deposit
+    // n'est qu'un pré-remplissage : la caution convenue se fige sur le bail)
+    const caution = this.unit().security_deposit ?? 0;
     this.form.update(f => ({
       ...f,
       montant: this.unit().rent_amount ?? null,
+      caution,
+      cautionRecue: caution,
     }));
 
     // Debounce sur la recherche locataire
@@ -172,6 +185,8 @@ export class CreateLocationModal implements OnInit, OnDestroy {
   // ── Patcheurs ngModel ─────────────────────────────────────────
   setInterval(v: string):        void { this.form.update(f => ({ ...f, interval: +v })); }
   setMontant(v: number):         void { this.form.update(f => ({ ...f, montant: v })); }
+  setCaution(v: number):         void { this.form.update(f => ({ ...f, caution: v })); }
+  setCautionRecue(v: number):    void { this.form.update(f => ({ ...f, cautionRecue: v })); }
   setMethode(v: string):         void { this.form.update(f => ({ ...f, methodePayement: v })); }
   setDate(v: string):            void { this.form.update(f => ({ ...f, date: v })); }
   setDescription(v: string):     void { this.form.update(f => ({ ...f, description: v })); }
@@ -190,6 +205,8 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       methode_payement:   f.methodePayement,
       date_location:      f.date,
       montant_recu:       f.montant ?? 0,
+      caution:            f.caution ?? 0,
+      caution_recue:      f.cautionRecue ?? 0,
       description:        f.description || undefined,
     };
 

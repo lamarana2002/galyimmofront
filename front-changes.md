@@ -339,6 +339,8 @@ front actuel ne doit pas être supposé à jour.
   "interval": 12,
   "methode_payement": "cash",
   "montant_recu": 500000,
+  "caution": 1000000,
+  "caution_recue": 1000000,
   "description": "…"
 }
 ```
@@ -351,6 +353,8 @@ front actuel ne doit pas être supposé à jour.
 | `interval` | oui | entier ≥ 1 : nombre de **mois** (ou de **jours** si l'unité est meublée) |
 | `methode_payement` | oui | texte libre (`cash`, `orange_money`, `virement`…), 100 caractères max |
 | `montant_recu` | 🔴 **oui** | ce que le locataire **verse réellement** à la signature, ≥ 0 |
+| `caution` | 🔴 **oui** | caution **convenue**, ≥ 0 (`0` = pas de caution). Pré-remplir avec `security_deposit` de l'unité |
+| `caution_recue` | 🔴 **oui** | caution **versée maintenant**, ≥ 0 et ≤ `caution` (le reste peut être versé plus tard, 7.4 bis) |
 | `description` | non | texte libre |
 
 🔴 **`montant_recu` est obligatoire.** C'est l'argent effectivement reçu, **pas** le
@@ -384,12 +388,14 @@ envoyés au locataire (email s'il en a un, et app mobile).
 | `locataire_id`, `property_id`, `unite_locations_id` | |
 | `date_location`, `date_fin` | début et fin du bail |
 | `jours_restants` | jours jusqu'à `date_fin` (négatif si dépassée) |
+| `term` | 🟢 `running`, `ending_soon` (fin dans 30 jours ou moins) ou `ended` (fin atteinte, bail **toujours ouvert**) |
 | `interval` | durée en mois (ou jours pour un meublé) |
 | `montant` | total du bail (loyer × durée) |
 | `status` | `active` |
 | `payment_status` | `en retard` (une échéance passée non soldée) ou `à jour` |
 | `contrat_url` | lien du contrat PDF |
-| `financial_summary` | `{ expected_rent, total_paid, balance_due, overdue }` |
+| `financial_summary` | `{ expected_rent, total_paid, balance_due, overdue }` (loyer seulement, jamais la caution) |
+| `caution` | 🟢 la caution : `amount`, `received`, `outstanding`, `held`, `returned`, `withheld`, `applied_to_rent`, `status` (`none`, `pending`, `held`, `settled`), `movements[]` avec `receipt_number` et `receipt_url` |
 | `locataire`, `property`, `unite_location` | objets liés (selon la route) |
 | `factures` | les échéances du bail (format en 8.1) |
 | `payements` | les versements (format en 8.2) |
@@ -404,6 +410,26 @@ envoyés au locataire (email s'il en a un, et app mobile).
 `GET /locations` est paginé : `?per_page=15`, réponse avec `meta.current_page`,
 `meta.last_page`, `meta.total`. Un bail résilié n'y apparaît plus.
 
+`date_fin` est le **premier jour non couvert** : un bail de 3 mois commencé le 1er janvier
+a `date_fin` = 1er avril.
+
+### 7.3 bis 🟢 Fin de bail : les baux à traiter
+
+**Un bail n'est jamais clôturé automatiquement.** Une fois `date_fin` atteinte, il reste
+ouvert (`term: "ended"`) et l'unité reste `rented`, jusqu'à ce que l'agence le
+**renouvelle** (7.4) ou le **résilie** (7.5).
+
+- `GET /locations?term=ended` : les baux terminés mais toujours ouverts, **à régler en
+  priorité** ; `?term=ending_soon` : ceux qui finissent dans 30 jours ou moins. Triés par
+  date de fin. Idée d'écran : un onglet ou un badge « Baux à traiter » sur le tableau de
+  bord, avec pour chaque ligne les boutons « Renouveler » et « Résilier ».
+- Afficher `term` dans la liste et la fiche d'un bail (badge « Se termine bientôt »,
+  « Terminé : à renouveler ou résilier »).
+- L'API envoie elle-même des notifications (type `fin_de_bail` dans
+  `GET /notifications`) : à l'agence 30 jours et 7 jours avant, puis chaque semaine après
+  la fin tant que le bail est ouvert ; au locataire 30 jours avant. Le front n'a qu'à les
+  afficher ; `location_id` permet d'ouvrir le bail concerné.
+
 ### 7.4 Renouveler : `POST /locations/{id}/renew` (permission `locations.update`)
 
 ```json
@@ -416,9 +442,38 @@ envoyés au locataire (email s'il en a un, et app mobile).
   ce qui reste dû** sur le bail, puis les nouveaux mois.
 - Réponse 200 : `{ "success": true, "message": "Location renouvelée avec succès.", "receipt_url": "…", "data": { …bail… } }`.
 
+### 7.4 bis 🟢 Encaisser la caution plus tard : `POST /locations/{id}/deposit` (permission `paiements.create`)
+
+```json
+{ "amount": 500000, "method": "cash", "paid_at": "2026-07-01" }
+```
+Pour une caution versée en plusieurs fois. Jamais plus que `caution.outstanding` (422
+sinon). Chaque versement a son **reçu de caution** (`CAU-2026-…`, dans
+`caution.movements[].receipt_url`), à imprimer pour le locataire. Réponse : le bail à jour.
+
 ### 7.5 Résilier : `DELETE /locations/{id}/terminate` (permission `locations.delete`)
 
-Pas de corps. Effets :
+🔴 **Si l'agence détient une caution** (`caution.held > 0`), le corps doit dire ce
+qu'elle devient, sinon 422 (`L'agence détient X GNF de caution pour ce bail : indiquez ce
+qui est rendu, retenu ou imputé sur les loyers…`) et **rien n'est résilié** :
+
+```json
+{ "caution_rendue": 1100000, "retenue": 300000, "motif_retenue": "Vitre cassée", "imputation_loyers": 600000 }
+```
+
+| Champ | Sens |
+|---|---|
+| `caution_rendue` | rendu au locataire |
+| `retenue` + `motif_retenue` | gardé par l'agence ; motif **obligatoire** si `retenue` > 0 |
+| `imputation_loyers` | payé sur les loyers encore dus (mois en cours, impayés) ; au plus ce qui reste dû. Crée un paiement de loyer (méthode `caution`) avec sa quittance |
+
+**La somme des trois doit faire exactement `caution.held`.** Le formulaire de
+résiliation doit donc afficher la caution détenue et ce qui reste dû sur le bail
+(`financial_summary`), et proposer par défaut « tout rendu ». Sans caution détenue, pas de
+corps. Un document **« Restitution de caution »** (`RES-2026-…`) est produit, à faire
+signer au locataire (`caution.movements[].receipt_url`).
+
+Autres effets :
 - l'unité redevient `available` ;
 - **le mois en cours reste dû en entier** (pas de prorata) ;
 - les échéances **futures** passent en `cancelled` ;
@@ -531,6 +586,8 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | Priorité | Écran | Tâche |
 |---|---|---|
 | 0 | Création de bail | 🔴 **envoyer `montant_recu`** (le champ « montant » du formulaire existe mais n'est pas envoyé : sans lui l'API répond 422). Idem au renouvellement |
+| 0 bis | Baux | onglet « Baux à traiter » (`?term=ended` et `ending_soon`), badge `term` (7.3 bis) |
+| 0 ter | Baux | champs `caution` et `caution_recue` à la création ; formulaire de résiliation avec le règlement de la caution (7.5) ; bouton « Encaisser la caution » (7.4 bis) |
 | 1 | Intercepteur HTTP | 403 suspendu → déconnexion ; 403 agence → écran d'attente ; 404 « Ressource introuvable. » ; 422 avec ou sans `errors` |
 | 2 | Factures et paiements | une facture par échéance, statut `cancelled`, formulaire de paiement réduit au montant, 422 de trop-perçu, liens vers les reçus |
 | 3 | Locataires | email facultatif, affichage unique des `credentials` |
