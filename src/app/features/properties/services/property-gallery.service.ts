@@ -3,7 +3,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
@@ -19,7 +19,7 @@ export interface GalleryFilters {
 @Injectable({ providedIn: 'root' })
 export class PropertyGalleryService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/gallery`;
+  private readonly baseUrl = `${environment.baseUrl}/gallery`;
 
   // ── READ ──────────────────────────────────────────────────────────
 
@@ -47,7 +47,7 @@ export class PropertyGalleryService {
     params?: IQueryParam,
   ): Observable<ApiResponse<PropertyGallery[]>> {
     return this.http.get<ApiResponse<PropertyGallery[]>>(
-      `${BASE_URL}/properties/${propertyId}/gallery`,
+      `${environment.baseUrl}/properties/${propertyId}/gallery`,
       { params: this.buildParams(params) },
     );
   }
@@ -57,7 +57,7 @@ export class PropertyGalleryService {
    */
   findMainByPropertyId(propertyId: number): Observable<ApiResponse<PropertyGallery>> {
     return this.http.get<ApiResponse<PropertyGallery>>(
-      `${BASE_URL}/properties/${propertyId}/gallery/main`,
+      `${environment.baseUrl}/properties/${propertyId}/gallery/main`,
     );
   }
 
@@ -119,7 +119,7 @@ export class PropertyGalleryService {
    */
   reorder(propertyId: number, orderedIds: number[]): Observable<ApiResponse<null>> {
     return this.http.post<ApiResponse<null>>(
-      `${BASE_URL}/properties/${propertyId}/gallery/reorder`,
+      `${environment.baseUrl}/properties/${propertyId}/gallery/reorder`,
       { ordered_ids: orderedIds },
     );
   }
@@ -146,7 +146,7 @@ export class PropertyGalleryService {
    * Supprime toutes les images d'une propriété
    */
   deleteByPropertyId(propertyId: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${BASE_URL}/properties/${propertyId}/gallery`);
+    return this.http.delete<ApiResponse<null>>(`${environment.baseUrl}/properties/${propertyId}/gallery`);
   }
 
   // ── PRIVATE ───────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { toFormDataIfNeeded } from '../../../shared/utils/form-data.utils';
 import { FilterProperty } from '../interfaces/filter-property.interface';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
@@ -16,7 +16,7 @@ import { PropertyStatusEnum } from '../enums/property-status.enum';
 @Injectable({ providedIn: 'root' })
 export class PropertyService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/properties`;
+  private readonly baseUrl = `${environment.baseUrl}/properties`;
 
   // ── READ ──────────────────────────────────────────────────────────
 
@@ -45,7 +45,7 @@ export class PropertyService {
     params?: FilterProperty & IQueryParam,
   ): Observable<PaginatedResponse<PropertyModel>> {
     return this.http.get<PaginatedResponse<PropertyModel>>(
-      `${BASE_URL}/structures/${structureId}/properties`,
+      `${environment.baseUrl}/structures/${structureId}/properties`,
       { params: this.buildParams(params) },
     );
   }

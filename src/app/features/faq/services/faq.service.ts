@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { FaqModel } from '../models/faq.model';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
@@ -12,7 +12,7 @@ import { CreateFaqPayload, UpdateFaqPayload } from '../interfaces/faq-payload.in
 @Injectable({ providedIn: 'root' })
 export class FaqService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/faqs`;
+  private readonly baseUrl = `${environment.baseUrl}/faqs`;
 
   findAll(params?: IQueryParam & { search?: string }): Observable<PaginatedResponse<FaqModel>> {
     return this.http.get<PaginatedResponse<FaqModel>>(this.baseUrl, {

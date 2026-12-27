@@ -1,14 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { Facture, FactureListResponse } from '../models/facture.model';
 
 @Injectable({ providedIn: 'root' })
 export class FactureService {
   private http = inject(HttpClient);
-  private baseUrl = `${BASE_URL}/factures`;
+  private baseUrl = `${environment.baseUrl}/factures`;
 
   getByLocation(locationId: number): Observable<FactureListResponse> {
     const params = new HttpParams()

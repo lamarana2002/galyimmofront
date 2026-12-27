@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../constants/app.constant';
+import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../interfaces/api-response.interface';
 
 export interface SendEmailPayload {
@@ -13,7 +13,7 @@ export interface SendEmailPayload {
 @Injectable({ providedIn: 'root' })
 export class ContactService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/send-email`;
+  private readonly baseUrl = `${environment.baseUrl}/send-email`;
 
   sendEmail(payload: SendEmailPayload): Observable<ApiResponse<null>> {
     return this.http.post<ApiResponse<null>>(this.baseUrl, payload);
