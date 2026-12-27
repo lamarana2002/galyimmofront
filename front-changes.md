@@ -1,8 +1,8 @@
 # API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `docs/split-front-guides`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `refactor/roles-seeder`.
 **Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
-[front-showcase.md](front-showcase.md).
+[front-showcase.md](front-showcase.md), l'app mobile le sien : [front-mobile.md](front-mobile.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
 signalée plus bas (`/locations/{id}` en PUT, PATCH et DELETE).
 
@@ -286,8 +286,15 @@ email** (le front ne le voit jamais).
   modifier ou les supprimer donne un 403 `Les rôles de base (propriétaire, gestionnaire,
   agent) ne se modifient pas : créez un rôle propre à votre agence.` N'afficher
   « Modifier » et « Supprimer » que sur les rôles de l'agence (`structure_id` renseigné).
-- `GET /permissions` (`roles.index`) → `{ "success": true, "data": [ { id, name, … } ] }` :
-  **exactement** les permissions qu'une agence peut attribuer.
+- `GET /permissions` (`roles.index`) → `{ "success": true, "data": [ { id, name, label, … } ] }` :
+  **exactement** les permissions qu'une agence peut attribuer, triées par nom.
+  🟢 `label` est le libellé à afficher (`locations.create` → « Signer un bail ») : l'écran
+  de création d'un rôle l'affiche au lieu du nom technique.
+- 🔴 **26 permissions n'existent plus**, parce qu'aucune route ne les vérifiait :
+  `mobile.*`, `structures.index/show/create/delete/change-status/change-plan`,
+  `geo.manage.base`, `documents.index`, `documents.validate`, `paiements.index`,
+  `paiements.show`. Ne les écrire nulle part en dur : les envoyer donne un 422. Les droits
+  des rôles de base ne changent pas.
 
 🟠 **Ce qui est accepté** :
 - dans `roles[]` d'un membre : uniquement les rôles de `GET /roles`. Un autre identifiant
@@ -685,6 +692,18 @@ bouton « copier ».
 - Le locataire disparaît de la liste (il compte dans `archives` des statistiques) et
   **perd l'accès à l'app mobile**.
 
+### 6.6 Écrire un email : `POST /send-email` (`locataires.contact`)
+
+Utilisé par les fenêtres « Contacter » (fiche locataire, unité, bien, et fiche d'une agence pour
+le super admin). Corps : `email`, `subject` (255), `body` (10 000). Réponse :
+`{ "success": true, "message": "Email envoyé avec succès." }`.
+
+- 🔴 L'adresse doit être celle d'un **locataire de l'agence** (le super admin : celle d'un compte
+  de la plateforme). Sinon 422 `Ce destinataire n'est pas un de vos locataires.` sur `email`.
+  Le front actuel envoie déjà la bonne adresse : rien à changer.
+- 🟠 Le mail part au nom de l'agence ; le locataire qui répond écrit à l'agent qui a envoyé.
+- 429 au-delà de 20 envois par minute. Masquer le bouton sans la permission `locataires.contact`.
+
 ---
 
 ## 6 bis. 🟢 Signalements des locataires (`/tickets`, nouveau)
@@ -1051,3 +1070,4 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 10 | Partout | masquer les boutons selon `permissions` de `GET /me` (3.5) |
 | 11 | Signalements | 🟢 nouvel écran « Signalements » : liste, détail, changement de statut et note (6 bis) |
 | 12 | Formulaire d'un bien | 🟢 bouton « Ajouter un quartier / un secteur » dans les sélecteurs d'adresse (6 ter) |
+| 13 | Rôles | 🔴 ne plus envoyer les permissions supprimées ; 🟢 afficher `label` dans l'écran des rôles (3.4) |

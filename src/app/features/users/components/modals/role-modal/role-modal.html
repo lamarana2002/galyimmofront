@@ -77,7 +77,7 @@
                         [checked]="isSelected(perm.id)"
                         (change)="togglePermission(perm.id)"
                         class="h-3.5 w-3.5 rounded border-gray-300 text-secondary-500 focus:ring-secondary-400" />
-                      <span class="text-xs text-primary-600">{{ perm.name.split('.')[1] }}</span>
+                      <span class="text-xs text-primary-600">{{ perm.label }}</span>
                     </label>
                   }
                 </div>
