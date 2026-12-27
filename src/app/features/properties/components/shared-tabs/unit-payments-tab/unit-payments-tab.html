@@ -168,6 +168,16 @@
                 <span class="text-[11px] text-primary-400">Total</span>
                 <span class="text-xs font-bold text-primary-900">{{ sf.amount | number:'1.0-0' }} <span class="font-normal text-primary-400 text-[10px]">GNF</span></span>
               </div>
+              @if (sf.charges_amount) {
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-[10px] text-primary-300">dont loyer</span>
+                  <span class="text-[10px] text-primary-400">{{ sf.rent_amount | number:'1.0-0' }} GNF</span>
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-[10px] text-primary-300">dont charges</span>
+                  <span class="text-[10px] text-primary-400">{{ sf.charges_amount | number:'1.0-0' }} GNF</span>
+                </div>
+              }
               <div class="flex items-center justify-between">
                 <span class="text-[11px] text-primary-400">Payé</span>
                 <span class="text-xs font-bold text-green-700">{{ sf.paid_amount | number:'1.0-0' }} <span class="font-normal text-primary-400 text-[10px]">GNF</span></span>

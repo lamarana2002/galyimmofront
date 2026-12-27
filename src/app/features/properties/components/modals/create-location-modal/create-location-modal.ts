@@ -21,6 +21,7 @@ interface LocationForm {
   locataire:       ILocataire | null;
   interval:        number;
   montant:         number | null;
+  charges:         number | null;
   caution:         number | null;
   cautionRecue:    number | null;
   methodePayement: string;
@@ -67,6 +68,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
     locataire:       null,
     interval:        1,
     montant:         null,
+    charges:         null,
     caution:         null,
     cautionRecue:    null,
     methodePayement: '',
@@ -74,6 +76,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
     description:     '',
   });
 
+  // Un séjour meublé est tout compris : les charges n'y ont pas de sens (rent-schedule.md).
   // Une unité meublée se loue en jours, pas en mois (front-changes.md §7.1).
   isFurnished = computed(() => this.unit().is_furnished);
 
@@ -103,6 +106,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       f.date &&
       f.montant !== null &&
       f.montant >= 0 &&
+      (this.isFurnished() || f.charges === null || f.charges >= 0) &&
       f.caution !== null &&
       f.caution >= 0 &&
       f.cautionRecue !== null &&
@@ -119,6 +123,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
     this.form.update(f => ({
       ...f,
       montant: this.unit().rent_amount ?? null,
+      charges: this.unit().monthly_charges ?? 0,
       caution,
       cautionRecue: caution,
     }));
@@ -185,6 +190,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
   // ── Patcheurs ngModel ─────────────────────────────────────────
   setInterval(v: string):        void { this.form.update(f => ({ ...f, interval: +v })); }
   setMontant(v: number):         void { this.form.update(f => ({ ...f, montant: v })); }
+  setCharges(v: number):         void { this.form.update(f => ({ ...f, charges: v })); }
   setCaution(v: number):         void { this.form.update(f => ({ ...f, caution: v })); }
   setCautionRecue(v: number):    void { this.form.update(f => ({ ...f, cautionRecue: v })); }
   setMethode(v: string):         void { this.form.update(f => ({ ...f, methodePayement: v })); }
@@ -205,6 +211,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
       methode_payement:   f.methodePayement,
       date_location:      f.date,
       montant_recu:       f.montant ?? 0,
+      charges:            this.isFurnished() ? undefined : (f.charges ?? undefined),
       caution:            f.caution ?? 0,
       caution_recue:      f.cautionRecue ?? 0,
       description:        f.description || undefined,

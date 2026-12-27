@@ -9,6 +9,10 @@ export interface Facture {
   reference: string;
   contract_id: number;
   amount: number;
+  // Part loyer et part charges de cette échéance (amount = les deux).
+  // Les anciennes échéances ont charges_amount = 0 (front-changes.md §8.1).
+  rent_amount?: number;
+  charges_amount?: number;
   paid_amount: number;
   balance_due: number;
   date_echeance: string;
