@@ -146,6 +146,8 @@ export const routes: Routes = [
 
       {
         path: 'dashboard',
+        // Le tableau de bord est celui d'une agence : le super admin n'en a pas (dashboard-response.md §2.6).
+        canActivate: [roleGuard(['proprietaire', 'gestionnaire', 'agent'])],
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.DashboardComponent),
       },

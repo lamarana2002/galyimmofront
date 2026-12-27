@@ -19,7 +19,7 @@
 
       <ul class="space-y-0.5 px-3">
         @for (nav of mainNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"
@@ -50,7 +50,7 @@
 
       <ul class="space-y-0.5 px-3">
         @for (nav of managementNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"
@@ -76,7 +76,7 @@
       <!-- Section: Account -->
       <ul class="space-y-0.5 px-3">
         @for (nav of accountNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"

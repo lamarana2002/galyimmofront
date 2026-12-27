@@ -28,6 +28,9 @@ interface NavItem {
   icon: string;
   link: string;
   role?: string;
+  // Masque l'entrée pour ce rôle même sans `role` (ex: Dashboard, qui n'a pas de
+  // sens pour le super admin — dashboard-response.md §2.6).
+  excludeRole?: string;
   badge?: 'pro' | 'unread';
 }
 
@@ -71,8 +74,14 @@ export class Sidebar implements OnInit {
   profile = inject(ProfileService);
   userRoles = this.profile.roleNamesArray;
 
+  isNavVisible(nav: NavItem): boolean {
+    if (nav.role && !this.userRoles.includes(nav.role)) return false;
+    if (nav.excludeRole && this.userRoles.includes(nav.excludeRole)) return false;
+    return true;
+  }
+
   mainNavs: NavItem[] = [
-    { label: 'Dashboard', icon: 'lucideHouse', link: '/dashboard' },
+    { label: 'Dashboard', icon: 'lucideHouse', link: '/dashboard', excludeRole: 'super-admin' },
     // { label: 'Kanban', icon: 'lucideKanban', link: '/kanban', badge: 'pro' }, // pas encore utilisé
     { label: 'Inbox', icon: 'lucideInbox', link: '/inbox', badge: 'unread' },
   ];
