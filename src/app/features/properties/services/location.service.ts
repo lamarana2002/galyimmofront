@@ -12,6 +12,12 @@ import { RenewLocationPayload } from '../interfaces/renew-location-payload.inter
 import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
 import { TerminateLocationPayload } from '../interfaces/terminate-location-payload.interface';
 
+// term filtre les baux à traiter côté serveur (front-changes.md §7.3 bis) :
+// ?term=ending_soon ou ?term=ended.
+export interface LocationQueryParam extends IQueryParam {
+  term?: 'ending_soon' | 'ended';
+}
+
 @Injectable({ providedIn: 'root' })
 export class LocationService {
   private readonly http = inject(HttpClient);
@@ -21,7 +27,7 @@ export class LocationService {
     return this.http.post<ApiResponse<ILocationModel>>(this.baseUrl, payload);
   }
 
-  findAll(params?: IQueryParam): Observable<PaginatedResponse<ILocationModel>> {
+  findAll(params?: LocationQueryParam): Observable<PaginatedResponse<ILocationModel>> {
     let httpParams = new HttpParams();
     if (params?.page) {
       httpParams = httpParams.set('page', params.page.toString());
@@ -31,6 +37,9 @@ export class LocationService {
     }
     if (params?.search) {
       httpParams = httpParams.set('search', params.search);
+    }
+    if (params?.term) {
+      httpParams = httpParams.set('term', params.term);
     }
 
     return this.http.get<PaginatedResponse<ILocationModel>>(this.baseUrl, {
