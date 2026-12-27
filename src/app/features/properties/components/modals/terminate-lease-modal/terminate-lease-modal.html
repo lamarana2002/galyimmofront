@@ -1,0 +1,123 @@
+<!-- Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
+
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
+          <ng-icon name="lucideShieldAlert" size="16" class="text-red-700"></ng-icon>
+        </div>
+        <h3 class="text-sm font-bold text-gray-900">Résilier le contrat</h3>
+      </div>
+      <button type="button" (click)="onClose()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
+        <ng-icon name="lucideX" size="16"></ng-icon>
+      </button>
+    </div>
+
+    @if (!hasDeposit()) {
+      <!-- Pas de caution conservée : confirmation simple -->
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-gray-600">Le contrat sera résilié. Cette action est irréversible.</p>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            (click)="onClose()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            [disabled]="loading"
+            (click)="onSubmit()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 border border-transparent rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+          >
+            {{ loading ? 'Résiliation…' : 'Résilier' }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <!-- Caution conservée : règlement obligatoire -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-4 space-y-3.5">
+        <p class="text-xs text-gray-600 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+          Une caution de <strong>{{ held() | number }} GNF</strong> est conservée sur ce bail.
+          Répartissez-la intégralement avant de résilier.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Caution rendue <span class="text-red-500">*</span></label>
+            <input
+              type="number"
+              formControlName="caution_rendue"
+              min="0"
+              class="block w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-400 focus:border-red-400 text-sm font-bold text-gray-900 transition-colors"
+            >
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Retenue <span class="text-red-500">*</span></label>
+            <input
+              type="number"
+              formControlName="retenue"
+              min="0"
+              class="block w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-400 focus:border-red-400 text-sm font-bold text-gray-900 transition-colors"
+            >
+          </div>
+        </div>
+
+        @if (needsMotif) {
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Motif de la retenue <span class="text-red-500">*</span></label>
+            <textarea
+              formControlName="motif_retenue"
+              rows="2"
+              class="block w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-400 focus:border-red-400 text-xs transition-colors"
+              placeholder="Ex : dégâts constatés à l'état des lieux de sortie"
+            ></textarea>
+          </div>
+        }
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Imputée sur le loyer dû <span class="text-red-500">*</span></label>
+          <input
+            type="number"
+            formControlName="imputation_loyers"
+            min="0"
+            class="block w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-400 focus:border-red-400 text-sm font-bold text-gray-900 transition-colors"
+          >
+          <p class="mt-1 text-[11px] text-gray-400">Crée un paiement de loyer imputé sur le solde du bail.</p>
+        </div>
+
+        <div
+          class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold"
+          [class]="sumMatches() ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-red-50 text-red-600 border border-red-100'"
+        >
+          <span>Total réparti : {{ allocatedTotal() | number }} GNF / {{ held() | number }} GNF</span>
+          @if (!sumMatches()) {
+            <span>{{ remaining() > 0 ? ('Reste ' + (remaining() | number) + ' GNF') : ('Dépasse de ' + (-remaining() | number) + ' GNF') }}</span>
+          }
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center gap-2.5 pt-1 border-t border-gray-100">
+          <button
+            type="button"
+            (click)="onClose()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            [disabled]="!canSubmit() || loading"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-red-600 border border-transparent rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+          >
+            {{ loading ? 'Résiliation…' : 'Résilier' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

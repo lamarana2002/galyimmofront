@@ -24,6 +24,33 @@ export interface ILocationFinancialSummary {
   overdue: number;
 }
 
+export type DepositMovementType = 'received' | 'returned' | 'withheld' | 'applied_to_rent';
+export type DepositStatus = 'none' | 'pending' | 'held' | 'settled';
+
+export interface IDepositMovement {
+  id: number;
+  type: DepositMovementType;
+  amount: number;
+  date: string;
+  method: string | null;
+  reason: string | null;
+  receipt_number: string | null;
+  receipt_url: string | null;
+}
+
+// La caution n'est jamais du loyer : à part de financial_summary (security-deposit.md).
+export interface ILocationDeposit {
+  amount: number;
+  received: number;
+  outstanding: number;
+  held: number;
+  returned: number;
+  withheld: number;
+  applied_to_rent: number;
+  status: DepositStatus;
+  movements: IDepositMovement[];
+}
+
 export interface ILocationModel {
   id: number;
   reference?: string;          // Ex: CTR-2026-00030
@@ -41,7 +68,11 @@ export interface ILocationModel {
   payment_status?: string;              // Ex: "en retard", "a jour"
   jours_restants?: number;              // Jours restants avant échéance (négatif = en retard)
   financial_summary?: ILocationFinancialSummary;
+  caution?: ILocationDeposit;
   factures?: ILocationFactureSummary[];
+  // ending_soon = date_fin à ≤30 jours, ended = date_fin dépassée (le bail
+  // reste "rented" tant qu'il n'est ni renouvelé ni résilié — front-changes.md §7.3 bis).
+  term?: 'running' | 'ending_soon' | 'ended';
 
   // Relations
   locataire?: ILocataire;

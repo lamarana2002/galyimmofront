@@ -77,6 +77,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
   });
 
   // Un séjour meublé est tout compris : les charges n'y ont pas de sens (rent-schedule.md).
+  // Une unité meublée se loue en jours, pas en mois (front-changes.md §7.1).
   isFurnished = computed(() => this.unit().is_furnished);
 
   // ── Options ───────────────────────────────────────────────────

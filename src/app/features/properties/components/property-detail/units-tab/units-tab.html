@@ -94,7 +94,14 @@
                   <p class="text-[10px] text-primary-400 font-mono">{{ u.unit_code }}</p>
                 }
               </td>
-              <td class="px-4 py-4 text-sm text-primary-600">{{ u.unit_type?.name || '—' }}</td>
+              <td class="px-4 py-4 text-sm text-primary-600">
+                <div class="flex items-center gap-1.5">
+                  <span>{{ u.unit_type?.name || '—' }}</span>
+                  @if (u.is_furnished) {
+                    <ng-icon name="lucideSofa" size="13" class="text-secondary-500" title="Meublé"></ng-icon>
+                  }
+                </div>
+              </td>
               <td class="px-4 py-4 text-sm text-primary-600">
                 {{ u.floor !== null && u.floor !== undefined ? 'Étage ' + u.floor : '—' }}
               </td>

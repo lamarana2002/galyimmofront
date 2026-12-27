@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { toFormDataIfNeeded } from '../../../shared/utils/form-data.utils';
 
-import { BASE_URL }              from '../../../shared/constants/app.constant';
+import { environment }           from '../../../../environments/environment';
 import { UserModel }             from '../models/user.model';
 import { PaginatedResponse }     from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse }           from '../../../shared/interfaces/api-response.interface';
@@ -14,7 +14,7 @@ import { SyncRolesPayload }      from '../interfaces/role-payload.interface';
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly http    = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/users`;
+  private readonly baseUrl = `${environment.baseUrl}/users`;
 
   // ── READ ──────────────────────────────────────────────────────
 

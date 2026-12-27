@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../constants/app.constant';
+import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../interfaces/api-response.interface';
 import { ICountry, IRegion, IVille, ICommune, IQuartier, ISquareArea, IAdresse } from '../models/adresse.model';
 
 @Injectable({ providedIn: 'root' })
 export class GeoService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/geographie`;
+  private readonly baseUrl = `${environment.baseUrl}/geographie`;
 
   getCountries(): Observable<ApiResponse<ICountry[]>> {
     return this.http.get<ApiResponse<ICountry[]>>(`${this.baseUrl}/countries`);

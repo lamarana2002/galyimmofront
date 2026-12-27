@@ -131,17 +131,31 @@
         <!-- Intervalle + Montant côte à côte -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-primary-600 mb-1.5">Intervalle <span class="text-red-400">*</span></label>
-            <select
-              [ngModel]="form().interval"
-              (ngModelChange)="setInterval($event)"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
-                     text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
-            >
-              @for (opt of intervalOptions; track opt.value) {
-                <option [value]="opt.value">{{ opt.label }}</option>
-              }
-            </select>
+            <label class="block text-xs font-semibold text-primary-600 mb-1.5">
+              {{ isFurnished() ? 'Durée (jours)' : 'Intervalle' }} <span class="text-red-400">*</span>
+            </label>
+            @if (isFurnished()) {
+              <input
+                [ngModel]="form().interval"
+                (ngModelChange)="setInterval($event)"
+                type="number"
+                min="1"
+                placeholder="Ex : 7"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
+                       text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              />
+            } @else {
+              <select
+                [ngModel]="form().interval"
+                (ngModelChange)="setInterval($event)"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm
+                       text-primary-800 transition focus:border-secondary-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary-100"
+              >
+                @for (opt of intervalOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            }
           </div>
 
           <div>

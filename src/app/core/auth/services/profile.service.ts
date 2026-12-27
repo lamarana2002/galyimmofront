@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { AuthUser } from '../interfaces/auth-user.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { UpdateProfilePayload } from '../interfaces/update-profile-payload.interface';
@@ -20,7 +20,7 @@ export class ProfileService {
 
   readonly currentUser = this.authService.user;
   private http = inject(HttpClient);
-  private readonly apiUrl = BASE_URL;
+  private readonly apiUrl = environment.baseUrl;
 
   get roleNamesArray(): string[] {
     const roles = this.currentUser()?.roles;

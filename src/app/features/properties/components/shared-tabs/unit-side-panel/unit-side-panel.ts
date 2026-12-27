@@ -8,6 +8,7 @@ import {
   lucideShieldCheck,
   lucideRotateCcw,
   lucideX,
+  lucideWallet,
 } from '@ng-icons/lucide';
 
 import { ILocationUnit } from '../../../models/location-unit.model';
@@ -28,6 +29,7 @@ import { getInitials as getInitialsFromName } from '../../../../structures/utils
       lucideShieldCheck,
       lucideRotateCcw,
       lucideX,
+      lucideWallet,
     }),
   ],
 })
@@ -39,6 +41,7 @@ export class UnitSidePanel {
   contact = output<void>();
   renew = output<void>();
   terminate = output<void>();
+  collectDeposit = output<void>();
 
   readonly LocationStatusEnum = LocationStatusEnum;
   readonly LocationHelper = LocationHelper;

@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { toFormDataIfNeeded } from '../../../shared/utils/form-data.utils';
 
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { TeamModel } from '../models/team.model';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
@@ -13,7 +13,7 @@ import { CreateTeamPayload, UpdateTeamPayload } from '../interfaces/team-payload
 @Injectable({ providedIn: 'root' })
 export class TeamService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/teams`;
+  private readonly baseUrl = `${environment.baseUrl}/teams`;
 
   findAll(params?: IQueryParam & { search?: string }): Observable<PaginatedResponse<TeamModel>> {
     return this.http.get<PaginatedResponse<TeamModel>>(this.baseUrl, {

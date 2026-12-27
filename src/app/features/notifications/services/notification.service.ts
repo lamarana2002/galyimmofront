@@ -1,14 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { NotificationModel } from '../models/notification.model';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/notifications`;
+  private readonly baseUrl = `${environment.baseUrl}/notifications`;
 
   findAll(): Observable<ApiResponse<NotificationModel[]>> {
     return this.http.get<ApiResponse<NotificationModel[]>>(this.baseUrl);

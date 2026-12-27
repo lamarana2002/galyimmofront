@@ -41,6 +41,7 @@ import {
   lucideUserPlus,
   lucideXCircle,
   lucideRotateCcw,
+  lucideSofa,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -91,6 +92,9 @@ import { LocationService } from '../../services/location.service';
 import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
+import { CollectDepositModal } from '../../components/modals/collect-deposit-modal/collect-deposit-modal';
+import { TerminateLeaseModal } from '../../components/modals/terminate-lease-modal/terminate-lease-modal';
+import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
 @Component({
@@ -118,6 +122,8 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
     ContactModal,
     UnitSidePanel,
     RenewLocationModal,
+    CollectDepositModal,
+    TerminateLeaseModal,
   ],
   templateUrl: './property-detail.html',
   viewProviders: [
@@ -159,6 +165,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
       lucideUserPlus,
       lucideXCircle,
       lucideRotateCcw,
+      lucideSofa,
     }),
   ],
 })
@@ -267,6 +274,7 @@ export class PropertyDetail implements OnInit, OnDestroy {
   // ── Contrat (bien simple) ─────────────────────────────────────
   showRenewConfirm = signal(false);
   showTerminateConfirm = signal(false);
+  showCollectDepositModal = signal(false);
   renewingLocation = signal(false);
   terminatingLocation = signal(false);
   showContactModal = signal(false);
@@ -648,12 +656,12 @@ export class PropertyDetail implements OnInit, OnDestroy {
     });
   }
 
-  terminateLocation(): void {
+  terminateLocation(payload?: TerminateLocationPayload): void {
     const location = this.bien()?.units?.[0]?.current_location;
     if (!location || this.terminatingLocation()) return;
 
     this.terminatingLocation.set(true);
-    this.locationService.terminate(location.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.locationService.terminate(location.id, payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res.success) {
           this.toast.success('Contrat résilié avec succès.');
@@ -671,6 +679,12 @@ export class PropertyDetail implements OnInit, OnDestroy {
   onLocationSaved(): void {
     this.showLocationModal.set(false);
     this.toast.success('Location créée avec succès.');
+    this.loadProperty();
+  }
+
+  onDepositCollected(): void {
+    this.toast.success('Caution encaissée avec succès.');
+    this.showCollectDepositModal.set(false);
     this.loadProperty();
   }
 

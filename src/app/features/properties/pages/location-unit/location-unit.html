@@ -223,6 +223,11 @@
                       label: 'Salle de bain',
                       value: unite()?.bathrooms?.toString() ?? '—',
                     },
+                    {
+                      icon: 'lucideSofa',
+                      label: 'Meublé',
+                      value: unite()?.is_furnished ? 'Meublé' : 'Non meublé',
+                    },
                   ];
                   track row.label
                 ) {
@@ -333,11 +338,24 @@
         (contact)="contacterLocataire()"
         (renew)="showRenewConfirm.set(true)"
         (terminate)="showTerminateConfirm.set(true)"
+        (collectDeposit)="showCollectDepositModal.set(true)"
       />
     </div>
     <!-- /panneau droit -->
   </div>
 </div>
+
+<!-- ══ MODAL ENCAISSER LA CAUTION ══ -->
+@if (showCollectDepositModal()) {
+  @if (unite()?.current_location; as currentLocation) {
+    <app-collect-deposit-modal
+      [locationId]="currentLocation.id"
+      [outstanding]="currentLocation.caution?.outstanding ?? 0"
+      (close)="showCollectDepositModal.set(false)"
+      (collected)="onDepositCollected()"
+    />
+  }
+}
 
 <!-- ══ MODAL SUPPRESSION IMAGE ══ -->
 @if (showDeleteImage()) {
@@ -376,6 +394,7 @@
 @if (showRenewConfirm()) {
   <app-renew-location-modal
     [rentAmount]="unite()?.rent_amount ?? 0"
+    [isFurnished]="unite()?.is_furnished ?? false"
     (close)="showRenewConfirm.set(false)"
     (confirmed)="renewLocation($event)"
   />
@@ -383,13 +402,11 @@
 
 <!-- ══ MODAL RÉSILIATION CONTRAT ══ -->
 @if (showTerminateConfirm()) {
-  <app-confirm-dialog
-    title="Résilier le contrat ?"
-    message="Le contrat sera résilié. Cette action est irréversible."
-    confirmLabel="Résilier"
+  <app-terminate-lease-modal
+    [caution]="unite()?.current_location?.caution"
     [loading]="terminatingLocation()"
-    (confirmed)="terminateLocation()"
-    (cancelled)="showTerminateConfirm.set(false)"
+    (confirmed)="terminateLocation($event)"
+    (close)="showTerminateConfirm.set(false)"
   />
 }
 

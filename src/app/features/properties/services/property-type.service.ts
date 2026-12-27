@@ -2,13 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PropertyTypeModel } from '../models/property-type.model';
 import { HttpClient } from '@angular/common/http';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 
 @Injectable({ providedIn: 'root' })
 export class PropertyTypeService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/property-types`;
+  private readonly baseUrl = `${environment.baseUrl}/property-types`;
 
   // ── READ ──────────────────────────────────────────────────────────
 

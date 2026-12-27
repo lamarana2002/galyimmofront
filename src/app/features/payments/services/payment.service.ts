@@ -2,13 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CreateFacturePaymentPayload, CreateRentPaymentPayload, FacturePayment } from '../models/facture.model';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
   private http = inject(HttpClient);
-  private apiUrl = `${BASE_URL}/factures`;
+  private apiUrl = `${environment.baseUrl}/factures`;
 
   // Le back affecte automatiquement le montant aux plus anciennes échéances
   // impayées du bail (voir front-changes.md §8.2 A) : pas de facture_id à choisir.
