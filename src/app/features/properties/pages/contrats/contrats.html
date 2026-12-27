@@ -67,6 +67,16 @@
           </button>
         }
       </div>
+
+      @if (overdueOnly()) {
+        <button
+          (click)="overdueOnly.set(false); applyFilters()"
+          class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs font-semibold rounded-full bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition"
+        >
+          Filtre : en retard uniquement
+          <ng-icon name="lucideX" size="12"></ng-icon>
+        </button>
+      }
     </div>
   </div>
 

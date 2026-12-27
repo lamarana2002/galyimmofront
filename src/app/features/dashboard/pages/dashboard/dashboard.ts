@@ -1,15 +1,20 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, OnInit, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { CommonModule } from '@angular/common';
 import {
-  lucideHome,
-  lucideUsers,
-  lucideFileText,
-  lucideTrendingUp,
+  lucideBanknote,
   lucideArrowRight,
   lucidePlusCircle,
-  lucideBuilding,
-  lucideBanknote,
+  lucideUsers,
+  lucideFileText,
+  lucideAlertTriangle,
+  lucideCalendarClock,
+  lucideMessageCircleWarning,
+  lucideHouse,
+  lucideWrench,
+  lucideReceipt,
+  lucideFileSignature,
+  lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { RouterLink } from '@angular/router';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
@@ -26,9 +31,11 @@ import {
   ApexYAxis,
   ApexFill,
   ApexLegend,
-  ApexNonAxisChartSeries
+  ApexNonAxisChartSeries,
 } from 'ng-apexcharts';
 import { AuthService } from '../../../../core/auth/services/auth.service';
+import { DashboardService } from '../../services/dashboard.service';
+import { IDashboardSummary } from '../../models/dashboard-summary.model';
 
 export type ChartOptions = {
   series: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -45,6 +52,11 @@ export type ChartOptions = {
   colors: string[];
 };
 
+const MONTH_LABELS: Record<string, string> = {
+  '01': 'Jan', '02': 'Fév', '03': 'Mar', '04': 'Avr', '05': 'Mai', '06': 'Juin',
+  '07': 'Juil', '08': 'Août', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Déc',
+};
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -58,14 +70,19 @@ export type ChartOptions = {
   ],
   providers: [
     provideIcons({
-      lucideHome,
-      lucideUsers,
-      lucideFileText,
-      lucideTrendingUp,
+      lucideBanknote,
       lucideArrowRight,
       lucidePlusCircle,
-      lucideBuilding,
-      lucideBanknote,
+      lucideUsers,
+      lucideFileText,
+      lucideAlertTriangle,
+      lucideCalendarClock,
+      lucideMessageCircleWarning,
+      lucideHouse,
+      lucideWrench,
+      lucideReceipt,
+      lucideFileSignature,
+      lucideTrendingUp,
     }),
   ],
   templateUrl: './dashboard.html',
@@ -73,98 +90,110 @@ export type ChartOptions = {
 })
 export class DashboardComponent implements OnInit {
   authService = inject(AuthService);
-  
-  public revenueChartOptions!: ChartOptions;
-  public propertiesChartOptions!: ChartOptions;
+  private readonly dashboardService = inject(DashboardService);
 
   userName = this.authService.user()?.prenom || 'Propriétaire';
 
   showQuickPayment = signal(false);
 
-  stats = [
-    { title: 'Total Propriétés', value: '12', icon: 'lucideHome', trend: '+2', bg: 'bg-blue-50', text: 'text-blue-600' },
-    { title: 'Taux Occupation', value: '85%', icon: 'lucideTrendingUp', trend: '+1.5%', bg: 'bg-emerald-50', text: 'text-emerald-600' },
-    { title: 'Locataires Actifs', value: '89', icon: 'lucideUsers', trend: '+5', bg: 'bg-purple-50', text: 'text-purple-600' },
-    { title: 'Contrats en Cours', value: '92', icon: 'lucideFileText', trend: 'Stable', bg: 'bg-gray-100', text: 'text-gray-600' },
-  ];
+  loading = signal(true);
+  error = signal<string | null>(null);
+  summary = signal<IDashboardSummary | null>(null);
 
-  recentActivities = [
-    { type: 'property', desc: 'Nouvelle propriété ajoutée: "Immeuble Corniche"', date: 'Il y a 2h' },
-    { type: 'contract', desc: 'Contrat signé par "Jean Dupont"', date: 'Il y a 5h' },
-    { type: 'tenant', desc: 'Nouveau locataire enregistré: "Marie Curie"', date: 'Hier' },
-    { type: 'system', desc: 'Maintenance prévue sur l\'unité A-12', date: 'Il y a 2 jours' },
-  ];
+  revenueChartOptions: ChartOptions | null = null;
+  occupancyChartOptions: ChartOptions | null = null;
 
-  ngOnInit() {
-    this.initRevenueChart();
-    this.initPropertiesChart();
+  collectedPercent = computed(() => {
+    const s = this.summary();
+    if (!s || s.rent_collection.expected <= 0) return 0;
+    return Math.min(100, Math.round((s.rent_collection.collected / s.rent_collection.expected) * 100));
+  });
+
+  // Fusionne paiements et baux récents en une seule chronologie (front-changes.md
+  // n'a pas de flux d'activité unique : on combine les deux listes du résumé).
+  recentActivity = computed(() => {
+    const s = this.summary();
+    if (!s) return [];
+
+    const payments = s.recent_payments.map((p) => ({
+      kind: 'payment' as const,
+      date: p.paid_at,
+      title: `Paiement reçu — ${p.locataire.full_name}`,
+      subtitle: `${p.unite_location.unit_number ?? p.property.name} · ${p.amount.toLocaleString('fr-FR')} GNF`,
+    }));
+
+    const leases = s.recent_leases.map((l) => ({
+      kind: 'lease' as const,
+      date: l.date_location,
+      title: `Bail signé — ${l.locataire.full_name}`,
+      subtitle: `${l.unite_location.unit_number ?? l.property.name} · ${l.reference}`,
+    }));
+
+    return [...payments, ...leases]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5);
+  });
+
+  ngOnInit(): void {
+    this.loadSummary();
   }
 
-  private initRevenueChart(): void {
-    this.revenueChartOptions = {
-      series: [
-        {
-          name: 'Revenus (FCFA)',
-          data: [1500000, 1800000, 1400000, 2100000, 2400000, 2600000]
-        }
-      ],
-      chart: {
-        type: 'area',
-        fontFamily: 'inherit',
-        height: 300,
-        toolbar: { show: false }
+  loadSummary(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.dashboardService.getSummary().subscribe({
+      next: (res) => {
+        this.summary.set(res.data);
+        this.buildRevenueChart(res.data);
+        this.buildOccupancyChart(res.data);
+        this.loading.set(false);
       },
+      error: (err) => {
+        this.error.set(err?.error?.message ?? 'Erreur lors du chargement du tableau de bord.');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private buildRevenueChart(data: IDashboardSummary): void {
+    const categories = data.revenue_trend.map((p) => {
+      const [, month] = p.month.split('-');
+      return MONTH_LABELS[month] ?? p.month;
+    });
+    const values = data.revenue_trend.map((p) => p.collected);
+
+    this.revenueChartOptions = {
+      series: [{ name: 'Encaissé (GNF)', data: values }],
+      chart: { type: 'area', fontFamily: 'inherit', height: 300, toolbar: { show: false } },
       dataLabels: { enabled: false },
-      stroke: { curve: 'smooth', width: 2, colors: ['#4f46e5'] },
+      stroke: { curve: 'smooth', width: 2, colors: ['#b35a3e'] },
       fill: {
         type: 'gradient',
-        gradient: {
-          shadeIntensity: 1,
-          opacityFrom: 0.4,
-          opacityTo: 0.05,
-          stops: [0, 90, 100]
-        }
+        gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 90, 100] },
       },
-      xaxis: {
-        categories: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
-        axisBorder: { show: false },
-        axisTicks: { show: false },
-      },
+      xaxis: { categories, axisBorder: { show: false }, axisTicks: { show: false } },
       yaxis: {
         labels: {
-          formatter: function(val: number) {
-            return (val / 1000).toFixed(0) + " k";
-          }
-        }
+          formatter: (val: number) => (val / 1000).toFixed(0) + ' k',
+        },
       },
-      tooltip: { theme: 'light' }
+      tooltip: { theme: 'light' },
     } as unknown as ChartOptions;
   }
 
-  private initPropertiesChart(): void {
-    this.propertiesChartOptions = {
-       series: [85, 12, 3],
-       chart: {
-          type: 'donut',
-          height: 300,
-          fontFamily: 'inherit',
-       },
-       labels: ['Louées', 'Vacantes', 'En maintenance'],
-       colors: ['#10b981', '#f59e0b', '#ef4444'],
-       plotOptions: {
-          pie: {
-             donut: {
-                size: '70%',
-                labels: {
-                   show: true,
-                   name: { show: true },
-                   value: { show: true }
-                }
-             }
-          }
-       },
-       dataLabels: { enabled: false },
-       legend: { position: 'bottom' }
+  private buildOccupancyChart(data: IDashboardSummary): void {
+    const o = data.occupancy;
+    this.occupancyChartOptions = {
+      series: [o.rented, o.available, o.maintenance, o.reserved],
+      chart: { type: 'donut', height: 280, fontFamily: 'inherit' },
+      labels: ['Louées', 'Disponibles', 'En maintenance', 'Réservées'],
+      colors: ['#0e7c5a', '#b35a3e', '#c8872e', '#6b7280'],
+      plotOptions: {
+        pie: { donut: { size: '70%', labels: { show: true, name: { show: true }, value: { show: true } } } },
+      },
+      dataLabels: { enabled: false },
+      legend: { position: 'bottom' },
     } as unknown as ChartOptions;
   }
 }

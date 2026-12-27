@@ -1,8 +1,8 @@
 <div class="animate-fade-in pb-10">
   <!-- En-tête -->
-  <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Bonjour, {{ userName }} ! 👋</h1>
+      <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Bonjour, {{ userName }} !</h1>
       <p class="text-sm text-gray-500 mt-1">Voici ce qui se passe aujourd'hui avec vos propriétés.</p>
     </div>
     <div class="flex items-center gap-3">
@@ -13,106 +13,191 @@
     </div>
   </div>
 
-  <!-- Statistiques -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-    @for (stat of stats; track stat.title) {
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow group">
-        <div class="flex items-center justify-between">
-          <p class="text-sm font-medium text-gray-500">{{ stat.title }}</p>
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110" [ngClass]="stat.bg">
-             <ng-icon [name]="stat.icon" size="20" [class]="stat.text"></ng-icon>
-          </div>
-        </div>
-        <div class="mt-4 flex items-baseline gap-2">
-          <p class="text-3xl font-bold text-gray-900">{{ stat.value }}</p>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full" 
-                [class.bg-emerald-100]="stat.trend.includes('+')"
-                [class.text-emerald-700]="stat.trend.includes('+')"
-                [class.bg-gray-100]="stat.trend === 'Stable'"
-                [class.text-gray-700]="stat.trend === 'Stable'">
-             {{ stat.trend }}
-          </span>
-        </div>
+  @if (loading()) {
+    <div class="bg-white rounded-2xl p-16 shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3">
+      <div class="relative">
+        <div class="w-10 h-10 rounded-full border-4 border-primary-100"></div>
+        <div class="absolute inset-0 w-10 h-10 rounded-full border-4 border-transparent border-t-secondary-500 animate-spin"></div>
       </div>
-    }
-  </div>
+      <p class="text-sm text-gray-500 font-medium">Chargement du tableau de bord…</p>
+    </div>
+  } @else if (error()) {
+    <div class="bg-white rounded-2xl p-10 shadow-sm border border-gray-100 flex flex-col items-center text-center gap-3">
+      <ng-icon name="lucideAlertTriangle" size="28" class="text-red-400"></ng-icon>
+      <p class="text-sm font-medium text-gray-700">{{ error() }}</p>
+      <button (click)="loadSummary()" class="mt-1 px-4 py-2 text-sm font-semibold text-white bg-primary-700 rounded-xl hover:bg-primary-800 transition-colors">
+        Réessayer
+      </button>
+    </div>
+  } @else if (summary(); as s) {
 
-  <!-- Graphiques -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-    <!-- Chart: Revenus -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2 relative">
-       <div class="flex items-center justify-between mb-4">
-          <div>
-            <h3 class="text-lg font-semibold text-gray-900">Évolution des Revenus</h3>
-            <p class="text-xs text-gray-500">Derniers 6 mois</p>
+    <!-- Collecte du mois (hero) -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-500">Collecte de {{ s.rent_collection.period_label }}</p>
+          <div class="mt-1 flex items-baseline gap-2 flex-wrap">
+            <span class="text-3xl font-bold text-gray-900">{{ s.rent_collection.collected | number }} GNF</span>
+            <span class="text-sm text-gray-400">sur {{ s.rent_collection.expected | number }} GNF attendus</span>
           </div>
-       </div>
-       <div class="w-full h-[300px]">
-          @if(revenueChartOptions) {
-             <apx-chart
-              [series]="revenueChartOptions.series"
-              [chart]="revenueChartOptions.chart"
-              [xaxis]="revenueChartOptions.xaxis"
-              [yaxis]="revenueChartOptions.yaxis"
-              [dataLabels]="revenueChartOptions.dataLabels"
-              [stroke]="revenueChartOptions.stroke"
-              [tooltip]="revenueChartOptions.tooltip"
-              [fill]="revenueChartOptions.fill"
+          <div class="mt-4 h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+            <div
+              class="h-full rounded-full bg-secondary-500 transition-all"
+              [style.width.%]="collectedPercent()"
+            ></div>
+          </div>
+          <p class="mt-1.5 text-xs text-gray-400">{{ collectedPercent() }} % du loyer attendu ce mois-ci encaissé</p>
+        </div>
+
+        @if (s.rent_collection.overdue_amount > 0) {
+          <a
+            [routerLink]="['/contrats']"
+            [queryParams]="{ overdue: 1 }"
+            class="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 border border-red-100 hover:bg-red-100 transition group"
+          >
+            <ng-icon name="lucideAlertTriangle" size="20" class="text-red-500 flex-shrink-0"></ng-icon>
+            <div>
+              <p class="text-sm font-bold text-red-700">{{ s.rent_collection.overdue_amount | number }} GNF en retard</p>
+              <p class="text-xs text-red-500">{{ s.rent_collection.overdue_leases_count }} bail(aux) concerné(s)</p>
+            </div>
+            <ng-icon name="lucideArrowRight" size="16" class="text-red-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Alertes actionnables -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <a
+        [routerLink]="['/contrats']"
+        [queryParams]="{ term: 'ended' }"
+        class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:border-amber-200 hover:bg-amber-50/50 transition flex items-center gap-3 group"
+      >
+        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+          <ng-icon name="lucideCalendarClock" size="20" class="text-amber-600"></ng-icon>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-lg font-bold text-gray-900">{{ s.leases_to_handle.ended_count }}</p>
+          <p class="text-xs text-gray-500">bail(aux) terminé(s) à traiter</p>
+        </div>
+        <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+      </a>
+
+      <a
+        [routerLink]="['/contrats']"
+        [queryParams]="{ term: 'ending_soon' }"
+        class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:border-primary-200 hover:bg-primary-50/50 transition flex items-center gap-3 group"
+      >
+        <div class="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+          <ng-icon name="lucideFileText" size="20" class="text-primary-600"></ng-icon>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-lg font-bold text-gray-900">{{ s.leases_to_handle.ending_soon_count }}</p>
+          <p class="text-xs text-gray-500">bail(aux) se terminant sous 30 jours</p>
+        </div>
+        <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+      </a>
+
+      <a
+        routerLink="/tickets"
+        class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:border-secondary-200 hover:bg-secondary-50/50 transition flex items-center gap-3 group"
+      >
+        <div class="w-10 h-10 rounded-xl bg-secondary-50 flex items-center justify-center flex-shrink-0">
+          <ng-icon name="lucideMessageCircleWarning" size="20" class="text-secondary-600"></ng-icon>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-lg font-bold text-gray-900">{{ s.tickets_open_count }}</p>
+          <p class="text-xs text-gray-500">signalement(s) ouvert(s)</p>
+        </div>
+        <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+      </a>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <!-- Chart: Revenus -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2 relative">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Encaissements</h3>
+            <p class="text-xs text-gray-500">Loyers réellement encaissés, 6 derniers mois</p>
+          </div>
+        </div>
+        <div class="w-full h-[300px]">
+          @if (revenueChartOptions; as chart) {
+            <apx-chart
+              [series]="chart.series"
+              [chart]="chart.chart"
+              [xaxis]="chart.xaxis"
+              [yaxis]="chart.yaxis"
+              [dataLabels]="chart.dataLabels"
+              [stroke]="chart.stroke"
+              [tooltip]="chart.tooltip"
+              [fill]="chart.fill"
             ></apx-chart>
           }
-       </div>
-    </div>
+        </div>
+      </div>
 
-    <!-- Chart: Donut Occupation -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col relative w-full overflow-hidden">
-       <div class="mb-4">
-         <h3 class="text-lg font-semibold text-gray-900">Statut des Unités</h3>
-       </div>
-       <div class="flex-1 flex items-center justify-center w-full">
-         @if(propertiesChartOptions) {
-             <apx-chart
+      <!-- Chart: Donut Occupation -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col relative w-full overflow-hidden">
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold text-gray-900">Occupation du parc</h3>
+          <p class="text-xs text-gray-500">{{ s.occupancy.properties_count }} bien(s) · {{ s.occupancy.total_units }} unité(s)</p>
+        </div>
+        <div class="flex-1 flex items-center justify-center w-full">
+          @if (occupancyChartOptions; as chart) {
+            <apx-chart
               class="w-full"
-              [series]="propertiesChartOptions.series"
-              [chart]="propertiesChartOptions.chart"
-              [labels]="propertiesChartOptions.labels"
-              [colors]="propertiesChartOptions.colors"
-              [plotOptions]="propertiesChartOptions.plotOptions"
-              [dataLabels]="propertiesChartOptions.dataLabels"
-              [legend]="propertiesChartOptions.legend"
+              [series]="chart.series"
+              [chart]="chart.chart"
+              [labels]="chart.labels"
+              [colors]="chart.colors"
+              [plotOptions]="chart.plotOptions"
+              [dataLabels]="chart.dataLabels"
+              [legend]="chart.legend"
             ></apx-chart>
-         }
-       </div>
+          }
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- Activités Récentes et Raccourcis -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-     <!-- Activité -->
-     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
-       <div class="flex items-center justify-between mb-6">
-         <h3 class="text-lg font-semibold text-gray-900">Activité Récente</h3>
-         <button class="text-sm font-medium text-primary-600 hover:text-primary-800 transition-colors cursor-pointer">Tout voir</button>
-       </div>
-       
-       <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-gray-200 before:to-transparent">
-         @for(act of recentActivities; track act.desc) {
-            <div class="relative flex items-start gap-4">
-               <div class="absolute left-0 mt-1.5 w-2.5 h-2.5 rounded-full bg-white border-2 border-primary-500 ml-4 z-10 box-content shadow-sm"></div>
-               <div class="ml-10 bg-gray-50/80 hover:bg-gray-50 p-3 rounded-xl border border-gray-100 flex-1 transition-colors">
-                  <p class="text-sm font-medium text-gray-900">{{ act.desc }}</p>
-                  <p class="text-xs text-gray-500 mt-1 line-clamp-1">{{ act.date }}</p>
-               </div>
-            </div>
-         }
-       </div>
-     </div>
+    <!-- Activité Récente et Raccourcis -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Activité -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-lg font-semibold text-gray-900">Activité Récente</h3>
+        </div>
 
-     <!-- Actions Rapides -->
-     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col">
-       <div class="mb-5">
-         <h3 class="text-lg font-semibold text-gray-900">Actions Rapides</h3>
-       </div>
-       <div class="flex flex-col gap-3">
+        @if (recentActivity().length === 0) {
+          <p class="text-sm text-gray-400 text-center py-8">Aucune activité récente.</p>
+        } @else {
+          <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-gray-200 before:to-transparent">
+            @for (act of recentActivity(); track act.title + act.date) {
+              <div class="relative flex items-start gap-4">
+                <div class="absolute left-0 mt-1.5 w-2.5 h-2.5 rounded-full bg-white border-2 ml-4 z-10 box-content shadow-sm"
+                     [class.border-secondary-500]="act.kind === 'payment'"
+                     [class.border-primary-500]="act.kind === 'lease'"></div>
+                <div class="ml-10 bg-gray-50/80 hover:bg-gray-50 p-3 rounded-xl border border-gray-100 flex-1 transition-colors flex items-center gap-3">
+                  <ng-icon [name]="act.kind === 'payment' ? 'lucideReceipt' : 'lucideFileSignature'" size="16" class="text-gray-400 flex-shrink-0"></ng-icon>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate">{{ act.title }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5 truncate">{{ act.subtitle }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Actions Rapides -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col">
+        <div class="mb-5">
+          <h3 class="text-lg font-semibold text-gray-900">Actions Rapides</h3>
+        </div>
+        <div class="flex flex-col gap-3">
           <button
             *appHasPermission="['paiements.create']"
             type="button"
@@ -127,8 +212,8 @@
           </button>
           <a routerLink="/properties" class="flex items-center justify-between p-3 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50 text-gray-700 hover:text-primary-700 transition group cursor-pointer">
              <div class="flex items-center gap-3">
-                <ng-icon name="lucideBuilding" size="20" class="text-gray-400 group-hover:text-primary-500"></ng-icon>
-                <span class="text-sm font-medium">Ajouter Propiété</span>
+                <ng-icon name="lucideHouse" size="20" class="text-gray-400 group-hover:text-primary-500"></ng-icon>
+                <span class="text-sm font-medium">Ajouter Propriété</span>
              </div>
              <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
           </a>
@@ -146,9 +231,10 @@
              </div>
              <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
           </a>
-       </div>
-     </div>
-  </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>
 
 @if (showQuickPayment()) {
