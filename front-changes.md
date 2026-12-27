@@ -553,9 +553,14 @@ novembre impayé :
 **B. Versement sur une échéance précise** : `POST /factures/{id}/payments`, permission
 `paiements.create`, même corps (`amount`, `method`, `paid_at`, `notes`).
 
-Le versement va **uniquement** sur cette facture, même si des mois plus anciens sont
-impayés. Payer plus que le reste de cette échéance donne un 422. C'est la seule façon de
-dire « ce versement est pour mars » : un bouton « Payer » sur la ligne d'une facture.
+Le versement va **uniquement** sur cette facture. Payer plus que le reste de cette
+échéance donne un 422.
+
+🔴 **Les échéances se règlent dans l'ordre.** Une échéance n'est payable que si **toutes
+les échéances plus anciennes du bail sont soldées**. Sinon 422 :
+`L'échéance du 10/02/2026 n'est pas encore soldée : réglez d'abord les échéances les plus anciennes.`
+Concrètement : n'afficher le bouton « Payer » que sur la **plus ancienne** échéance
+ouverte (`unpaid` ou `partial`) du bail. Les échéances `cancelled` ne comptent pas.
 
 **Réponse des deux** : `{ "success": true, "message": "…", "data": { …versement… } }`.
 

@@ -115,7 +115,13 @@ l'envoyait pas, enregistrait chaque bail comme soldé. (Le domaine garde ce déf
   `POST /factures` et `POST /locations/{id}/payments`. Seul le montant compte : la
   répartition décide des mois réglés.
 - **Payer une facture précise** (`POST /factures/{id}/payments`, `PayInvoiceHandler`)
-  ne règle que cette facture, sans répartition sur les suivantes.
+  ne règle que cette facture, sans répartition sur les suivantes. **Les échéances se
+  règlent dans l'ordre** : elle n'est acceptée que si toutes les échéances plus anciennes
+  du bail sont soldées (`PaymentAllocation::assertOldestFirst`), sinon 422 `OlderDueUnpaid`
+  (« L'échéance du 10/02/2026 n'est pas encore soldée : réglez d'abord les échéances les
+  plus anciennes. »). Les échéances annulées ne bloquent pas. Pourquoi : un mois impayé ne
+  doit pas disparaître derrière des mois récents payés ; le versement sur le bail suit
+  déjà cet ordre.
 
 ## Résiliation
 
