@@ -250,6 +250,11 @@ export const routes: Routes = [
         canActivate: [roleGuard(['super-admin'])],
         loadComponent: () => import('./features/testimonials/pages/testimonials/testimonials').then((m) => m.Testimonials),
       },
+      {
+        path: 'tickets',
+        canActivate: [permissionGuard(['tickets.index'])],
+        loadComponent: () => import('./features/tickets/pages/tickets/tickets').then((m) => m.Tickets),
+      },
     ],
   },
 
