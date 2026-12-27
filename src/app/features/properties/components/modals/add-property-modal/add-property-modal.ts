@@ -28,6 +28,7 @@ import {
 } from '@ng-icons/lucide';
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { GeoService } from '../../../../../shared/services/geo.service';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 import { ICountry, IRegion, IVille, ICommune, IQuartier, ISquareArea, IAdresse } from '../../../../../shared/models/adresse.model';
 
 interface PropertyForm {
@@ -77,7 +78,7 @@ const CREATABLE_STATUSES = new Set([
 
 @Component({
   selector: 'app-add-property-modal',
-  imports: [NgIcon, FormsModule],
+  imports: [NgIcon, FormsModule, HasPermissionDirective],
   templateUrl: './add-property-modal.html',
   styleUrl: './add-property-modal.css',
   viewProviders: [
@@ -340,6 +341,70 @@ export class AddPropertyModal implements OnInit, OnDestroy {
     if (id) {
       this.geoService.getSquareAreas(id).subscribe(resp => this.squareAreas.set(resp.data));
     }
+  }
+
+  // ── Ajout rapide d'un quartier / secteur (front-changes.md §6 ter) ──
+  showAddQuartier    = signal(false);
+  newQuartierName    = signal('');
+  addQuartierLoading = signal(false);
+
+  showAddSquareArea    = signal(false);
+  newSquareAreaName    = signal('');
+  newSquareAreaCode    = signal('');
+  addSquareAreaLoading = signal(false);
+
+  toggleAddQuartier(): void {
+    this.showAddQuartier.update(v => !v);
+    this.newQuartierName.set('');
+  }
+
+  submitAddQuartier(): void {
+    const communeId = this.selectedCommuneId();
+    const nom = this.newQuartierName().trim();
+    if (!communeId || !nom) return;
+
+    this.addQuartierLoading.set(true);
+    this.geoService.createQuartier(communeId, nom).subscribe({
+      next: (res) => {
+        this.addQuartierLoading.set(false);
+        this.quartiers.update(list => [...list, res.data]);
+        this.onQuartierChange(res.data.id);
+        this.showAddQuartier.set(false);
+        this.newQuartierName.set('');
+      },
+      error: (err) => {
+        this.addQuartierLoading.set(false);
+        this.errors['new_quartier'] = err?.error?.message ?? 'Erreur lors de la création.';
+      },
+    });
+  }
+
+  toggleAddSquareArea(): void {
+    this.showAddSquareArea.update(v => !v);
+    this.newSquareAreaName.set('');
+    this.newSquareAreaCode.set('');
+  }
+
+  submitAddSquareArea(): void {
+    const quartierId = this.selectedQuartierId();
+    const nom = this.newSquareAreaName().trim();
+    if (!quartierId || !nom) return;
+
+    this.addSquareAreaLoading.set(true);
+    this.geoService.createSquareArea(quartierId, nom, this.newSquareAreaCode().trim() || undefined).subscribe({
+      next: (res) => {
+        this.addSquareAreaLoading.set(false);
+        this.squareAreas.update(list => [...list, res.data]);
+        this.onSquareAreaChange(res.data.id);
+        this.showAddSquareArea.set(false);
+        this.newSquareAreaName.set('');
+        this.newSquareAreaCode.set('');
+      },
+      error: (err) => {
+        this.addSquareAreaLoading.set(false);
+        this.errors['new_square_area'] = err?.error?.message ?? 'Erreur lors de la création.';
+      },
+    });
   }
 
   onSquareAreaChange(id: number | null): void {
