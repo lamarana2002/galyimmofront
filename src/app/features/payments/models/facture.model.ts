@@ -55,7 +55,8 @@ export interface CreateRentPaymentPayload {
 }
 
 // Payer une échéance précise (front-changes.md §8.2 B) : va uniquement sur
-// cette facture, même si des mois plus anciens sont impayés.
+// cette facture. Refusé (422) si une échéance plus ancienne du bail n'est
+// pas encore soldée — n'autoriser que sur la plus ancienne échéance ouverte.
 export interface CreateFacturePaymentPayload {
   amount: number;
   method: PaymentMethod;
