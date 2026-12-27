@@ -339,6 +339,7 @@ front actuel ne doit pas être supposé à jour.
   "interval": 12,
   "methode_payement": "cash",
   "montant_recu": 500000,
+  "charges": 50000,
   "caution": 1000000,
   "caution_recue": 1000000,
   "description": "…"
@@ -353,6 +354,7 @@ front actuel ne doit pas être supposé à jour.
 | `interval` | oui | entier ≥ 1 : nombre de **mois** (ou de **jours** si l'unité est meublée) |
 | `methode_payement` | oui | texte libre (`cash`, `orange_money`, `virement`…), 100 caractères max |
 | `montant_recu` | 🔴 **oui** | ce que le locataire **verse réellement** à la signature, ≥ 0 |
+| `charges` | 🟢 non | charges **mensuelles** convenues, ≥ 0, facturées avec le loyer chaque mois. Absent = `monthly_charges` de l'unité ; `0` = pas de charges. Pré-remplir avec `monthly_charges`. Ignoré pour un meublé (séjour tout compris) |
 | `caution` | 🔴 **oui** | caution **convenue**, ≥ 0 (`0` = pas de caution). Pré-remplir avec `security_deposit` de l'unité |
 | `caution_recue` | 🔴 **oui** | caution **versée maintenant**, ≥ 0 et ≤ `caution` (le reste peut être versé plus tard, 7.4 bis) |
 | `description` | non | texte libre |
@@ -361,7 +363,7 @@ front actuel ne doit pas être supposé à jour.
 montant du bail :
 - `0` : rien n'est versé, toutes les échéances restent impayées ;
 - un mois de loyer : seul le 1er mois est réglé, les rappels suivront pour les autres ;
-- loyer × `interval` : tout le bail est payé d'avance ;
+- (loyer + charges) × `interval` : tout le bail est payé d'avance ;
 - plus que le total du bail : 422 (`Le montant versé (…) dépasse le reste dû sur ce bail (…).`).
 
 Le versement est réparti **du premier mois au dernier**. Exemple : loyer 1 000 000,
@@ -390,7 +392,8 @@ envoyés au locataire (email s'il en a un, et app mobile).
 | `jours_restants` | jours jusqu'à `date_fin` (négatif si dépassée) |
 | `term` | 🟢 `running`, `ending_soon` (fin dans 30 jours ou moins) ou `ended` (fin atteinte, bail **toujours ouvert**) |
 | `interval` | durée en mois (ou jours pour un meublé) |
-| `montant` | total du bail (loyer × durée) |
+| `montant` | total du bail ((loyer + charges) × durée) |
+| `charges` | 🟢 charges mensuelles convenues à la signature (`0` si aucune) |
 | `status` | `active` |
 | `payment_status` | `en retard` (une échéance passée non soldée) ou `à jour` |
 | `contrat_url` | lien du contrat PDF |
@@ -504,7 +507,8 @@ filtrer par période.
 |---|---|
 | `id`, `reference` | |
 | `contract_id` | le bail (entier) |
-| `amount` | montant de l'échéance |
+| `amount` | montant de l'échéance (loyer + charges) |
+| `rent_amount`, `charges_amount` | 🟢 sa part de loyer et sa part de charges (`amount` = les deux). Les anciennes échéances ont `charges_amount` = 0 |
 | `paid_amount`, `balance_due` | déjà payé, reste à payer sur **cette** échéance |
 | `date_echeance` | date d'échéance |
 | `period_start`, `period_end` | mois couvert (« du 10/01 au 09/02 ») |
@@ -588,6 +592,7 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 0 | Création de bail | 🔴 **envoyer `montant_recu`** (le champ « montant » du formulaire existe mais n'est pas envoyé : sans lui l'API répond 422). Idem au renouvellement |
 | 0 bis | Baux | onglet « Baux à traiter » (`?term=ended` et `ending_soon`), badge `term` (7.3 bis) |
 | 0 ter | Baux | champs `caution` et `caution_recue` à la création ; formulaire de résiliation avec le règlement de la caution (7.5) ; bouton « Encaisser la caution » (7.4 bis) |
+| 0 quater | Baux, factures | champ `charges` à la création (pré-rempli avec `monthly_charges` de l'unité) ; afficher loyer et charges séparément sur les échéances (`rent_amount`, `charges_amount`) |
 | 1 | Intercepteur HTTP | 403 suspendu → déconnexion ; 403 agence → écran d'attente ; 404 « Ressource introuvable. » ; 422 avec ou sans `errors` |
 | 2 | Factures et paiements | une facture par échéance, statut `cancelled`, formulaire de paiement réduit au montant, 422 de trop-perçu, liens vers les reçus |
 | 3 | Locataires | email facultatif, affichage unique des `credentials` |
