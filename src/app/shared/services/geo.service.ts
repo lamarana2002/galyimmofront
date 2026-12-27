@@ -37,4 +37,19 @@ export class GeoService {
   getAdresses(squareAreaId: number): Observable<ApiResponse<IAdresse[]>> {
     return this.http.get<ApiResponse<IAdresse[]>>(`${this.baseUrl}/adresses/${squareAreaId}/square-areas`);
   }
+
+  // ── Création (front-changes.md §6 ter, permission geo.manage.sectors) ──
+  // Une agence peut ajouter un quartier ou un secteur directement depuis le
+  // formulaire d'un bien. Les autres niveaux restent super admin uniquement.
+
+  createQuartier(communeId: number, nom: string): Observable<ApiResponse<IQuartier>> {
+    return this.http.post<ApiResponse<IQuartier>>(`${this.baseUrl}/communes/${communeId}/quartiers`, { nom });
+  }
+
+  createSquareArea(quartierId: number, nom: string, code?: string): Observable<ApiResponse<ISquareArea>> {
+    return this.http.post<ApiResponse<ISquareArea>>(`${this.baseUrl}/quartiers/${quartierId}/square-areas`, {
+      nom,
+      code,
+    });
+  }
 }

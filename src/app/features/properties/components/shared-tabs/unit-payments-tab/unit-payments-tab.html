@@ -194,13 +194,19 @@
             </div>
 
             @if (sf.balance_due > 0) {
-              <button
-                (click)="payFacture()"
-                class="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition-all"
-              >
-                <ng-icon name="lucideBanknote" size="13"></ng-icon>
-                Payer cette facture
-              </button>
+              @if (canPaySelectedFacture()) {
+                <button
+                  (click)="payFacture()"
+                  class="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-secondary-500 hover:bg-secondary-600 rounded-xl transition-all"
+                >
+                  <ng-icon name="lucideBanknote" size="13"></ng-icon>
+                  Payer cette facture
+                </button>
+              } @else {
+                <p class="text-[10px] text-primary-400 text-center leading-relaxed">
+                  Réglez d'abord les échéances plus anciennes de ce bail.
+                </p>
+              }
             }
           </div>
         }

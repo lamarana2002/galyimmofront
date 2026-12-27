@@ -156,6 +156,25 @@ export class PropertyDocumentService {
     return this.http.delete<ApiResponse<null>>(`${this.baseUrl}/${id}`);
   }
 
+  // ── CORBEILLE ─────────────────────────────────────────────────────
+
+  /**
+   * Documents supprimés (réversible), permission documents.delete (front-changes.md §5.8).
+   * Sans propertyId : toute l'agence.
+   */
+  findTrashed(propertyId?: number): Observable<ApiResponse<PropertyDocument[]>> {
+    let params = new HttpParams();
+    if (propertyId) params = params.set('property_id', propertyId.toString());
+    return this.http.get<ApiResponse<PropertyDocument[]>>(`${this.baseUrl}/trashed`, { params });
+  }
+
+  /**
+   * Restaure un document supprimé.
+   */
+  restore(id: number): Observable<ApiResponse<PropertyDocument>> {
+    return this.http.put<ApiResponse<PropertyDocument>>(`${this.baseUrl}/${id}/restore`, {});
+  }
+
   /**
    * Supprime tous les documents d'une propriété
    */

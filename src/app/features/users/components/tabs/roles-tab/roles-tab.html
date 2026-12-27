@@ -54,22 +54,31 @@
                 <p class="text-xs text-primary-400 capitalize">{{ role.guard_name }}</p>
               </div>
             </div>
-            <div
-              class="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              <button
-                (click)="openEdit(role)"
-                class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition"
+            @if (role.structure_id) {
+              <div
+                class="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100"
               >
-                <ng-icon name="lucidePencil" size="14"></ng-icon>
-              </button>
-              <button
-                (click)="confirmDelete(role)"
-                class="p-1.5 text-primary-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition"
+                <button
+                  (click)="openEdit(role)"
+                  class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition"
+                >
+                  <ng-icon name="lucidePencil" size="14"></ng-icon>
+                </button>
+                <button
+                  (click)="confirmDelete(role)"
+                  class="p-1.5 text-primary-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition"
+                >
+                  <ng-icon name="lucideTrash2" size="14"></ng-icon>
+                </button>
+              </div>
+            } @else {
+              <span
+                class="text-[10px] font-semibold text-primary-300 bg-white border border-gray-100 rounded-lg px-2 py-1"
+                title="Rôle de base, partagé par toutes les agences : il ne se modifie pas"
               >
-                <ng-icon name="lucideTrash2" size="14"></ng-icon>
-              </button>
-            </div>
+                Rôle de base
+              </span>
+            }
           </div>
 
           <div class="flex gap-2 flex-wrap">

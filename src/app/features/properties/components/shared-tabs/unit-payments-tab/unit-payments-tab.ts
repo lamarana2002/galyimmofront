@@ -106,6 +106,21 @@ export class UnitPaymentsTab implements OnChanges {
     () => !!this.searchQuery() || this.selectedMonth() !== null || this.selectedYear() !== null,
   );
 
+  // Les échéances se règlent dans l'ordre (front-changes.md §8.2 B) : seule la
+  // plus ancienne échéance ouverte (unpaid/partial) du bail est payable directement.
+  oldestOpenFacture = computed(() => {
+    const open = this.factures().filter((f) => f.status === 'unpaid' || f.status === 'partial');
+    return open.sort(
+      (a, b) => new Date(a.period_start).getTime() - new Date(b.period_start).getTime(),
+    )[0] ?? null;
+  });
+
+  canPaySelectedFacture = computed(() => {
+    const selected = this.selectedFacture();
+    const oldest = this.oldestOpenFacture();
+    return !!selected && !!oldest && selected.id === oldest.id;
+  });
+
   filteredFactures = computed(() => {
     const search = this.searchQuery().trim().toLowerCase();
     const month = this.selectedMonth();

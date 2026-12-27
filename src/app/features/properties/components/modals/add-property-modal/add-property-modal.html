@@ -178,7 +178,40 @@
               </div>
 
               <div>
-                <label for="prop-quartier" class="block text-xs font-semibold text-primary-600 mb-1.5">Quartier</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="prop-quartier" class="block text-xs font-semibold text-primary-600">Quartier</label>
+                  @if (selectedCommuneId()) {
+                    <button
+                      *appHasPermission="['geo.manage.sectors']"
+                      type="button"
+                      (click)="toggleAddQuartier()"
+                      class="inline-flex items-center gap-1 text-[10px] font-bold text-secondary-600 hover:text-secondary-700"
+                    >
+                      <ng-icon [name]="showAddQuartier() ? 'lucideX' : 'lucidePlus'" size="11"></ng-icon>
+                      {{ showAddQuartier() ? 'Annuler' : 'Ajouter' }}
+                    </button>
+                  }
+                </div>
+                @if (showAddQuartier()) {
+                  <div class="flex gap-1.5 mb-2">
+                    <input
+                      [ngModel]="newQuartierName()"
+                      (ngModelChange)="newQuartierName.set($event)"
+                      type="text"
+                      placeholder="Nom du quartier"
+                      class="flex-1 px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
+                    />
+                    <button
+                      type="button"
+                      (click)="submitAddQuartier()"
+                      [disabled]="addQuartierLoading() || !newQuartierName().trim()"
+                      class="px-2.5 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-lg transition disabled:opacity-50"
+                    >
+                      OK
+                    </button>
+                  </div>
+                  @if (errors['new_quartier']) { <p class="text-red-500 text-[10px] mb-2">{{ errors['new_quartier'] }}</p> }
+                }
                 <select
                   id="prop-quartier"
                   [ngModel]="selectedQuartierId()"
@@ -194,9 +227,49 @@
               </div>
 
               <div>
-                <label for="prop-square" class="block text-xs font-semibold text-primary-600 mb-1.5">
-                  Carré / Zone <span class="text-red-500">*</span>
-                </label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="prop-square" class="block text-xs font-semibold text-primary-600">
+                    Carré / Zone <span class="text-red-500">*</span>
+                  </label>
+                  @if (selectedQuartierId()) {
+                    <button
+                      *appHasPermission="['geo.manage.sectors']"
+                      type="button"
+                      (click)="toggleAddSquareArea()"
+                      class="inline-flex items-center gap-1 text-[10px] font-bold text-secondary-600 hover:text-secondary-700"
+                    >
+                      <ng-icon [name]="showAddSquareArea() ? 'lucideX' : 'lucidePlus'" size="11"></ng-icon>
+                      {{ showAddSquareArea() ? 'Annuler' : 'Ajouter' }}
+                    </button>
+                  }
+                </div>
+                @if (showAddSquareArea()) {
+                  <div class="flex gap-1.5 mb-2">
+                    <input
+                      [ngModel]="newSquareAreaName()"
+                      (ngModelChange)="newSquareAreaName.set($event)"
+                      type="text"
+                      placeholder="Nom du secteur"
+                      class="flex-1 px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
+                    />
+                    <input
+                      [ngModel]="newSquareAreaCode()"
+                      (ngModelChange)="newSquareAreaCode.set($event)"
+                      type="text"
+                      placeholder="Code"
+                      class="w-20 px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-secondary-400 bg-white focus:ring-2 focus:ring-secondary-100"
+                    />
+                    <button
+                      type="button"
+                      (click)="submitAddSquareArea()"
+                      [disabled]="addSquareAreaLoading() || !newSquareAreaName().trim()"
+                      class="px-2.5 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-lg transition disabled:opacity-50"
+                    >
+                      OK
+                    </button>
+                  </div>
+                  @if (errors['new_square_area']) { <p class="text-red-500 text-[10px] mb-2">{{ errors['new_square_area'] }}</p> }
+                }
                 <select
                   id="prop-square"
                   [ngModel]="selectedSquareAreaId()"

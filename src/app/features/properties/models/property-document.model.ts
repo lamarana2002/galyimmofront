@@ -32,4 +32,7 @@ export interface PropertyDocument {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
+
+  // Présent uniquement dans la corbeille (front-changes.md §5.8)
+  property?: { id: number; name: string; code: string | null };
 }
