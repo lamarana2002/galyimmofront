@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 import { RegisterPayload } from '../interfaces/register-payload.interface';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { AuthUser } from '../interfaces/auth-user.interface';
 
 // Helpers calculés côté Angular (non stockés)
@@ -37,7 +37,7 @@ const USER_KEY = 'auth_user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly apiUrl = BASE_URL;
+  private readonly apiUrl = environment.baseUrl;
 
   // ── Signals (état réactif) ─────────────────────────────────────
   private _user = signal<AuthUser | null>(this.loadUserFromStorage());

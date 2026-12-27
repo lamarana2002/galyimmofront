@@ -5,7 +5,7 @@ import { toFormDataIfNeeded } from '../../../shared/utils/form-data.utils';
 
 import { StructureModel } from '../models/structure.model';
 import { StructureStatus } from '../enums/structure-status.enum';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
@@ -17,7 +17,7 @@ import { FilterStructure } from '../interfaces/filter-structure.interface';
 @Injectable({ providedIn: 'root' })
 export class StructureService {
   private readonly http    = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/structures`;
+  private readonly baseUrl = `${environment.baseUrl}/structures`;
 
   // ── READ ──────────────────────────────────────────────────────────
 

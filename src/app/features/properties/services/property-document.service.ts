@@ -3,7 +3,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { PropertyDocument } from '../models/property-document.model';
@@ -21,7 +21,7 @@ export interface DocumentFilters {
 @Injectable({ providedIn: 'root' })
 export class PropertyDocumentService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/properties/documents`; // Shared base if applicable, or generic name
+  private readonly baseUrl = `${environment.baseUrl}/properties/documents`; // Shared base if applicable, or generic name
 
   // ── READ ──────────────────────────────────────────────────────────
 
@@ -50,7 +50,7 @@ export class PropertyDocumentService {
     params?: IQueryParam,
   ): Observable<ApiResponse<PropertyDocument[]>> {
     return this.http.get<ApiResponse<PropertyDocument[]>>(
-      `${BASE_URL}/${ownerType}/${ownerId}/documents`,
+      `${environment.baseUrl}/${ownerType}/${ownerId}/documents`,
       { params: this.buildParams(params) },
     );
   }
@@ -64,7 +64,7 @@ export class PropertyDocumentService {
     params?: IQueryParam,
   ): Observable<ApiResponse<PropertyDocument[]>> {
     return this.http.get<ApiResponse<PropertyDocument[]>>(
-      `${BASE_URL}/properties/${propertyId}/documents/type/${type}`,
+      `${environment.baseUrl}/properties/${propertyId}/documents/type/${type}`,
       { params: this.buildParams(params) },
     );
   }
@@ -121,7 +121,7 @@ export class PropertyDocumentService {
       formData.append('is_public', payload.is_public ? '1' : '0');
     }
 
-    return this.http.post<ApiResponse<PropertyDocument>>(`${BASE_URL}/${endpoint}/documents`, formData);
+    return this.http.post<ApiResponse<PropertyDocument>>(`${environment.baseUrl}/${endpoint}/documents`, formData);
   }
 
   // ── UPDATE ────────────────────────────────────────────────────────
@@ -160,7 +160,7 @@ export class PropertyDocumentService {
    * Supprime tous les documents d'une propriété
    */
   deleteByPropertyId(propertyId: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${BASE_URL}/properties/${propertyId}/documents`);
+    return this.http.delete<ApiResponse<null>>(`${environment.baseUrl}/properties/${propertyId}/documents`);
   }
 
   // ── DOWNLOAD ──────────────────────────────────────────────────────

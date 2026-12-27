@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { toFormDataIfNeeded } from '../../../shared/utils/form-data.utils';
 
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ILocataire } from '../models/locataire.model';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
@@ -22,7 +22,7 @@ export interface LocataireCreateResponse extends ApiResponse<ILocataire> {
 @Injectable({ providedIn: 'root' })
 export class LocataireService {
   private readonly http    = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/locataires`;
+  private readonly baseUrl = `${environment.baseUrl}/locataires`;
 
   // ── READ ──────────────────────────────────────────────────────
 

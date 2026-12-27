@@ -3,7 +3,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { ILocationUnit } from '../models/location-unit.model';
@@ -17,7 +17,7 @@ import { IUnitGallery } from '../models/unit-gallery.model';
 @Injectable({ providedIn: 'root' })
 export class LocationUnitService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/units`; // ou /location-units selon ton API
+  private readonly baseUrl = `${environment.baseUrl}/units`; // ou /location-units selon ton API
 
   // ── READ ──────────────────────────────────────────────────────────
 
@@ -46,7 +46,7 @@ export class LocationUnitService {
     params?: UnitFilters & IQueryParam,
   ): Observable<PaginatedResponse<ILocationUnit>> {
     return this.http.get<PaginatedResponse<ILocationUnit>>(
-      `${BASE_URL}/properties/${propertyId}/units`,
+      `${environment.baseUrl}/properties/${propertyId}/units`,
       { params: this.buildParams(params) },
     );
   }
@@ -57,7 +57,7 @@ export class LocationUnitService {
    */
   findPrimaryByPropertyId(propertyId: number): Observable<ApiResponse<ILocationUnit>> {
     return this.http.get<ApiResponse<ILocationUnit>>(
-      `${BASE_URL}/properties/${propertyId}/primary-unit`,
+      `${environment.baseUrl}/properties/${propertyId}/primary-unit`,
     );
   }
 
@@ -203,7 +203,7 @@ export class LocationUnitService {
    */
   getStatsByPropertyId(propertyId: number): Observable<ApiResponse<UnitStats>> {
     return this.http.get<ApiResponse<UnitStats>>(
-      `${BASE_URL}/properties/${propertyId}/units/stats`,
+      `${environment.baseUrl}/properties/${propertyId}/units/stats`,
     );
   }
 

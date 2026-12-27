@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { BASE_URL }          from '../../../shared/constants/app.constant';
+import { environment }       from '../../../../environments/environment';
 import { IRole, IPermission } from '../models/role.model';
 import { ApiResponse }        from '../../../shared/interfaces/api-response.interface';
 import { CreateRolePayload, UpdateRolePayload, SyncPermissionsPayload } from '../interfaces/role-payload.interface';
@@ -10,8 +10,8 @@ import { CreateRolePayload, UpdateRolePayload, SyncPermissionsPayload } from '..
 @Injectable({ providedIn: 'root' })
 export class RoleService {
   private readonly http            = inject(HttpClient);
-  private readonly baseUrl         = `${BASE_URL}/roles`;
-  private readonly permissionsUrl  = `${BASE_URL}/permissions`;
+  private readonly baseUrl         = `${environment.baseUrl}/roles`;
+  private readonly permissionsUrl  = `${environment.baseUrl}/permissions`;
 
   // ── ROLES ─────────────────────────────────────────────────────
 

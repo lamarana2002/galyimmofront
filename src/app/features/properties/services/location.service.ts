@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { BASE_URL } from '../../../shared/constants/app.constant';
+import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
@@ -21,7 +21,7 @@ export interface LocationQueryParam extends IQueryParam {
 @Injectable({ providedIn: 'root' })
 export class LocationService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${BASE_URL}/locations`;
+  private readonly baseUrl = `${environment.baseUrl}/locations`;
 
   create(payload: CreateLocationPayload): Observable<ApiResponse<ILocationModel>> {
     return this.http.post<ApiResponse<ILocationModel>>(this.baseUrl, payload);
