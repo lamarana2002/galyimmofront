@@ -136,6 +136,18 @@ export class LocationUnitService {
   }
 
   /**
+   * Publie/dépublie une unité sur le site vitrine (front-changes.md §5.5). Sans corps.
+   * N'est visible sur la vitrine que si le bien est publié lui aussi.
+   */
+  publish(id: number): Observable<ApiResponse<ILocationUnit>> {
+    return this.http.put<ApiResponse<ILocationUnit>>(`${this.baseUrl}/${id}/publish`, {});
+  }
+
+  unpublish(id: number): Observable<ApiResponse<ILocationUnit>> {
+    return this.http.put<ApiResponse<ILocationUnit>>(`${this.baseUrl}/${id}/unpublish`, {});
+  }
+
+  /**
    * Met à jour uniquement les informations financières d'une unité
    */
   updateFinancials(

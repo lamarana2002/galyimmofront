@@ -66,6 +66,9 @@ export interface PropertyModel {
   // ── Métadonnées ─────────────────────────────────────────
   amenities: Record<string, string> | null;
   is_active: boolean;
+  // Visible sur le site vitrine seulement si approuvée (front-changes.md §5.5,
+  // front-showcase.md §1). Nom de champ non confirmé par la doc : à vérifier.
+  is_published?: boolean;
 
   // ── Timestamps ──────────────────────────────────────────
   created_at: string;

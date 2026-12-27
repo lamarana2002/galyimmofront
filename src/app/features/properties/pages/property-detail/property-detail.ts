@@ -42,6 +42,8 @@ import {
   lucideXCircle,
   lucideRotateCcw,
   lucideSofa,
+  lucideGlobe,
+  lucideEyeOff,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -166,6 +168,8 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
       lucideXCircle,
       lucideRotateCcw,
       lucideSofa,
+      lucideGlobe,
+      lucideEyeOff,
     }),
   ],
 })
@@ -395,6 +399,32 @@ export class PropertyDetail implements OnInit, OnDestroy {
           this.showDeletePropertyConfirm.set(false);
         },
       });
+  }
+
+  togglePublishLoading = signal(false);
+
+  togglePublishProperty(): void {
+    const p = this.bien();
+    if (!p) return;
+
+    const request = p.is_published
+      ? this.service.unpublish(p.id)
+      : this.service.publish(p.id);
+
+    this.togglePublishLoading.set(true);
+    request.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.togglePublishLoading.set(false);
+        this.bien.set(res.data);
+        this.toast.success(
+          res.data.is_published ? 'Bien publié sur le site vitrine.' : 'Bien dépublié.',
+        );
+      },
+      error: (err) => {
+        this.togglePublishLoading.set(false);
+        this.toast.error(err?.error?.message ?? 'Erreur lors de la publication.');
+      },
+    });
   }
 
   // ── Actions unité ─────────────────────────────────────────────

@@ -92,6 +92,17 @@ export class PropertyService {
     return this.http.patch<ApiResponse<PropertyModel>>(`${this.baseUrl}/${id}/status`, { status });
   }
 
+  /**
+   * Publie/dépublie un bien sur le site vitrine (front-changes.md §5.5). Sans corps.
+   */
+  publish(id: number): Observable<ApiResponse<PropertyModel>> {
+    return this.http.put<ApiResponse<PropertyModel>>(`${this.baseUrl}/${id}/publish`, {});
+  }
+
+  unpublish(id: number): Observable<ApiResponse<PropertyModel>> {
+    return this.http.put<ApiResponse<PropertyModel>>(`${this.baseUrl}/${id}/unpublish`, {});
+  }
+
   // ── DELETE ────────────────────────────────────────────────────────
 
   /**

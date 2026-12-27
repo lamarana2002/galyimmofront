@@ -41,6 +41,8 @@ import {
   lucideRefreshCw,
   lucideRotateCcw,
   lucideSofa,
+  lucideGlobe,
+  lucideEyeOff,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -139,6 +141,8 @@ export type GalleryImage = IUnitGallery;
       lucideRefreshCw,
       lucideRotateCcw,
       lucideSofa,
+      lucideGlobe,
+      lucideEyeOff,
     }),
   ],
 })
@@ -284,6 +288,30 @@ export class LocationUnit implements OnInit, OnDestroy {
   openEditUnit(): void {
     this.editingUnit.set(this.unite());
     this.showUnitModal.set(true);
+  }
+
+  togglePublishLoading = signal(false);
+
+  togglePublishUnit(): void {
+    const u = this.unite();
+    if (!u) return;
+
+    const request = u.is_published ? this.unitService.unpublish(u.id) : this.unitService.publish(u.id);
+
+    this.togglePublishLoading.set(true);
+    request.pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.togglePublishLoading.set(false);
+        this.unite.set(res.data);
+        this.toast.success(
+          res.data.is_published ? 'Unité publiée sur le site vitrine.' : 'Unité dépubliée.',
+        );
+      },
+      error: (err) => {
+        this.togglePublishLoading.set(false);
+        this.toast.error(err?.error?.message ?? 'Erreur lors de la publication.');
+      },
+    });
   }
 
   confirmDeleteUnit(): void {

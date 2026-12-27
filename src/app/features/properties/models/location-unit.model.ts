@@ -43,6 +43,9 @@ export interface ILocationUnit {
   amenities: Record<string, string> | null;
   is_furnished: boolean;
   is_active: boolean;
+  // Visible sur le site vitrine seulement si le bien l'est aussi (front-changes.md
+  // §5.5, front-showcase.md §1). Nom de champ non confirmé par la doc : à vérifier.
+  is_published?: boolean;
   
   // ── Relations ──────────────────────────────────────────
   property?: PropertyModel;
