@@ -33,7 +33,9 @@ export interface ILocationModel {
   description: string | null;
   status: LocationStatusEnum;
   date_location: string;      // Date de début
-  montant: number;             // Loyer mensuel
+  montant: number;             // Total du bail ((loyer + charges) × durée)
+  // Charges mensuelles convenues à la signature (0 si aucune) — rent-schedule.md.
+  charges?: number;
   interval: string | null;     // Date d'échéance/prochain renouvellement
   contrat_url: string | null;  // URL du contrat PDF
   payment_status?: string;              // Ex: "en retard", "a jour"
