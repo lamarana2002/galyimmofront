@@ -158,13 +158,13 @@ export const routes: Routes = [
 
       {
         path: 'structures',
-        canActivate: [permissionGuard(['structures.index'])],
+        canActivate: [roleGuard(['super-admin'])],
         loadComponent: () =>
           import('./features/structures/pages/structures/structures').then((m) => m.Structures),
       },
       {
         path: 'structures/:structureId',
-        canActivate: [permissionGuard(['structures.show'])],
+        canActivate: [roleGuard(['super-admin'])],
         loadComponent: () =>
           import('./features/structures/pages/structure-details/structure-details').then(
             (m) => m.StructureDetails,
