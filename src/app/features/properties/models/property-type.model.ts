@@ -8,6 +8,9 @@ export interface PropertyTypeModel {
   /** Identifiant machine pour les URLs et la logique (ex: studio, villa, immeuble) */
   slug: string;
 
+  /** Code de 3 lettres majuscules utilisé dans les références générées (ex: APP, VIL, IMM) */
+  code: string;
+
   /** Description optionnelle du type de propriété */
   description: string | null;
 

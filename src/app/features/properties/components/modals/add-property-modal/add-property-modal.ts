@@ -33,7 +33,6 @@ import { ICountry, IRegion, IVille, ICommune, IQuartier, ISquareArea, IAdresse }
 
 interface PropertyForm {
   name: string;
-  code: string | null;
   property_type_id: string;
   status: string;
   square_area_id: number | null;
@@ -182,7 +181,6 @@ export class AddPropertyModal implements OnInit, OnDestroy {
   // Form model en signal avec typage explicite
   form = signal<PropertyForm>({
     name: '',
-    code: null,
     property_type_id: '',
     status: '',
     square_area_id: null,
@@ -215,7 +213,6 @@ export class AddPropertyModal implements OnInit, OnDestroy {
       this.showDetails.set(true);
       this.form.set({
         name: property.name,
-        code: property.code,
         property_type_id: String(property.property_type.id),
         status: property.status,
         square_area_id: property.adresse?.square_area?.id ?? null,
@@ -497,7 +494,6 @@ export class AddPropertyModal implements OnInit, OnDestroy {
     const payload: CreatePropertyPayload = {
       structure_id: this.structureId(),
       name: current.name,
-      code: current.code,
       property_type_id: Number(current.property_type_id),
       status: current.status as PropertyStatusEnum,
       square_area_id: current.square_area_id,

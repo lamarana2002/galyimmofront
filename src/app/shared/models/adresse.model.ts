@@ -30,6 +30,7 @@ export interface ICommune {
   id: number;
   ville_id: number;
   nom: string;
+  code: string | null;
   ville?: IVille;
   created_at: string;
   updated_at: string;

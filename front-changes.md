@@ -378,8 +378,10 @@ Bloquer une agence coupe l'accès de tout son personnel (1.2) au prochain appel.
   `?active`, `?for_properties` (types pour un bien), `?for_units` (types pour une unité :
   ceux qui n'ont pas d'unités). Réponse `{ "data": [ … ] }`, triée par `sort_order`.
 - Un type : `id`, `name`, `slug`, `description`, `can_have_units` (bien **divisé** en
-  unités, comme un immeuble), `is_rentable`, `is_sellable`, `icon`, `sort_order`, `is_active`.
-- `POST`, `PUT`, `DELETE /property-types` : 🔴 super admin uniquement.
+  unités, comme un immeuble), `is_rentable`, `is_sellable`, `icon`, `sort_order`, `is_active`,
+  🟢 `code` (3 lettres majuscules, utilisé dans les références : `APP`, `VIL`, `IMM`…).
+- `POST`, `PUT`, `DELETE /property-types` : 🔴 super admin uniquement. 🟢 `code` facultatif,
+  3 lettres majuscules, unique (422 sinon).
 
 ### 4.5 Contenu du site public (super admin)
 
@@ -415,6 +417,24 @@ Le site vitrine (public) a son **propre guide** : [front-showcase.md](front-show
 - Le loyer, la caution et les charges mensuelles sont **sur l'unité** (`rent_amount`,
   `security_deposit`, `monthly_charges`) ; ils pré-remplissent le formulaire de bail.
 
+### 5.1 bis 🟠 Références des biens et des unités
+
+Les codes deviennent des **références lisibles**, générées par l'API, jamais saisies :
+
+| | Format | Exemple |
+|---|---|---|
+| Bien (`code`) | commune - type du bien - n° du bien | `KAL-IMM-0001` |
+| Unité (`unit_code`) | commune - type de l'unité - n° du bien - rang | `KAL-APP-0001-03` = 3ᵉ unité du bien n° 1, un appartement à Kaloum |
+
+- 🔴 `code` n'est **plus accepté** à la création ni à la modification d'un bien : retirer le
+  champ du formulaire. La référence ne change jamais, même si l'adresse ou le type change.
+- Les anciens formats (`BIEN-0042`, `UNIT-0042-003`) disparaissent. Ne pas les analyser :
+  afficher la référence telle quelle.
+- 🔴 `unit_number` (le libellé de l'agence, « APT-001 ») est **unique dans un bien** : un
+  doublon répond 422 sur `unit_number`. Le même numéro reste possible dans un autre bien.
+- 🟢 Le super admin peut donner un code de 3 lettres aux communes (géographie, 6 ter) et aux
+  types de biens (4.4) ; sinon l'API prend les 3 premières lettres du nom.
+
 ### 5.2 Liste, détail, statistiques
 
 - `GET /properties?per_page=12` (`properties.index`) : format paginé standard de Laravel,
@@ -427,7 +447,7 @@ Un bien dans les réponses :
 
 | Champ | Sens |
 |---|---|
-| `id`, `code` (`BIEN-…`), `name`, `structure_id` | |
+| `id`, `code`, `name`, `structure_id` | 🟠 `code` = référence du bien, générée par l'API (`KAL-IMM-0001`, voir 5.1 bis) |
 | `property_type_id`, `property_type` | le type (4.4) |
 | `has_units` | `true` = bien divisé (vient du type) |
 | `adresse` | `{ id, square_area: { …quartier, commune, ville, région… }, repere, latitude, longitude, what3words, code_adresse, breadcrumb }` |
@@ -452,7 +472,6 @@ en `multipart/form-data` si une image de couverture est envoyée.
 | `property_type_id` | oui | un type existant (`GET /property-types?for_properties`) |
 | `name` | oui | 255 max |
 | `status` | oui | 5.4 ; `rented` refusé |
-| `code` | non | unique ; généré sinon (`BIEN-…`) |
 | `total_surface`, `total_floors`, `sale_price`, `condo_fees` | non | nombres |
 | `description` | non | |
 | `cover_image` | non | image, 5 Mo max |
@@ -517,7 +536,7 @@ Une unité dans les réponses :
 
 | Champ | Sens |
 |---|---|
-| `id`, `unit_code` (`UNIT-…`), `unit_number`, `property_id`, `is_primary` | |
+| `id`, `unit_code`, `unit_number`, `property_id`, `is_primary` | 🟠 `unit_code` = référence de l'unité (`KAL-APP-0001-03`, voir 5.1 bis) ; `unit_number` = libellé de l'agence, unique dans le bien |
 | `unit_type_id`, `unit_type` | type propre de l'unité (appartement, bureau…), ou `null` |
 | `floor`, `lot_number`, `entrance`, `surface`, `rooms`, `bedrooms`, `bathrooms`, `toilets` | |
 | `rent_amount`, `monthly_charges`, `security_deposit`, `sale_price` | `monthly_charges` peut être `null` (pas de charges) |
@@ -752,7 +771,7 @@ changent pas.
 `communes/{id}/quartiers`, `quartiers/{id}/square-areas`. Réponse
 `{ "success": true, "data": [ … ] }`, triée par nom. Un élément : `id`, `nom`, l'identifiant
 de son parent (`country_id`, `region_id`, `ville_id`, `commune_id`, `quartier_id`) et, selon
-le niveau, `code` (pays, région, secteur) et `indicatif` (pays). Pour un sélecteur en
+le niveau, `code` (pays, région, 🟢 commune, secteur) et `indicatif` (pays). Pour un sélecteur en
 cascade : charger le niveau suivant quand le précédent est choisi.
 
 **Ajouter** : `POST` sur la même URL que la liste, avec `{ "nom": "…", "code": "…" }`.
@@ -1071,3 +1090,4 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 11 | Signalements | 🟢 nouvel écran « Signalements » : liste, détail, changement de statut et note (6 bis) |
 | 12 | Formulaire d'un bien | 🟢 bouton « Ajouter un quartier / un secteur » dans les sélecteurs d'adresse (6 ter) |
 | 13 | Rôles | 🔴 ne plus envoyer les permissions supprimées ; 🟢 afficher `label` dans l'écran des rôles (3.4) |
+| 14 | Biens et unités | 🔴 retirer `code` du formulaire d'un bien ; afficher les nouvelles références ; gérer le 422 sur `unit_number` (5.1 bis) |
