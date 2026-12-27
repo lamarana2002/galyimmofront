@@ -412,6 +412,7 @@
     @if (showRenewConfirm()) {
       <app-renew-location-modal
         [rentAmount]="b.units?.[0]?.rent_amount ?? 0"
+        [isFurnished]="b.units?.[0]?.is_furnished ?? false"
         (close)="showRenewConfirm.set(false)"
         (confirmed)="renewLocation($event)"
       />

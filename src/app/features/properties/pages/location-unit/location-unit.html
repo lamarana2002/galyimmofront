@@ -223,6 +223,11 @@
                       label: 'Salle de bain',
                       value: unite()?.bathrooms?.toString() ?? '—',
                     },
+                    {
+                      icon: 'lucideSofa',
+                      label: 'Meublé',
+                      value: unite()?.is_furnished ? 'Meublé' : 'Non meublé',
+                    },
                   ];
                   track row.label
                 ) {
@@ -389,6 +394,7 @@
 @if (showRenewConfirm()) {
   <app-renew-location-modal
     [rentAmount]="unite()?.rent_amount ?? 0"
+    [isFurnished]="unite()?.is_furnished ?? false"
     (close)="showRenewConfirm.set(false)"
     (confirmed)="renewLocation($event)"
   />

@@ -32,6 +32,8 @@ export type { RenewLocationPayload };
 })
 export class RenewLocationModal implements OnInit {
   @Input() rentAmount: number = 0;
+  // Une unité meublée se renouvelle en jours, pas en mois (front-changes.md §7.1).
+  @Input() isFurnished: boolean = false;
   @Output() close = new EventEmitter<void>();
   @Output() confirmed = new EventEmitter<RenewLocationPayload>();
 
@@ -55,10 +57,10 @@ export class RenewLocationModal implements OnInit {
       description:      [''],
     });
 
-    // Recalcule montant_recu quand interval change
+    // Recalcule montant_recu quand interval change (loyer × durée, en mois ou en jours)
     this.form.get('interval')?.valueChanges.subscribe(val => {
-      const months = parseInt(val, 10) || 1;
-      this.form.get('montant_recu')?.setValue(this.rentAmount * months, { emitEvent: false });
+      const duration = parseInt(val, 10) || 1;
+      this.form.get('montant_recu')?.setValue(this.rentAmount * duration, { emitEvent: false });
     });
   }
 
