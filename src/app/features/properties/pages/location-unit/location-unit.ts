@@ -68,6 +68,8 @@ import { RenewLocationPayload } from '../../interfaces/renew-location-payload.in
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
 import { FacturePayment } from '../../../payments/models/facture.model';
 import { CollectDepositModal } from '../../components/modals/collect-deposit-modal/collect-deposit-modal';
+import { TerminateLeaseModal } from '../../components/modals/terminate-lease-modal/terminate-lease-modal';
+import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 import { getInitials as getInitialsFromName } from '../../../structures/utils/structure.utils';
 
 // Pour la compatibilité avec property-gallery.service.ts
@@ -95,6 +97,7 @@ export type GalleryImage = IUnitGallery;
     UnitSidePanel,
     RenewLocationModal,
     CollectDepositModal,
+    TerminateLeaseModal,
   ],
   templateUrl: './location-unit.html',
   viewProviders: [
@@ -357,14 +360,14 @@ export class LocationUnit implements OnInit, OnDestroy {
       });
   }
 
-  terminateLocation(): void {
+  terminateLocation(payload?: TerminateLocationPayload): void {
     const currentLocation = this.unite()?.current_location;
     if (!currentLocation) return;
     if (this.terminatingLocation()) return;
 
     this.terminatingLocation.set(true);
     this.locationService
-      .terminate(currentLocation.id)
+      .terminate(currentLocation.id, payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {

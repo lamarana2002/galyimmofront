@@ -93,6 +93,8 @@ import { LocationStatusEnum } from '../../enums/location-status.enum';
 import { ContactModal } from '../../../../shared/components/modals/contact-modal/contact-modal';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
 import { CollectDepositModal } from '../../components/modals/collect-deposit-modal/collect-deposit-modal';
+import { TerminateLeaseModal } from '../../components/modals/terminate-lease-modal/terminate-lease-modal';
+import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
 @Component({
@@ -121,6 +123,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
     UnitSidePanel,
     RenewLocationModal,
     CollectDepositModal,
+    TerminateLeaseModal,
   ],
   templateUrl: './property-detail.html',
   viewProviders: [
@@ -653,12 +656,12 @@ export class PropertyDetail implements OnInit, OnDestroy {
     });
   }
 
-  terminateLocation(): void {
+  terminateLocation(payload?: TerminateLocationPayload): void {
     const location = this.bien()?.units?.[0]?.current_location;
     if (!location || this.terminatingLocation()) return;
 
     this.terminatingLocation.set(true);
-    this.locationService.terminate(location.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.locationService.terminate(location.id, payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res.success) {
           this.toast.success('Contrat résilié avec succès.');

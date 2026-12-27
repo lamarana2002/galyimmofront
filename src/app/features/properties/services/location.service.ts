@@ -10,6 +10,7 @@ import { ILocationModel } from '../models/location.model';
 import { CreateLocationPayload } from '../interfaces/create-location-payload.interface';
 import { RenewLocationPayload } from '../interfaces/renew-location-payload.interface';
 import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
+import { TerminateLocationPayload } from '../interfaces/terminate-location-payload.interface';
 
 @Injectable({ providedIn: 'root' })
 export class LocationService {
@@ -41,8 +42,12 @@ export class LocationService {
     return this.http.post<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/renew`, payload);
   }
 
-  terminate(id: number): Observable<ApiResponse<ILocationModel>> {
-    return this.http.delete<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/terminate`);
+  // payload est obligatoire uniquement si le bail a une caution conservée
+  // (caution.held > 0) — voir TerminateLocationPayload.
+  terminate(id: number, payload?: TerminateLocationPayload): Observable<ApiResponse<ILocationModel>> {
+    return this.http.delete<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/terminate`, {
+      body: payload,
+    });
   }
 
   collectDeposit(id: number, payload: CollectDepositPayload): Observable<ApiResponse<ILocationModel>> {
