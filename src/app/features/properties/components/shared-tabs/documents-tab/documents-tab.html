@@ -7,14 +7,63 @@
         {{ documents()?.length || 0 }}
       </span>
     </div>
-    <button
-      (click)="toggleUploadForm()"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition shadow-sm"
-    >
-      <ng-icon [name]="showUploadForm() ? 'lucideX' : 'lucidePlus'" size="14"></ng-icon>
-      {{ showUploadForm() ? 'Annuler' : 'Ajouter un document' }}
-    </button>
+    <div class="flex items-center gap-2">
+      @if (ownerType() === 'properties') {
+        <button
+          *appHasPermission="['documents.delete']"
+          (click)="toggleTrash()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border transition"
+          [class]="showTrash()
+            ? 'text-primary-700 bg-primary-50 border-primary-200'
+            : 'text-primary-500 bg-white border-gray-200 hover:bg-gray-50'"
+        >
+          <ng-icon name="lucideArchiveRestore" size="14"></ng-icon>
+          Corbeille
+          @if ((trashedDocuments()?.length ?? 0) > 0) {
+            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-primary-100 text-primary-600 rounded-full">
+              {{ trashedDocuments()?.length }}
+            </span>
+          }
+        </button>
+      }
+      <button
+        (click)="toggleUploadForm()"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition shadow-sm"
+      >
+        <ng-icon [name]="showUploadForm() ? 'lucideX' : 'lucidePlus'" size="14"></ng-icon>
+        {{ showUploadForm() ? 'Annuler' : 'Ajouter un document' }}
+      </button>
+    </div>
   </div>
+
+  <!-- Corbeille -->
+  @if (showTrash()) {
+    <div class="mb-8 p-4 bg-gray-50/50 border border-gray-100 rounded-2xl space-y-2">
+      @if (isLoadingTrash()) {
+        <p class="text-xs text-primary-400 text-center py-4">Chargement de la corbeille…</p>
+      } @else if (!trashedDocuments()?.length) {
+        <p class="text-xs text-primary-400 text-center py-4">La corbeille est vide.</p>
+      } @else {
+        @for (doc of trashedDocuments(); track doc.id) {
+          <div class="flex items-center justify-between gap-3 p-3 bg-white border border-gray-100 rounded-xl">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-primary-800 truncate">{{ doc.title }}</p>
+              <p class="text-[10px] text-primary-400">
+                Supprimé le {{ doc.deleted_at | date:'dd/MM/yyyy' }}
+              </p>
+            </div>
+            <button
+              (click)="restoreDocument(doc.id)"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg transition flex-shrink-0"
+            >
+              <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+              Restaurer
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
 
   <!-- Formulaire d'upload -->
   @if (showUploadForm()) {

@@ -13,7 +13,9 @@ import {
   lucideHash,
   lucideCheckSquare,
   lucideInfo,
-  lucideEye
+  lucideEye,
+  lucideArchiveRestore,
+  lucideRotateCcw
 } from '@ng-icons/lucide';
 
 import { PropertyDocument } from '../../../models/property-document.model';
@@ -23,11 +25,12 @@ import { EmptyStateComponent } from '../../../../../shared/components/empty-stat
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { UploadPropertyDocumentPayload } from '../../../interfaces/upload-property-document-payload.interface';
 import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-documents-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, EmptyStateComponent, DatePipe, ConfirmDialogComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, EmptyStateComponent, DatePipe, ConfirmDialogComponent, HasPermissionDirective],
   templateUrl: './documents-tab.html',
   styleUrl: './documents-tab.css',
   viewProviders: [
@@ -42,7 +45,9 @@ import { ConfirmDialogComponent } from '../../../../../shared/components/confirm
       lucideHash,
       lucideCheckSquare,
       lucideInfo,
-      lucideEye
+      lucideEye,
+      lucideArchiveRestore,
+      lucideRotateCcw
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,11 +59,25 @@ export class DocumentsTab {
   documents = input.required<PropertyDocument[] | undefined | null>();
   ownerId   = input.required<number>();
   ownerType = input.required<'properties' | 'structures'>();
+  // Corbeille (front-changes.md §5.8), chargée par le parent uniquement
+  // pour les documents d'un bien, permission documents.delete.
+  trashedDocuments = input<PropertyDocument[] | undefined | null>(null);
+  isLoadingTrash    = input(false);
 
   // ── Outputs ───────────────────────────────────────────────────
   onUpload   = output<UploadPropertyDocumentPayload>();
   onDelete   = output<number>();
   onDownload = output<number>();
+  onOpenTrash = output<void>();
+  onRestore   = output<number>();
+
+  showTrash = signal(false);
+
+  toggleTrash(): void {
+    const next = !this.showTrash();
+    this.showTrash.set(next);
+    if (next) this.onOpenTrash.emit();
+  }
 
   // ── Types ─────────────────────────────────────────────────────
   readonly docTypes = Object.entries(PropertyDocumentTypeLabels).map(([value, label]) => ({
@@ -177,6 +196,10 @@ export class DocumentsTab {
 
   downloadDocument(id: number) {
     this.onDownload.emit(id);
+  }
+
+  restoreDocument(id: number) {
+    this.onRestore.emit(id);
   }
 
   getDocIcon(mimeType: string | undefined | null): string {

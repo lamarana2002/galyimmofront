@@ -84,6 +84,7 @@ import { LeasesTab } from '../../components/shared-tabs/leases-tab/leases-tab';
 import { CreateLocationModal } from '../../components/modals/create-location-modal/create-location-modal';
 import { PropertyDocumentService } from '../../services/property-document.service';
 import { UploadPropertyDocumentPayload } from '../../interfaces/upload-property-document-payload.interface';
+import { PropertyDocument } from '../../models/property-document.model';
 import { ContactService } from '../../../../shared/services/contact.service';
 import { UnitPaymentsTab } from '../../components/shared-tabs/unit-payments-tab/unit-payments-tab';
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
@@ -751,5 +752,37 @@ export class PropertyDetail implements OnInit, OnDestroy {
 
   downloadDocument(id: number): void {
     this.documentService.openDocument(id);
+  }
+
+  // ── Corbeille des documents (front-changes.md §5.8, propriétaire seulement) ──
+  trashedDocuments = signal<PropertyDocument[]>([]);
+  isLoadingTrash = signal(false);
+
+  loadTrashedDocuments(): void {
+    const p = this.bien();
+    if (!p) return;
+
+    this.isLoadingTrash.set(true);
+    this.documentService.findTrashed(p.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.trashedDocuments.set(res.data ?? []);
+        this.isLoadingTrash.set(false);
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.message ?? 'Erreur lors du chargement de la corbeille.');
+        this.isLoadingTrash.set(false);
+      },
+    });
+  }
+
+  restoreDocument(id: number): void {
+    this.documentService.restore(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.trashedDocuments.update((docs) => docs.filter((d) => d.id !== id));
+        this.bien.update((b) => (b ? { ...b, documents: [...(b.documents ?? []), res.data] } : b));
+        this.toast.success('Document restauré avec succès.');
+      },
+      error: (err) => this.toast.error(err?.error?.message ?? 'Erreur lors de la restauration.'),
+    });
   }
 }

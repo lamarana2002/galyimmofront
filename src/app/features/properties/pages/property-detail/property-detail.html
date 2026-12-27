@@ -325,9 +325,13 @@
             [documents]="bien()?.documents"
             [ownerId]="bien()?.id || 0"
             ownerType="properties"
+            [trashedDocuments]="trashedDocuments()"
+            [isLoadingTrash]="isLoadingTrash()"
             (onUpload)="uploadDocument($event)"
             (onDelete)="deleteDocument($event)"
             (onDownload)="downloadDocument($event)"
+            (onOpenTrash)="loadTrashedDocuments()"
+            (onRestore)="restoreDocument($event)"
           />
         }
         @if (activeTab() === 'finances') {
