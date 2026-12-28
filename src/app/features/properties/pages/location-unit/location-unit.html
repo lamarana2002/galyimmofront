@@ -86,13 +86,14 @@
           <button
             (click)="togglePublishUnit()"
             [disabled]="togglePublishLoading()"
+            [title]="unite()?.is_published ? 'Visible sur le site vitrine' : 'Pas encore visible sur le site vitrine'"
             class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition disabled:opacity-50"
             [class]="unite()?.is_published
               ? 'text-primary-600 bg-primary-50 hover:bg-primary-100 border-primary-200'
               : 'text-gray-500 bg-white hover:bg-gray-50 border-gray-200'"
           >
             <ng-icon [name]="unite()?.is_published ? 'lucideGlobe' : 'lucideEyeOff'" size="14"></ng-icon>
-            {{ unite()?.is_published ? 'Publié' : 'Dépublié' }}
+            {{ unite()?.is_published ? 'Dépublier' : 'Publier' }}
           </button>
           <button
             (click)="openEditUnit()"
