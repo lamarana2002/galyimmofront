@@ -39,11 +39,13 @@ import { PaymentModalComponent } from '../../../../../shared/components/payment-
 import { ToastService } from '../../../../../shared/services/toast.service';
 import { LoadingComponent } from '../../../../../shared/components/loading/loading';
 import { EmptyStateComponent } from '../../../../../shared/components/empty-state/empty-state';
+import { ConfirmDialogComponent } from '../../../../../shared/components/confirm-dialog/confirm-dialog';
+import { HasPermissionDirective } from '../../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-unit-payments-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, PaymentModalComponent, LoadingComponent, EmptyStateComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, DatePipe, DecimalPipe, PaymentDetailDrawer, PaymentModalComponent, LoadingComponent, EmptyStateComponent, ConfirmDialogComponent, HasPermissionDirective],
   providers: [
     provideIcons({
       lucidePlus,
@@ -76,6 +78,9 @@ export class UnitPaymentsTab implements OnChanges {
 
   isLoadingFactures = signal(false);
   isLoadingPayments = signal(false);
+
+  showWaiveConfirm = signal(false);
+  waivingLateFee   = signal(false);
 
   // ── Filtres ────────────────────────────────────────────────────
   searchQuery = signal('');
@@ -255,5 +260,33 @@ export class UnitPaymentsTab implements OnChanges {
 
   getStatusBadgeClass(status: FactureStatus): string {
     return getFactureStatusBadgeClass(status);
+  }
+
+  confirmWaiveLateFee(): void {
+    this.showWaiveConfirm.set(true);
+  }
+
+  cancelWaiveLateFee(): void {
+    this.showWaiveConfirm.set(false);
+  }
+
+  waiveLateFee(): void {
+    const facture = this.selectedFacture();
+    if (!facture || this.waivingLateFee()) return;
+
+    this.waivingLateFee.set(true);
+    this.factureService.waiveLateFee(facture.id).subscribe({
+      next: (res) => {
+        this.selectedFacture.set(res.data);
+        this.factures.update((list) => list.map((f) => (f.id === res.data.id ? res.data : f)));
+        this.waivingLateFee.set(false);
+        this.showWaiveConfirm.set(false);
+        this.toast.success('Pénalité annulée.');
+      },
+      error: (err) => {
+        this.waivingLateFee.set(false);
+        this.toast.error(err?.error?.message ?? "Erreur lors de l'annulation.");
+      },
+    });
   }
 }

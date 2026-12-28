@@ -33,6 +33,12 @@
       <p class="text-[11px] font-semibold text-primary-400 uppercase tracking-wider mb-1">Montant encaissé</p>
       <p class="text-3xl font-bold text-primary-900">{{ payment().amount | number:'1.0-0' }}</p>
       <p class="text-sm text-primary-500 mt-0.5">GNF</p>
+      @if (payment().allocated_amount !== payment().amount || payment().allocated_to === 'late_fee') {
+        <p class="text-[11px] text-primary-400 mt-2 pt-2 border-t border-primary-100">
+          Dont {{ payment().allocated_amount | number:'1.0-0' }} GNF affectés
+          {{ payment().allocated_to === 'late_fee' ? 'à la pénalité' : 'à cette facture' }}
+        </p>
+      }
     </div>
 
     <!-- Statut -->
