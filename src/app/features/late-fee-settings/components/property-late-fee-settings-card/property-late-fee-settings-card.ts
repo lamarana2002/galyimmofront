@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideBanknoteArrowUp } from '@ng-icons/lucide';
+import { lucideBanknoteArrowUp, lucideChevronDown } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -13,7 +13,7 @@ import { LateFeeSettingsService } from '../../services/late-fee-settings.service
   standalone: true,
   imports: [NgIconComponent, LateFeeOverrideFields],
   templateUrl: './property-late-fee-settings-card.html',
-  viewProviders: [provideIcons({ lucideBanknoteArrowUp })],
+  viewProviders: [provideIcons({ lucideBanknoteArrowUp, lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PropertyLateFeeSettingsCard implements OnInit, OnDestroy {
@@ -23,12 +23,17 @@ export class PropertyLateFeeSettingsCard implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly destroy$ = new Subject<void>();
 
+  expanded = signal(false);
   loading = signal(true);
   saving = signal(false);
   settings = signal<ILateFeeSettingsScoped | null>(null);
 
   ngOnInit(): void {
     this.load();
+  }
+
+  toggle(): void {
+    this.expanded.update((v) => !v);
   }
 
   ngOnDestroy(): void {
