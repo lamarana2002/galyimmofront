@@ -24,6 +24,7 @@ import { IMandate } from '../../models/mandate.model';
 import { LandlordService } from '../../services/landlord.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { LandlordModal } from '../../components/modals/landlord-modal/landlord-modal';
+import { LandlordStatements } from '../../components/landlord-statements/landlord-statements';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
@@ -40,6 +41,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
     NgIconComponent,
     LoadingComponent,
     LandlordModal,
+    LandlordStatements,
     ConfirmDialogComponent,
     EmptyStateComponent,
   ],
