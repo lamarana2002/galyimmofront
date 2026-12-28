@@ -42,6 +42,7 @@ export class MandateModal implements OnInit, OnDestroy {
   commissionRate      = signal<number | null>(null);
   startsOn            = signal<string>(new Date().toISOString().slice(0, 10));
   chargesToBailleur   = signal(false);
+  lateFeesToBailleur  = signal(false);
 
   isEdit = computed(() => !!this.mandate);
   title  = computed(() => (this.isEdit() ? 'Corriger le mandat' : 'Associer un bailleur'));
@@ -54,6 +55,7 @@ export class MandateModal implements OnInit, OnDestroy {
       this.commissionRate.set(this.mandate.commission_rate);
       this.startsOn.set(this.mandate.starts_on);
       this.chargesToBailleur.set(this.mandate.charges_to_bailleur);
+      this.lateFeesToBailleur.set(this.mandate.late_fees_to_bailleur);
     } else {
       this.loadLandlords();
     }
@@ -99,6 +101,7 @@ export class MandateModal implements OnInit, OnDestroy {
           commission_rate: this.commissionRate() ?? undefined,
           starts_on: this.startsOn(),
           charges_to_bailleur: this.chargesToBailleur(),
+          late_fees_to_bailleur: this.lateFeesToBailleur(),
         })
         .pipe(takeUntil(this.destroy$))
         .subscribe({
@@ -120,6 +123,7 @@ export class MandateModal implements OnInit, OnDestroy {
         commission_rate: this.commissionRate() ?? undefined,
         starts_on: this.startsOn(),
         charges_to_bailleur: this.chargesToBailleur(),
+        late_fees_to_bailleur: this.lateFeesToBailleur(),
       })
       .pipe(takeUntil(this.destroy$))
       .subscribe({

@@ -24,6 +24,9 @@ export interface IMandate {
   ends_on: string | null;
   status: MandateStatus;
   charges_to_bailleur: boolean;
+  // Si vrai, les pénalités encaissées entrent dans le relevé sans commission
+  // (late-fee-response.md §6). Faux par défaut : l'agence les garde.
+  late_fees_to_bailleur: boolean;
   // Présent sur le bien (GET /properties, /properties/{id}) et dans l'historique.
   bailleur?: IMandateBailleur;
   // Présent uniquement dans l'historique d'un bien ou la fiche d'un bailleur.
@@ -35,4 +38,5 @@ export interface CreateMandatePayload {
   commission_rate?: number;
   starts_on?: string;
   charges_to_bailleur?: boolean;
+  late_fees_to_bailleur?: boolean;
 }
