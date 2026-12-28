@@ -36,8 +36,8 @@
                 
                 @if (nav.badge === 'pro') {
                   <span class="badge-pro">PRO</span>
-                } @else if (nav.badge === 'unread') {
-                  <span class="notif-badge">{{ unreadCount }}</span>
+                } @else if (nav.badge === 'unread' && unreadCount() > 0) {
+                  <span class="notif-badge">{{ unreadCount() }}</span>
                 }
               </a>
             </li>

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { SidebarService } from './sidebar.service';
+import { NotificationService } from '../../../features/notifications/services/notification.service';
 import {
   lucideBuilding,
   lucideBuilding2,
@@ -122,12 +123,19 @@ export class Sidebar implements OnInit {
     avatar: 'https://flowbite.com/docs/images/people/profile-picture-5.jpg',
   };
 
-  unreadCount = 2;
+  // front-changes.md 2.7 : `non_lues` est le total réel côté serveur, pas le compte de
+  // la page chargée (paginée).
+  private readonly notificationService = inject(NotificationService);
+  unreadCount = signal(0);
   isUserDropdownOpen = false;
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.notificationService.findAll().subscribe({
+      next: (res) => this.unreadCount.set(res.non_lues),
+    });
+  }
 
   close(): void {
     this.sidebarService.close();
