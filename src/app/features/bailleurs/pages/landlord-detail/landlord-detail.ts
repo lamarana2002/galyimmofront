@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -16,11 +17,13 @@ import {
   lucideAlertTriangle,
   lucideArchiveRestore,
   lucideBuilding2,
+  lucideKeyRound,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
 import { ILandlord } from '../../models/landlord.model';
 import { IMandate } from '../../models/mandate.model';
+import { LandlordCredentials } from '../../interfaces/landlord-payload.interface';
 import { LandlordService } from '../../services/landlord.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { LandlordModal } from '../../components/modals/landlord-modal/landlord-modal';
@@ -28,6 +31,8 @@ import { LandlordStatements } from '../../components/landlord-statements/landlor
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
+import { CredentialsModal } from '../../../locataires/components/modals/credentials-modal/credentials-modal';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { getInitials } from '../../../structures/utils/structure.utils';
 
 @Component({
@@ -35,6 +40,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     DatePipe,
     DecimalPipe,
     RouterLink,
@@ -44,6 +50,8 @@ import { getInitials } from '../../../structures/utils/structure.utils';
     LandlordStatements,
     ConfirmDialogComponent,
     EmptyStateComponent,
+    CredentialsModal,
+    HasPermissionDirective,
   ],
   templateUrl: './landlord-detail.html',
   viewProviders: [
@@ -61,6 +69,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
       lucideAlertTriangle,
       lucideArchiveRestore,
       lucideBuilding2,
+      lucideKeyRound,
     }),
   ],
 })
@@ -81,6 +90,16 @@ export class LandlordDetail implements OnInit, OnDestroy {
   showDeleteConfirm  = signal(false);
   deleteLoading      = signal(false);
   restoreLoading     = signal(false);
+
+  // ── Accès au portail ────────────────────────────────────────
+  showGrantEmailPrompt = signal(false);
+  grantEmail           = signal('');
+  grantLoading         = signal(false);
+  grantError           = signal<string | null>(null);
+  showRevokeConfirm    = signal(false);
+  revokeLoading        = signal(false);
+  resetAccessLoading   = signal(false);
+  accessCredentials    = signal<LandlordCredentials | null>(null);
 
   deleteMessage = computed(() => {
     const l = this.landlord();
@@ -208,5 +227,109 @@ export class LandlordDetail implements OnInit, OnDestroy {
           this.restoreLoading.set(false);
         },
       });
+  }
+
+  // ── Accès au portail ──────────────────────────────────────────
+  grantAccess(): void {
+    const target = this.landlord();
+    if (!target) return;
+
+    // Sans email sur la fiche, il en faut un pour servir d'identifiant (§4).
+    if (!target.email) {
+      this.grantEmail.set('');
+      this.grantError.set(null);
+      this.showGrantEmailPrompt.set(true);
+      return;
+    }
+
+    this.doGrantAccess();
+  }
+
+  confirmGrantWithEmail(): void {
+    this.doGrantAccess(this.grantEmail().trim());
+  }
+
+  cancelGrantEmailPrompt(): void {
+    this.showGrantEmailPrompt.set(false);
+  }
+
+  private doGrantAccess(email?: string): void {
+    const target = this.landlord();
+    if (!target || this.grantLoading()) return;
+
+    this.grantLoading.set(true);
+    this.grantError.set(null);
+
+    this.service.grantAccess(target.id, email)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.grantLoading.set(false);
+          this.showGrantEmailPrompt.set(false);
+          this.landlord.update((current) => (current ? { ...current, has_access: true, email: res.data.email } : current));
+          this.accessCredentials.set(res.credentials);
+        },
+        error: (err) => {
+          this.grantLoading.set(false);
+          const message = err?.error?.message ?? "Erreur lors de l'octroi de l'accès.";
+          if (this.showGrantEmailPrompt()) {
+            this.grantError.set(message);
+          } else {
+            this.toast.error(message);
+          }
+        },
+      });
+  }
+
+  resetAccess(): void {
+    const target = this.landlord();
+    if (!target || this.resetAccessLoading()) return;
+
+    this.resetAccessLoading.set(true);
+    this.service.resetAccess(target.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.resetAccessLoading.set(false);
+          this.accessCredentials.set(res.credentials);
+        },
+        error: (err) => {
+          this.resetAccessLoading.set(false);
+          this.toast.error(err?.error?.message ?? 'Erreur lors de la réinitialisation du mot de passe.');
+        },
+      });
+  }
+
+  confirmRevokeAccess(): void {
+    this.showRevokeConfirm.set(true);
+  }
+
+  cancelRevokeAccess(): void {
+    this.showRevokeConfirm.set(false);
+  }
+
+  revokeAccess(): void {
+    const target = this.landlord();
+    if (!target) return;
+
+    this.revokeLoading.set(true);
+    this.service.revokeAccess(target.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.revokeLoading.set(false);
+          this.showRevokeConfirm.set(false);
+          this.landlord.update((current) => (current ? { ...current, has_access: false } : current));
+          this.toast.success('Accès retiré.');
+        },
+        error: (err) => {
+          this.revokeLoading.set(false);
+          this.toast.error(err?.error?.message ?? "Erreur lors du retrait de l'accès.");
+        },
+      });
+  }
+
+  closeAccessCredentials(): void {
+    this.accessCredentials.set(null);
   }
 }
