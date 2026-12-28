@@ -91,6 +91,9 @@
         @if (d.totals.deposit_retained > 0) {
           <div class="flex justify-between"><span class="text-primary-500">Cautions retenues</span><span class="font-semibold text-primary-800">{{ d.totals.deposit_retained | number: '1.0-0' }} GNF</span></div>
         }
+        @if (d.totals.late_fees_collected > 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Pénalités de retard encaissées</span><span class="font-semibold text-primary-800">{{ d.totals.late_fees_collected | number: '1.0-0' }} GNF</span></div>
+        }
         <div class="flex justify-between"><span class="text-primary-500">Commission</span><span class="font-semibold text-red-500">-{{ d.totals.commission | number: '1.0-0' }} GNF</span></div>
         @if (d.totals.refunds > 0) {
           <div class="flex justify-between"><span class="text-primary-500">Remboursements</span><span class="font-semibold text-red-500">-{{ d.totals.refunds | number: '1.0-0' }} GNF</span></div>
@@ -129,6 +132,22 @@
               <div class="flex items-center justify-between text-[11px] bg-gray-50 rounded-lg px-3 py-1.5">
                 <span class="text-primary-600">{{ p.tenant }} · {{ p.unit_code }} · {{ p.paid_at | date: 'dd/MM/yyyy' }}</span>
                 <span class="font-semibold text-primary-800">{{ p.amount | number: '1.0-0' }} GNF</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (d.late_fees.length > 0) {
+        <div>
+          <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">
+            Pénalités de retard encaissées ({{ d.late_fees.length }})
+          </p>
+          <div class="max-h-56 overflow-y-auto space-y-1">
+            @for (lf of d.late_fees; track lf.receipt_number) {
+              <div class="flex items-center justify-between text-[11px] bg-amber-50 rounded-lg px-3 py-1.5">
+                <span class="text-primary-600">{{ lf.tenant }} · {{ lf.unit_code }} · {{ lf.paid_at | date: 'dd/MM/yyyy' }}</span>
+                <span class="font-semibold text-amber-700">{{ lf.amount | number: '1.0-0' }} GNF</span>
               </div>
             }
           </div>

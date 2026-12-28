@@ -75,6 +75,18 @@ export interface IStatementDepositRetainedLine {
   amount: number;
 }
 
+// Présente seulement si le mandat du bien a late_fees_to_bailleur, sinon vide
+// et totals.late_fees_collected à 0 ; jamais de commission dessus
+// (late-fee-response.md §6, late-fee-delivery.md §5).
+export interface IStatementLateFeeLine {
+  paid_at: string;
+  property_id?: number;
+  unit_code?: string;
+  tenant?: string;
+  amount: number;
+  receipt_number: string | null;
+}
+
 export interface IStatementTotals {
   rent_collected: number;
   charges_collected: number;
@@ -85,6 +97,7 @@ export interface IStatementTotals {
   carried_over: number;
   net: number;
   payable: number;
+  late_fees_collected: number;
 }
 
 export interface IStatementPayout {
@@ -109,6 +122,7 @@ export interface IStatement {
   payments: IStatementPaymentLine[];
   refunds: IStatementRefundLine[];
   deposits_retained: IStatementDepositRetainedLine[];
+  late_fees: IStatementLateFeeLine[];
   pdf_url: string | null;
 }
 
