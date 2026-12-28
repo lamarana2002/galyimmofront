@@ -73,9 +73,16 @@
             @for (a of d.adjustments; track a.id) {
               <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-1.5">
                 <span class="text-primary-600">{{ a.label }} · {{ a.date | date: 'dd/MM/yyyy' }}</span>
-                <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
-                  {{ a.amount | number: '1.0-0' }} GNF
-                </span>
+                <div class="flex items-center gap-2">
+                  @if (a.proof_url) {
+                    <button (click)="viewProof(a)" class="p-0.5 text-primary-300 hover:text-primary-600 transition" title="Voir la facture">
+                      <ng-icon name="lucideFileText" size="13"></ng-icon>
+                    </button>
+                  }
+                  <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
+                    {{ a.amount | number: '1.0-0' }} GNF
+                  </span>
+                </div>
               </div>
             }
           </div>

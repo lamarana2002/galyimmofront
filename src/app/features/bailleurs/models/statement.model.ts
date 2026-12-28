@@ -45,6 +45,11 @@ export interface IStatementAdjustment {
   label: string;
   amount: number;
   property_id: number | null;
+  // Présents quand l'ajustement vient d'une réparation facturée depuis un
+  // signalement (vendor-workflow-delivery.md §4) ; ticket_id vaut null pour
+  // un ajustement saisi à la main.
+  ticket_id: number | null;
+  proof_url: string | null;
 }
 
 export interface IStatementPaymentLine {

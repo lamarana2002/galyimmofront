@@ -335,7 +335,40 @@
                 <input type="file" accept="image/*,.pdf" class="hidden" [disabled]="uploadingInvoice()" (change)="onInvoiceFileSelected($event)" />
               </label>
             }
+
+            @if (t.can_bill_landlord) {
+              <div class="border-t border-gray-100 pt-3 mt-1">
+                <button
+                  (click)="billLandlord()"
+                  [disabled]="billingLandlord()"
+                  class="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition disabled:opacity-50"
+                >
+                  <ng-icon name="lucideBanknote" size="14"></ng-icon>
+                  Facturer au bailleur
+                </button>
+              </div>
+            }
           </div>
+
+          @if (t.billed_to_bailleur; as billed) {
+            <div class="border-t border-gray-100 pt-4">
+              <p class="text-[10px] font-bold text-primary-400 uppercase tracking-wider mb-2">Facturé au bailleur</p>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 space-y-1">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-primary-700">{{ billed.bailleur.full_name }}</span>
+                  <span class="font-bold text-amber-700">{{ billed.amount | number: '1.0-0' }} GNF</span>
+                </div>
+                <p class="text-[11px] text-primary-400">
+                  Facturé le {{ billed.billed_at | date: 'dd/MM/yyyy' }}
+                  @if (billed.statement_status === 'closed' && billed.statement_period) {
+                    · relevé {{ billed.statement_period }} clôturé
+                  } @else {
+                    · en attente du prochain relevé
+                  }
+                </p>
+              </div>
+            </div>
+          }
 
           @if (t.note_agence && t.next_statuses.length === 0) {
             <div class="border-t border-gray-100 pt-4">

@@ -64,6 +64,14 @@ export class TicketService {
     });
   }
 
+  // 422 si le ticket n'est pas résolu/fermé, sans coût, déjà facturé, ou si le
+  // bien n'était pas sous mandat le jour de la réparation
+  // (vendor-workflow-delivery.md §3). Permission tickets.manage ET
+  // statements.manage.
+  billLandlord(id: number, label?: string): Observable<ApiResponse<ITicket>> {
+    return this.http.post<ApiResponse<ITicket>>(`${this.baseUrl}/${id}/bill-landlord`, label ? { label } : {});
+  }
+
   private buildParams(params?: TicketFilters): HttpParams {
     let httpParams = new HttpParams();
     if (!params) return httpParams;

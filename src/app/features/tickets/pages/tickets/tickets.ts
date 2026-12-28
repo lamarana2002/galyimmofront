@@ -105,6 +105,7 @@ export class Tickets implements OnInit, OnDestroy {
   savingCost = signal(false);
   uploadingInvoice = signal(false);
   removingInvoice = signal(false);
+  billingLandlord = signal(false);
 
   // ── Données ─────────────────────────────────────────────────────
   tickets = signal<ITicket[]>([]);
@@ -370,6 +371,26 @@ export class Tickets implements OnInit, OnDestroy {
       error: (err) => {
         this.removingInvoice.set(false);
         this.toast.error(err?.error?.message ?? 'Erreur lors du retrait de la facture.');
+      },
+    });
+  }
+
+  // ── Facturation au bailleur ─────────────────────────────────────
+  billLandlord(): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.billingLandlord.set(true);
+    this.service.billLandlord(t.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.billingLandlord.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success('Réparation facturée au bailleur.');
+        this.loadAll(this.currentPage());
+      },
+      error: (err) => {
+        this.billingLandlord.set(false);
+        this.toast.error(err?.error?.message ?? 'Erreur lors de la facturation au bailleur.');
       },
     });
   }
