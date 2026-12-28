@@ -1,0 +1,442 @@
+<div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between flex-wrap gap-2">
+    <p class="text-sm font-bold text-primary-800 flex items-center gap-2">
+      <ng-icon name="lucideReceipt" size="16" class="text-secondary-500"></ng-icon>
+      Relevés
+    </p>
+    <button
+      *appHasPermission="['statements.manage']"
+      (click)="openAddAdjustment()"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition"
+    >
+      <ng-icon name="lucidePlus" size="13"></ng-icon>
+      Ajustement
+    </button>
+  </div>
+
+  <!-- ── Ajustements en attente ── -->
+  @if (!loadingAdjustments() && pendingAdjustments().length > 0) {
+    <div class="px-5 py-3 border-b border-gray-100 bg-amber-50/60 space-y-1.5">
+      <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">
+        Ajustements en attente (prochain mois ouvert)
+      </p>
+      @for (a of pendingAdjustments(); track a.id) {
+        <div class="flex items-center justify-between gap-2 text-xs bg-white border border-amber-100 rounded-lg px-3 py-1.5">
+          <span class="text-primary-700">{{ a.label }} · {{ a.date | date: 'dd/MM/yyyy' }}</span>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
+              {{ a.amount | number: '1.0-0' }} GNF
+            </span>
+            <button
+              *appHasPermission="['statements.manage']"
+              (click)="deleteAdjustment(a)"
+              class="p-1 text-primary-300 hover:text-red-500 transition"
+              title="Retirer"
+            >
+              <ng-icon name="lucideTrash2" size="13"></ng-icon>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="p-5">
+    @if (loading()) {
+      <app-loading message="Chargement des relevés…" />
+    } @else if (error(); as errorMsg) {
+      <p class="text-sm text-red-600 flex items-center gap-2">
+        <ng-icon name="lucideAlertTriangle" size="14"></ng-icon>
+        {{ errorMsg }}
+      </p>
+    } @else if (list(); as l) {
+
+      <!-- ── Mois ouverts ── -->
+      <div class="mb-5">
+        <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-2">Mois ouverts</p>
+        @if (l.open.length === 0) {
+          <p class="text-xs text-primary-400">Aucun mois ouvert.</p>
+        } @else {
+          <div class="space-y-2">
+            @for (item of l.open; track item.period) {
+              <div class="flex items-center justify-between gap-3 border border-gray-100 bg-gray-50/50 rounded-xl px-4 py-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-primary-800">{{ item.period }}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border bg-blue-100 text-blue-700 border-blue-200">
+                    Brouillon
+                  </span>
+                  @if (!item.can_close) {
+                    <span class="text-[11px] text-primary-400">(indicatif)</span>
+                  }
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    (click)="openDetail(item.period)"
+                    class="px-3 py-1.5 text-xs font-semibold text-primary-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition"
+                  >
+                    Voir
+                  </button>
+                  @if (item.can_close) {
+                    <button
+                      *appHasPermission="['statements.manage']"
+                      (click)="closeStatement(item.period)"
+                      [disabled]="closingPeriod() === item.period"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-lg transition disabled:opacity-50"
+                    >
+                      <ng-icon name="lucideLock" size="12"></ng-icon>
+                      {{ closingPeriod() === item.period ? 'Clôture...' : 'Clôturer' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ── Relevés clôturés ── -->
+      <div>
+        <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-2">Relevés clôturés</p>
+        @if (l.closed.length === 0) {
+          <p class="text-xs text-primary-400">Aucun relevé clôturé pour l'instant.</p>
+        } @else {
+          <div class="space-y-2">
+            @for (item of l.closed; track item.period) {
+              <button
+                (click)="openDetail(item.period)"
+                class="w-full flex items-center justify-between gap-3 border border-gray-100 rounded-xl px-4 py-2.5 hover:bg-gray-50/60 hover:border-secondary-200 transition text-left"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold text-primary-800">{{ item.period }}</span>
+                  <span class="text-[11px] text-primary-400 font-mono">{{ item.number }}</span>
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border"
+                    [class]="
+                      item.status === 'paid'
+                        ? 'bg-green-100 text-green-700 border-green-200'
+                        : 'bg-amber-100 text-amber-700 border-amber-200'
+                    "
+                  >
+                    {{ item.status === 'paid' ? 'Reversé' : 'À reverser' }}
+                  </span>
+                </div>
+                <span class="text-sm font-bold text-primary-900">{{ item.payable | number: '1.0-0' }} GNF</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ══ DÉTAIL D'UN RELEVÉ ══ -->
+@if (selectedPeriod()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" (click)="closeDetail()">
+    <div class="absolute inset-0 bg-primary-900/50 backdrop-blur-sm"></div>
+
+    <div
+      class="relative z-10 w-full max-w-3xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+        <h3 class="font-bold text-primary-900 flex items-center gap-2">
+          <ng-icon name="lucideReceipt" size="16" class="text-secondary-500"></ng-icon>
+          Relevé {{ selectedPeriod() }}
+        </h3>
+        <button (click)="closeDetail()" class="p-1.5 hover:bg-gray-200 rounded-lg transition">
+          <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 min-h-0 p-6 space-y-5">
+        @if (detailLoading()) {
+          <app-loading message="Chargement du relevé…" />
+        } @else if (detailError(); as errorMsg) {
+          <p class="text-sm text-red-600">{{ errorMsg }}</p>
+        } @else if (detail(); as d) {
+          <!-- En-tête -->
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <p class="text-xs text-primary-400">
+              Couvre du {{ d.covers_from | date: 'dd/MM/yyyy' }} au {{ d.covers_until | date: 'dd/MM/yyyy' }}
+              @if (d.number) { · {{ d.number }} }
+            </p>
+            <span
+              class="inline-flex items-center px-2.5 py-1 text-[11px] font-bold rounded-full border"
+              [class]="
+                d.status === 'paid'
+                  ? 'bg-green-100 text-green-700 border-green-200'
+                  : d.status === 'closed'
+                    ? 'bg-amber-100 text-amber-700 border-amber-200'
+                    : 'bg-blue-100 text-blue-700 border-blue-200'
+              "
+            >
+              {{ d.status === 'paid' ? 'Reversé' : d.status === 'closed' ? 'Clôturé' : 'Brouillon' }}
+            </span>
+          </div>
+
+          <!-- Détail par bien -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-primary-400">
+                  <th class="text-left py-2 font-bold uppercase tracking-wider">Bien</th>
+                  <th class="text-right py-2 font-bold uppercase tracking-wider">Encaissé</th>
+                  <th class="text-right py-2 font-bold uppercase tracking-wider">Charges</th>
+                  <th class="text-right py-2 font-bold uppercase tracking-wider">Commission</th>
+                  <th class="text-right py-2 font-bold uppercase tracking-wider">Net</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50">
+                @for (p of d.properties; track p.property.id) {
+                  <tr>
+                    <td class="py-2 text-primary-800 font-semibold">{{ p.property.name }}</td>
+                    <td class="py-2 text-right text-primary-600">{{ p.rent_collected | number: '1.0-0' }}</td>
+                    <td class="py-2 text-right text-primary-600">{{ p.charges_collected | number: '1.0-0' }}</td>
+                    <td class="py-2 text-right text-red-500">-{{ p.commission | number: '1.0-0' }}</td>
+                    <td class="py-2 text-right font-bold text-primary-900">{{ p.net | number: '1.0-0' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Ajustements du relevé -->
+          @if (d.adjustments.length > 0) {
+            <div>
+              <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">Ajustements</p>
+              <div class="space-y-1">
+                @for (a of d.adjustments; track a.id) {
+                  <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-1.5">
+                    <span class="text-primary-600">{{ a.label }} · {{ a.date | date: 'dd/MM/yyyy' }}</span>
+                    <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
+                      {{ a.amount | number: '1.0-0' }} GNF
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Totaux -->
+          <div class="bg-gray-50 rounded-xl p-4 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-primary-500">Loyers encaissés</span><span class="font-semibold text-primary-800">{{ d.totals.rent_collected | number: '1.0-0' }} GNF</span></div>
+            @if (d.totals.charges_collected > 0) {
+              <div class="flex justify-between"><span class="text-primary-500">Charges encaissées</span><span class="font-semibold text-primary-800">{{ d.totals.charges_collected | number: '1.0-0' }} GNF</span></div>
+            }
+            @if (d.totals.deposit_retained > 0) {
+              <div class="flex justify-between"><span class="text-primary-500">Cautions retenues</span><span class="font-semibold text-primary-800">{{ d.totals.deposit_retained | number: '1.0-0' }} GNF</span></div>
+            }
+            <div class="flex justify-between"><span class="text-primary-500">Commission</span><span class="font-semibold text-red-500">-{{ d.totals.commission | number: '1.0-0' }} GNF</span></div>
+            @if (d.totals.refunds > 0) {
+              <div class="flex justify-between"><span class="text-primary-500">Remboursements</span><span class="font-semibold text-red-500">-{{ d.totals.refunds | number: '1.0-0' }} GNF</span></div>
+            }
+            @if (d.totals.adjustments !== 0) {
+              <div class="flex justify-between"><span class="text-primary-500">Ajustements</span><span class="font-semibold" [class]="d.totals.adjustments < 0 ? 'text-red-500' : 'text-green-600'">{{ d.totals.adjustments | number: '1.0-0' }} GNF</span></div>
+            }
+            @if (d.totals.carried_over !== 0) {
+              <div class="flex justify-between"><span class="text-primary-500">Report du mois précédent</span><span class="font-semibold" [class]="d.totals.carried_over < 0 ? 'text-red-500' : 'text-green-600'">{{ d.totals.carried_over | number: '1.0-0' }} GNF</span></div>
+            }
+            <div class="flex justify-between pt-1.5 border-t border-gray-200">
+              <span class="font-bold text-primary-800">Net</span>
+              <span class="font-bold text-primary-900">{{ d.totals.net | number: '1.0-0' }} GNF</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="font-bold text-primary-800">À reverser</span>
+              <span class="font-bold text-amber-700">{{ d.totals.payable | number: '1.0-0' }} GNF</span>
+            </div>
+          </div>
+
+          <!-- Reversement -->
+          @if (d.paid) {
+            <div class="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2">
+              <ng-icon name="lucideBanknoteArrowUp" size="14"></ng-icon>
+              Reversé le {{ d.paid.paid_at | date: 'dd/MM/yyyy' }} · {{ methodLabels[d.paid.method] }}
+              @if (d.paid.reference) { · Réf. {{ d.paid.reference }} }
+            </div>
+          }
+
+          <!-- Paiements du mois -->
+          @if (d.payments.length > 0) {
+            <div>
+              <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">
+                Paiements du mois ({{ d.payments.length }})
+              </p>
+              <div class="max-h-40 overflow-y-auto space-y-1">
+                @for (p of d.payments; track p.receipt_number) {
+                  <div class="flex items-center justify-between text-[11px] bg-gray-50 rounded-lg px-3 py-1.5">
+                    <span class="text-primary-600">{{ p.tenant }} · {{ p.unit_code }} · {{ p.paid_at | date: 'dd/MM/yyyy' }}</span>
+                    <span class="font-semibold text-primary-800">{{ p.amount | number: '1.0-0' }} GNF</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Footer actions -->
+      @if (detail(); as d) {
+        <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-2 flex-shrink-0 bg-gray-50">
+          @if (d.pdf_url) {
+            <button
+              (click)="downloadPdf(d.period)"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-primary-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition"
+            >
+              <ng-icon name="lucideDownload" size="14"></ng-icon>
+              Télécharger le PDF
+            </button>
+          }
+          @if (d.status === 'closed' && d.totals.payable > 0) {
+            <button
+              *appHasPermission="['statements.manage']"
+              (click)="openPayout()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition"
+            >
+              <ng-icon name="lucideBanknoteArrowUp" size="14"></ng-icon>
+              Enregistrer le reversement
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL REVERSEMENT ══ -->
+@if (showPayoutModal()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center p-4" (click)="closePayout()">
+    <div class="absolute inset-0 bg-primary-900/50 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="font-bold text-primary-900 flex items-center gap-2">
+          <ng-icon name="lucideBanknoteArrowUp" size="16" class="text-secondary-500"></ng-icon>
+          Enregistrer le reversement
+        </h3>
+        <button (click)="closePayout()" class="p-1.5 hover:bg-gray-200 rounded-lg transition">
+          <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        @if (payoutError()) {
+          <div class="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{{ payoutError() }}</div>
+        }
+        <p class="text-xs text-primary-400">
+          Le virement reste manuel : ceci enregistre seulement qu'il a été fait.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Date</label>
+          <input
+            [ngModel]="payoutDate()"
+            (ngModelChange)="payoutDate.set($event)"
+            type="date"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Méthode</label>
+          <select
+            [ngModel]="payoutMethod()"
+            (ngModelChange)="payoutMethod.set($event)"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 bg-white transition-colors focus:ring-2 focus:ring-secondary-100"
+          >
+            @for (m of methodOptions; track m.value) {
+              <option [value]="m.value">{{ m.label }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Référence <span class="text-primary-300 font-normal">(optionnel)</span></label>
+          <input
+            [ngModel]="payoutReference()"
+            (ngModelChange)="payoutReference.set($event)"
+            type="text"
+            placeholder="N° de virement..."
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-2 bg-gray-50">
+        <button (click)="closePayout()" [disabled]="payoutSaving()" class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-100 rounded-xl transition disabled:opacity-50">
+          Annuler
+        </button>
+        <button (click)="confirmPayout()" [disabled]="payoutSaving()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50">
+          @if (payoutSaving()) {
+            <div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+          }
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL AJOUTER UN AJUSTEMENT ══ -->
+@if (showAddAdjustment()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center p-4" (click)="closeAddAdjustment()">
+    <div class="absolute inset-0 bg-primary-900/50 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="font-bold text-primary-900 flex items-center gap-2">
+          <ng-icon name="lucidePlus" size="16" class="text-secondary-500"></ng-icon>
+          Ajouter un ajustement
+        </h3>
+        <button (click)="closeAddAdjustment()" class="p-1.5 hover:bg-gray-200 rounded-lg transition">
+          <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        @if (adjustmentError()) {
+          <div class="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">{{ adjustmentError() }}</div>
+        }
+        <p class="text-xs text-primary-400">
+          Ex : une réparation payée pour le compte du bailleur. Montant négatif pour une déduction.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Libellé <span class="text-red-500">*</span></label>
+          <input
+            [ngModel]="adjustmentLabel()"
+            (ngModelChange)="adjustmentLabel.set($event)"
+            type="text"
+            placeholder="Réparation fuite APT-004"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Montant (GNF) <span class="text-red-500">*</span></label>
+          <input
+            [ngModel]="adjustmentAmount()"
+            (ngModelChange)="adjustmentAmount.set($event === '' ? null : $event)"
+            type="number"
+            placeholder="-350000"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Date</label>
+          <input
+            [ngModel]="adjustmentDate()"
+            (ngModelChange)="adjustmentDate.set($event)"
+            type="date"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-2 bg-gray-50">
+        <button (click)="closeAddAdjustment()" [disabled]="savingAdjustment()" class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-100 rounded-xl transition disabled:opacity-50">
+          Annuler
+        </button>
+        <button
+          (click)="saveAdjustment()"
+          [disabled]="savingAdjustment() || !adjustmentLabel().trim() || adjustmentAmount() === null"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition disabled:opacity-50"
+        >
+          @if (savingAdjustment()) {
+            <div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+          }
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </div>
+}

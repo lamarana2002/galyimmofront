@@ -1,0 +1,97 @@
+<div>
+  <div class="mb-5">
+    <h1 class="text-xl font-bold text-primary-900 flex items-center gap-2.5" tracking-heading>
+      <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+        <ng-icon name="lucideBuilding2" size="16" class="text-white"></ng-icon>
+      </div>
+      Mes biens
+    </h1>
+    <p class="text-xs text-primary-400 mt-0.5 ml-10">{{ properties().length }} bien(s) confié(s)</p>
+  </div>
+
+  @if (loading()) {
+    <app-loading message="Chargement de vos biens…" />
+  } @else if (error(); as errorMsg) {
+    <div class="flex flex-col items-center py-24 text-center bg-red-50 rounded-2xl border border-red-200">
+      <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-4">
+        <ng-icon name="lucideAlertTriangle" size="24" class="text-red-500"></ng-icon>
+      </div>
+      <p class="font-semibold text-red-600">{{ errorMsg }}</p>
+      <button
+        (click)="load()"
+        class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
+      >
+        <ng-icon name="lucideRefreshCw" size="14"></ng-icon>
+        Réessayer
+      </button>
+    </div>
+  } @else if (properties().length === 0) {
+    <app-empty-state
+      icon="lucideBuilding2"
+      title="Aucun bien confié pour l'instant"
+      subtitle="Les biens que vous avez confiés à votre agence apparaîtront ici."
+    />
+  } @else {
+    <div class="space-y-4">
+      @for (p of properties(); track p.property.id) {
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100 bg-gray-50/60 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-bold text-primary-900 text-sm">{{ p.property.name }}</p>
+                <span class="px-2 py-0.5 text-[10px] font-bold bg-gray-100 text-primary-600 rounded-full font-mono">
+                  {{ p.property.code }}
+                </span>
+                <span class="px-2 py-0.5 text-[10px] font-semibold bg-primary-100 text-primary-700 rounded-full">
+                  {{ p.property.type }}
+                </span>
+              </div>
+              @if (p.property.address) {
+                <p class="text-xs text-primary-400 flex items-center gap-1 mt-1">
+                  <ng-icon name="lucideMapPin" size="12"></ng-icon>
+                  {{ p.property.address }}
+                </p>
+              }
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold text-primary-900 flex items-center justify-end gap-1">
+                <ng-icon name="lucidePercent" size="13" class="text-primary-400"></ng-icon>
+                {{ p.mandate.commission_rate }} % de commission
+              </p>
+              <p class="text-[11px] text-primary-400 mt-0.5">
+                Depuis le {{ p.mandate.starts_on | date: 'dd/MM/yyyy' }}
+                @if (p.mandate.charges_to_bailleur) { · charges reversées }
+              </p>
+            </div>
+          </div>
+
+          <div class="divide-y divide-gray-50">
+            @for (u of p.units; track u.id) {
+              <div class="px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-semibold text-primary-800">{{ u.unit_number ?? u.unit_code }}</span>
+                  <span class="text-xs text-primary-400">{{ u.type }}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border" [class]="unitStatusClass(u.status)">
+                    {{ unitStatusLabel(u.status) }}
+                  </span>
+                </div>
+                @if (u.lease; as lease) {
+                  <div class="flex items-center gap-4 text-xs text-primary-500">
+                    <span class="flex items-center gap-1">
+                      <ng-icon name="lucideUser" size="12" class="text-primary-300"></ng-icon>
+                      {{ lease.tenant }}
+                    </span>
+                    <span class="font-semibold text-primary-800">{{ lease.rent | number: '1.0-0' }} GNF/mois</span>
+                    <span class="text-primary-400">
+                      {{ lease.starts_on | date: 'dd/MM/yy' }} → {{ lease.ends_on | date: 'dd/MM/yy' }}
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

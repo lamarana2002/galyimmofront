@@ -11,6 +11,12 @@ interface ForbiddenErrorBody {
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  // Le portail bailleur a sa propre session, son propre jeton et son propre
+  // interceptor (bailleur-response.md §6.4) : on ne touche jamais à ces requêtes.
+  if (req.url.includes('/bailleur/')) {
+    return next(req);
+  }
+
   const authService  = inject(AuthService);
   const agencyAccess = inject(AgencyAccessService);
   const router       = inject(Router);

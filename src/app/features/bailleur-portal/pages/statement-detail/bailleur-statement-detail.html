@@ -1,0 +1,149 @@
+<div>
+  <a
+    routerLink="/bailleur/statements"
+    class="inline-flex items-center gap-1.5 text-xs text-primary-400 hover:text-primary-700 transition-colors font-medium mb-4"
+  >
+    <ng-icon name="lucideArrowLeft" size="14"></ng-icon>
+    Mes relevés
+  </a>
+
+  @if (loading()) {
+    <app-loading message="Chargement du relevé…" />
+  } @else if (error(); as errorMsg) {
+    <div class="flex flex-col items-center py-24 text-center bg-red-50 rounded-2xl border border-red-200">
+      <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-4">
+        <ng-icon name="lucideAlertTriangle" size="24" class="text-red-500"></ng-icon>
+      </div>
+      <p class="font-semibold text-red-600">{{ errorMsg }}</p>
+    </div>
+  } @else if (statement(); as d) {
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5 max-w-3xl">
+      <!-- En-tête -->
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h1 class="text-xl font-bold text-primary-900 flex items-center gap-2" tracking-heading>
+            <ng-icon name="lucideReceipt" size="18" class="text-secondary-500"></ng-icon>
+            Relevé {{ d.period }}
+          </h1>
+          <p class="text-xs text-primary-400 mt-1">
+            Couvre du {{ d.covers_from | date: 'dd/MM/yyyy' }} au {{ d.covers_until | date: 'dd/MM/yyyy' }}
+            @if (d.number) { · {{ d.number }} }
+          </p>
+        </div>
+        <span
+          class="inline-flex items-center px-2.5 py-1 text-[11px] font-bold rounded-full border"
+          [class]="
+            d.status === 'paid'
+              ? 'bg-green-100 text-green-700 border-green-200'
+              : 'bg-amber-100 text-amber-700 border-amber-200'
+          "
+        >
+          {{ d.status === 'paid' ? 'Reversé' : 'À reverser' }}
+        </span>
+      </div>
+
+      <!-- Détail par bien -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b border-gray-100 text-primary-400">
+              <th class="text-left py-2 font-bold uppercase tracking-wider">Bien</th>
+              <th class="text-right py-2 font-bold uppercase tracking-wider">Encaissé</th>
+              <th class="text-right py-2 font-bold uppercase tracking-wider">Commission</th>
+              <th class="text-right py-2 font-bold uppercase tracking-wider">Net</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            @for (p of d.properties; track p.property.id) {
+              <tr>
+                <td class="py-2 text-primary-800 font-semibold">{{ p.property.name }}</td>
+                <td class="py-2 text-right text-primary-600">{{ p.rent_collected | number: '1.0-0' }}</td>
+                <td class="py-2 text-right text-red-500">-{{ p.commission | number: '1.0-0' }}</td>
+                <td class="py-2 text-right font-bold text-primary-900">{{ p.net | number: '1.0-0' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (d.adjustments.length > 0) {
+        <div>
+          <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">Ajustements</p>
+          <div class="space-y-1">
+            @for (a of d.adjustments; track a.id) {
+              <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-1.5">
+                <span class="text-primary-600">{{ a.label }} · {{ a.date | date: 'dd/MM/yyyy' }}</span>
+                <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
+                  {{ a.amount | number: '1.0-0' }} GNF
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Totaux -->
+      <div class="bg-gray-50 rounded-xl p-4 space-y-1.5 text-xs">
+        <div class="flex justify-between"><span class="text-primary-500">Loyers encaissés</span><span class="font-semibold text-primary-800">{{ d.totals.rent_collected | number: '1.0-0' }} GNF</span></div>
+        @if (d.totals.charges_collected > 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Charges encaissées</span><span class="font-semibold text-primary-800">{{ d.totals.charges_collected | number: '1.0-0' }} GNF</span></div>
+        }
+        @if (d.totals.deposit_retained > 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Cautions retenues</span><span class="font-semibold text-primary-800">{{ d.totals.deposit_retained | number: '1.0-0' }} GNF</span></div>
+        }
+        <div class="flex justify-between"><span class="text-primary-500">Commission</span><span class="font-semibold text-red-500">-{{ d.totals.commission | number: '1.0-0' }} GNF</span></div>
+        @if (d.totals.refunds > 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Remboursements</span><span class="font-semibold text-red-500">-{{ d.totals.refunds | number: '1.0-0' }} GNF</span></div>
+        }
+        @if (d.totals.adjustments !== 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Ajustements</span><span class="font-semibold" [class]="d.totals.adjustments < 0 ? 'text-red-500' : 'text-green-600'">{{ d.totals.adjustments | number: '1.0-0' }} GNF</span></div>
+        }
+        @if (d.totals.carried_over !== 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Report du mois précédent</span><span class="font-semibold" [class]="d.totals.carried_over < 0 ? 'text-red-500' : 'text-green-600'">{{ d.totals.carried_over | number: '1.0-0' }} GNF</span></div>
+        }
+        <div class="flex justify-between pt-1.5 border-t border-gray-200">
+          <span class="font-bold text-primary-800">Net</span>
+          <span class="font-bold text-primary-900">{{ d.totals.net | number: '1.0-0' }} GNF</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-bold text-primary-800">À reverser</span>
+          <span class="font-bold text-amber-700">{{ d.totals.payable | number: '1.0-0' }} GNF</span>
+        </div>
+      </div>
+
+      @if (d.paid) {
+        <div class="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2">
+          <ng-icon name="lucideBanknoteArrowUp" size="14"></ng-icon>
+          Reversé le {{ d.paid.paid_at | date: 'dd/MM/yyyy' }} · {{ methodLabels[d.paid.method] }}
+          @if (d.paid.reference) { · Réf. {{ d.paid.reference }} }
+        </div>
+      }
+
+      @if (d.payments.length > 0) {
+        <div>
+          <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">
+            Paiements du mois ({{ d.payments.length }})
+          </p>
+          <div class="max-h-56 overflow-y-auto space-y-1">
+            @for (p of d.payments; track p.receipt_number) {
+              <div class="flex items-center justify-between text-[11px] bg-gray-50 rounded-lg px-3 py-1.5">
+                <span class="text-primary-600">{{ p.tenant }} · {{ p.unit_code }} · {{ p.paid_at | date: 'dd/MM/yyyy' }}</span>
+                <span class="font-semibold text-primary-800">{{ p.amount | number: '1.0-0' }} GNF</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (d.pdf_url) {
+        <button
+          (click)="downloadPdf()"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-primary-600 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition"
+        >
+          <ng-icon name="lucideDownload" size="14"></ng-icon>
+          Télécharger le PDF
+        </button>
+      }
+    </div>
+  }
+</div>

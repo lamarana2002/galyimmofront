@@ -6,6 +6,7 @@ import { PropertyTypeModel }   from './property-type.model';
 import { ILocationUnit } from './location-unit.model';
 import { UnitStatutEnum } from '../enums/unit-status.enum';
 import { IAdresse } from '../../../shared/models/adresse.model';
+import { IMandate } from '../../bailleurs/models/mandate.model';
 
 // Sous-ensemble d'ILocationUnit renvoyé par la liste des biens (has_units = false)
 export interface PropertyPrimaryUnit {
@@ -59,6 +60,12 @@ export interface PropertyModel {
   // ── Statut ──────────────────────────────────────────────
   status:      PropertyStatusEnum;
   description: string | null;
+
+  // ── Mandat de gestion ─────────────────────────────────────
+  // Mandat en cours confiant ce bien à un bailleur tiers, ou `null` si le bien
+  // appartient à l'agence (bailleur-response.md §2 et §6.2) — comportement actuel,
+  // rien à configurer.
+  mandate?: IMandate | null;
 
   // ── Médias ──────────────────────────────────────────────
   cover_image: string | null;

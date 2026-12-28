@@ -99,6 +99,7 @@ import { CollectDepositModal } from '../../components/modals/collect-deposit-mod
 import { TerminateLeaseModal } from '../../components/modals/terminate-lease-modal/terminate-lease-modal';
 import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
+import { PropertyMandateCard } from '../../../bailleurs/components/property-mandate-card/property-mandate-card';
 
 @Component({
   selector: 'app-property-detail',
@@ -127,6 +128,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading'
     RenewLocationModal,
     CollectDepositModal,
     TerminateLeaseModal,
+    PropertyMandateCard,
   ],
   templateUrl: './property-detail.html',
   viewProviders: [

@@ -1,0 +1,65 @@
+<div>
+  <div class="mb-5">
+    <h1 class="text-xl font-bold text-primary-900 flex items-center gap-2.5" tracking-heading>
+      <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+        <ng-icon name="lucideReceipt" size="16" class="text-white"></ng-icon>
+      </div>
+      Mes relevés
+    </h1>
+    <p class="text-xs text-primary-400 mt-0.5 ml-10">{{ statements().length }} relevé(s) clôturé(s)</p>
+  </div>
+
+  @if (loading()) {
+    <app-loading message="Chargement de vos relevés…" />
+  } @else if (error(); as errorMsg) {
+    <div class="flex flex-col items-center py-24 text-center bg-red-50 rounded-2xl border border-red-200">
+      <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-4">
+        <ng-icon name="lucideAlertTriangle" size="24" class="text-red-500"></ng-icon>
+      </div>
+      <p class="font-semibold text-red-600">{{ errorMsg }}</p>
+      <button
+        (click)="load()"
+        class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
+      >
+        <ng-icon name="lucideRefreshCw" size="14"></ng-icon>
+        Réessayer
+      </button>
+    </div>
+  } @else if (statements().length === 0) {
+    <app-empty-state
+      icon="lucideReceipt"
+      title="Aucun relevé pour l'instant"
+      subtitle="Vos relevés mensuels apparaîtront ici une fois clôturés par votre agence."
+    />
+  } @else {
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="divide-y divide-gray-50">
+        @for (s of statements(); track s.period) {
+          <a
+            [routerLink]="['/bailleur/statements', s.period]"
+            class="flex items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50/60 transition"
+          >
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-semibold text-primary-800">{{ s.period }}</span>
+              <span class="text-xs text-primary-400 font-mono">{{ s.number }}</span>
+              <span
+                class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border"
+                [class]="
+                  s.status === 'paid'
+                    ? 'bg-green-100 text-green-700 border-green-200'
+                    : 'bg-amber-100 text-amber-700 border-amber-200'
+                "
+              >
+                {{ s.status === 'paid' ? 'Reversé' : 'À reverser' }}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-primary-900">{{ s.payable | number: '1.0-0' }} GNF</span>
+              <ng-icon name="lucideArrowRight" size="14" class="text-primary-300"></ng-icon>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+  }
+</div>
