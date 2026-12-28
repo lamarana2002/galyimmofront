@@ -21,6 +21,7 @@ import {
   lucideShieldCheck,
   lucideBellRing,
   lucideHandshake,
+  lucideBanknoteArrowUp,
 } from '@ng-icons/lucide';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -69,6 +70,7 @@ type User = {
       lucideShieldCheck,
       lucideBellRing,
       lucideHandshake,
+      lucideBanknoteArrowUp,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -104,6 +106,8 @@ export class Sidebar implements OnInit {
     { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
     { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
     { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
+    { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/late-fee-settings', excludeRole: ['agent', 'super-admin'] },
+    { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/platform-late-fee-settings', role: 'super-admin' },
     { label: 'Teams', icon: 'lucideUsers', link: '/teams', role: 'super-admin' },
     { label: 'FAQs', icon: 'lucideHelpCircle', link: '/faqs', role: 'super-admin' },
     { label: 'Témoignages', icon: 'lucideMessageSquare', link: '/testimonials', role: 'super-admin' },

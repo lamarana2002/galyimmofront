@@ -144,6 +144,11 @@
     <!-- ══ MANDAT DE GESTION ══ -->
     <app-property-mandate-card [propertyId]="b.id" [mandate]="b.mandate ?? null" />
 
+    <!-- ══ PÉNALITÉS DE RETARD ══ -->
+    <div *appHasPermission="['late_fees.manage']" class="mb-4">
+      <app-property-late-fee-settings-card [propertyId]="b.id" />
+    </div>
+
     <!-- ══════════════════════ HAS_UNITS = TRUE ══════════════════════ -->
     @if (b.has_units) {
 

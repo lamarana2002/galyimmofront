@@ -35,6 +35,7 @@ import { HasPermissionDirective } from '../../../../shared/directives/has-permis
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { getInitials } from '../../../structures/utils/structure.utils';
 import { TenantReminderSettingsCard } from '../../../reminder-settings/components/tenant-reminder-settings-card/tenant-reminder-settings-card';
+import { TenantLateFeeSettingsCard } from '../../../late-fee-settings/components/tenant-late-fee-settings-card/tenant-late-fee-settings-card';
 
 @Component({
   selector: 'app-locataire-detail',
@@ -53,6 +54,7 @@ import { TenantReminderSettingsCard } from '../../../reminder-settings/component
     CredentialsModal,
     HasPermissionDirective,
     TenantReminderSettingsCard,
+    TenantLateFeeSettingsCard,
   ],
   templateUrl: './locataire-detail.html',
   viewProviders: [

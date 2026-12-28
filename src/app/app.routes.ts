@@ -264,6 +264,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'late-fee-settings',
+        canActivate: [permissionGuard(['late_fees.manage'])],
+        loadComponent: () =>
+          import('./features/late-fee-settings/pages/agency-late-fee-settings/agency-late-fee-settings').then(
+            (m) => m.AgencyLateFeeSettings,
+          ),
+      },
+      {
+        path: 'platform-late-fee-settings',
+        canActivate: [roleGuard(['super-admin'])],
+        loadComponent: () =>
+          import('./features/late-fee-settings/pages/platform-late-fee-settings/platform-late-fee-settings').then(
+            (m) => m.PlatformLateFeeSettings,
+          ),
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/pages/notifications/notifications').then(
