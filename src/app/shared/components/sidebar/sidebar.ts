@@ -22,6 +22,7 @@ import {
   lucideBellRing,
   lucideHandshake,
   lucideBanknoteArrowUp,
+  lucideHammer,
 } from '@ng-icons/lucide';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -71,6 +72,7 @@ type User = {
       lucideBellRing,
       lucideHandshake,
       lucideBanknoteArrowUp,
+      lucideHammer,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -103,6 +105,7 @@ export class Sidebar implements OnInit {
     { label: 'Bailleurs', icon: 'lucideHandshake', link: '/bailleurs', role: 'proprietaire' },
     { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
     { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
+    { label: 'Prestataires', icon: 'lucideHammer', link: '/vendors', role: 'proprietaire' },
     { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
     { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
     { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },

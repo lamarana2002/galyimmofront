@@ -1276,3 +1276,4 @@ différences). En bref :
 | 18 | Bailleurs | 🟢 écran Bailleurs, bloc « mandat » sur la fiche d'un bien, onglet Relevés, accès au portail (8 ter, `bailleur-response.md` §6.1 à §6.3) |
 | 19 | Portail bailleur | 🟢 section `/bailleur/...` : connexion, mes biens, mes relevés, mot de passe (`bailleur-response.md` §6.4) |
 | 20 | Pénalités de retard | 🟢 réglages (plateforme, agence, bien, locataire), conditions sur la fiche d'un bail, pénalité et annulation sur une échéance, case du mandat, bloc du tableau de bord (8.6, `late-fee-response.md`) |
+| 21 | Prestataires sur les signalements | 🟢 écran « Prestataires » (carnet, spécialités, archivage), assignation/coût/facture sur un signalement, facturation au bailleur (`bill-landlord`), preuve sur un relevé (`vendor-workflow-response.md`, `vendor-workflow-delivery.md`) |

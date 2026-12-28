@@ -310,6 +310,11 @@ export const routes: Routes = [
         canActivate: [permissionGuard(['tickets.index'])],
         loadComponent: () => import('./features/tickets/pages/tickets/tickets').then((m) => m.Tickets),
       },
+      {
+        path: 'vendors',
+        canActivate: [permissionGuard(['tickets.index'])],
+        loadComponent: () => import('./features/vendors/pages/vendors/vendors').then((m) => m.Vendors),
+      },
     ],
   },
 
