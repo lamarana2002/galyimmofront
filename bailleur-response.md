@@ -3,9 +3,64 @@
 **Qui écrit ce document :** le back, en réponse à
 [bailleur-requirements.md](bailleur-requirements.md).
 
-**Statut : proposition à valider. Rien n'est encore codé.** Si vous êtes d'accord, on
-code dans l'ordre de la section 9 et ce document devient le contrat. Si un point vous
-gêne, dites-le avant : c'est le moment où un changement ne coûte rien.
+**Statut : validé** ([bailleur-agreement.md](bailleur-agreement.md)). Ce document est
+maintenant le contrat. Avancement :
+
+| Étape (§9) | État |
+|---|---|
+| 1. Bailleurs et mandats | ✅ **livrée** : routes des §6.1 et §6.2, `mandate` sur les biens, contrat de bail corrigé |
+| 2. Relevés | ✅ **livrée** : routes du §6.3, `balance_due`, PDF, email au bailleur, verrou des mandats |
+| 3. Portail | ✅ **livrée** : routes du §6.4, accès donné par l'agence, connexion et mot de passe oublié du bailleur |
+
+**Ce que l'étape 1 précise par rapport à la proposition :**
+- le téléphone est renvoyé **normalisé, sur 9 chiffres** (`620112233`), comme celui des
+  locataires : les exemples de ce document ont été corrigés ;
+- `GET /bailleurs?archived=only` (les archivés seuls) ou `?archived=with` (tous), comme vous
+  le demandiez ; par défaut, les archivés sont exclus ;
+- `PUT /bailleurs/{id}/restore` restaure un bailleur archivé ;
+- un mandat porte un `status` calculé : `upcoming` (commence plus tard), `running`,
+  `ended` ;
+- `GET /properties/{id}/mandates` demande `properties.show` : qui voit un bien voit son
+  historique de mandats ;
+- la permission `bailleurs.access` est arrivée avec l'étape 3.
+
+**Ce que l'étape 2 précise par rapport à la proposition :**
+- la liste `GET /bailleurs/{id}/statements` sépare les mois **ouverts** (`open`, avec
+  `can_close`) des relevés **clôturés** (`closed`) ;
+- un relevé porte `covers_from` et `covers_until` : le premier mois ouvert reprend aussi
+  les paiements saisis en retard, datés d'un mois déjà clôturé (§6.3) ;
+- `totals.payable` = ce qu'il y a à reverser (`net` s'il est positif, sinon 0) ;
+- en plus de `payments`, un relevé liste `refunds` (remboursements aux locataires à la
+  résiliation) et `deposits_retained` (cautions retenues) ;
+- `pdf_url` est une **route authentifiée** (`GET /bailleurs/{id}/statements/{period}/pdf`) :
+  le relevé contient les revenus du bailleur, il n'a pas de lien public. Téléchargez-le avec
+  le jeton (blob), comme les documents des biens ;
+- `method` d'un reversement : `cash`, `bank_transfer`, `orange_money`, `mobile_money`,
+  `cheque` ;
+- `GET /bailleurs/{id}/adjustments` liste les ajustements pas encore comptés ;
+- **un mandat compté par un relevé clôturé est verrouillé** : `PUT /mandates/{id}` répond
+  422, et `PUT /mandates/{id}/end` refuse une date de fin antérieure à la dernière ligne
+  comptée.
+
+**Ce que l'étape 3 précise par rapport à la proposition :**
+- `POST /bailleurs/{id}/access` accepte `{ "email" }` quand la fiche n'en a pas (il est
+  alors enregistré sur la fiche). Sans email nulle part : 422 sur `email`. Un email déjà
+  utilisé par un autre compte : 422 aussi ;
+- la réponse contient `credentials: { login, password }` **une seule fois**, et `data` (la
+  fiche, avec `has_access: true`). Les identifiants partent aussi par email ;
+- l'identifiant du bailleur est **son email** (`login` de `POST /bailleur/login`) ;
+- `POST /bailleur/login` répond `{ token, user: { id, email, bailleur: { id, full_name,
+  telephone, agency: { id, name } } } }` ; `GET /bailleur/me` renvoie le même `user` ;
+- `PUT /bailleur/password` attend `{ current_password, password, password_confirmation }` ;
+- `POST /bailleur/forgot-password` `{ email }` et `POST /bailleur/reset-password`
+  `{ email, token, password, password_confirmation }` : mêmes réponses que pour le
+  personnel (§2.8 de `front-changes.md`), lien vers `/bailleur/reset-password` ;
+- les notifications du bailleur passent par `GET /notifications` (type
+  `releve_bailleur`, avec `statement_id` et `period`) ;
+- un compte bailleur reçoit **403** sur le back-office et l'app mobile, un compte du
+  personnel reçoit **403** sur `/bailleur/*` ; un accès retiré ou une fiche archivée
+  donnent **403** « Votre accès a été retiré. Contactez votre agence. » ;
+- `GET /bailleur/statements/{period}/pdf` télécharge le PDF avec le jeton du bailleur.
 
 **Le fond de votre demande est juste, et on le garde** : un bien appartient à l'agence ou
 à un bailleur tiers, l'agence encaisse, garde sa commission et reverse le reste. Le
@@ -205,10 +260,11 @@ au personnel d'une agence approuvée. Les permissions sont en §6.5.
 
 | Route | Effet |
 |---|---|
-| `GET /bailleurs?search=&per_page=` | liste paginée, recherche sur le nom et le téléphone |
+| `GET /bailleurs?search=&archived=&per_page=` | liste paginée (`meta` comme les autres listes), recherche sur le nom et le téléphone. `archived` : absent = actifs seuls, `only` = archivés seuls, `with` = tous |
 | `POST /bailleurs` | crée la fiche |
 | `GET /bailleurs/{id}` | la fiche, ses mandats (en cours et passés), ce qui reste à lui reverser |
 | `PUT /bailleurs/{id}` | modifie la fiche |
+| `PUT /bailleurs/{id}/restore` | restaure un bailleur archivé |
 | `DELETE /bailleurs/{id}` | 422 tant qu'un mandat est en cours. S'il a eu des mandats, la fiche est **archivée** (elle disparaît des listes, mais l'historique reste) |
 
 Champs de la fiche :
@@ -226,15 +282,17 @@ Un bailleur dans les réponses :
 ```json
 {
   "id": 8, "prenom": "Ibrahima", "nom": "Camara", "full_name": "Ibrahima Camara",
-  "telephone": "+224620112233", "email": "i.camara@example.gn", "adresse": null,
+  "telephone": "620112233", "email": "i.camara@example.gn", "adresse": null,
   "default_commission_rate": 10, "notes": null,
   "has_access": true,
   "active_mandates_count": 2,
   "balance_due": 5220000,
-  "archived_at": null
+  "archived_at": null,
+  "mandates": [ …dans le détail seulement, au format de §6.2, avec "property": { id, name, code }… ]
 }
 ```
-`balance_due` est le total des relevés clôturés qui n'ont pas encore été reversés.
+`balance_due` est le total des relevés clôturés qui n'ont pas encore été reversés : il
+arrive avec l'étape 2.
 
 ### 6.2 Les mandats
 
@@ -258,9 +316,9 @@ Corps de `POST /properties/{id}/mandates` :
 le mandat en cours, ou `null` si le bien est à l'agence.
 ```json
 "mandate": {
-  "id": 14, "commission_rate": 10, "starts_on": "2026-01-01", "ends_on": null,
-  "charges_to_bailleur": false,
-  "bailleur": { "id": 8, "full_name": "Ibrahima Camara", "telephone": "+224620112233" }
+  "id": 14, "property_id": 3, "commission_rate": 10, "starts_on": "2026-01-01", "ends_on": null,
+  "status": "running", "charges_to_bailleur": false,
+  "bailleur": { "id": 8, "full_name": "Ibrahima Camara", "telephone": "620112233", "archived_at": null }
 }
 ```
 `POST` et `PUT /properties` ne changent pas : le mandat a ses propres routes, parce qu'il
@@ -274,22 +332,45 @@ est daté.
 | `GET /bailleurs/{id}/statements/2026-12` | le relevé d'un mois, brouillon ou clôturé |
 | `POST /bailleurs/{id}/statements/2026-12/close` | clôture : numéro, PDF, chiffres définitifs |
 | `POST /bailleurs/{id}/statements/2026-12/payout` avec `{ "paid_at", "method", "reference" }` | marque le relevé comme reversé |
-| `POST /bailleurs/{id}/adjustments` avec `{ "amount", "label", "date", "property_id" }` | ajoute un ajustement au prochain relevé ouvert. `amount` négatif pour une déduction |
+| `GET /bailleurs/{id}/statements/2026-12/pdf` | le PDF d'un relevé clôturé (avec le jeton) |
+| `GET /bailleurs/{id}/adjustments` | les ajustements pas encore comptés |
+| `POST /bailleurs/{id}/adjustments` avec `{ "amount", "label", "date", "property_id" }` | ajoute un ajustement au prochain relevé ouvert. `amount` négatif pour une déduction ; `date` par défaut aujourd'hui ; `property_id` facultatif, mais un bien de ce bailleur |
 | `DELETE /adjustments/{id}` | retire un ajustement, tant que son relevé n'est pas clôturé |
+
+La liste des relevés :
+```json
+{
+  "open": [
+    { "period": "2027-01", "status": "draft", "can_close": false },
+    { "period": "2026-12", "status": "draft", "can_close": true }
+  ],
+  "closed": [
+    { "period": "2026-11", "status": "paid", "number": "REL-2026-00031", "net": 4870000,
+      "payable": 4870000, "closed_at": "2026-12-02T09:14:00+00:00", "paid_at": "2026-12-05" }
+  ]
+}
+```
+- Seul le **plus ancien** mois ouvert reprend les lignes en retard : affichez les autres
+  comme des brouillons indicatifs.
+- Clôturer un mois alors qu'un plus ancien est ouvert **couvre les deux** : le plus
+  ancien n'aura pas de relevé à part. Proposez de clôturer dans l'ordre.
 
 Un relevé :
 ```json
 {
   "bailleur": { "id": 8, "full_name": "Ibrahima Camara" },
   "period": "2026-12",
+  "covers_from": "2026-12-01",
+  "covers_until": "2026-12-31",
   "status": "closed",
-  "number": "REL-2026-00001",
-  "closed_at": "2027-01-02T09:14:00Z",
+  "number": "REL-2027-00001",
+  "closed_at": "2027-01-02T09:14:00+00:00",
   "paid": null,
   "properties": [
     {
       "property": { "id": 3, "name": "Résidence Nongo Privilège", "code": "RAT-RES-0003" },
       "commission_rate": 10,
+      "charges_to_bailleur": false,
       "due_this_month": 6400000,
       "unpaid": 600000,
       "rent_collected": 5800000,
@@ -307,13 +388,16 @@ Un relevé :
   "totals": {
     "rent_collected": 5800000, "charges_collected": 0, "deposit_retained": 0,
     "commission": 580000, "refunds": 0, "adjustments": -350000, "carried_over": 0,
-    "net": 4870000
+    "net": 4870000, "payable": 4870000
   },
   "payments": [
     { "paid_at": "2026-12-05", "property_id": 3, "unit_code": "RAT-APP-0003-04", "tenant": "Awa Diallo",
-      "period": "Décembre 2026", "amount": 1450000, "receipt_number": "QUI-2026-00512" }
+      "due_date": "2026-12-05", "amount": 1450000, "rent": 1450000, "charges": 0,
+      "commission": 145000, "receipt_number": "QUI-2026-00512" }
   ],
-  "pdf_url": "https://api.galyimmo.com/…/REL-2026-00001.pdf"
+  "refunds": [],
+  "deposits_retained": [],
+  "pdf_url": "https://api.galyimmo.com/api/v1/bailleurs/8/statements/2026-12/pdf"
 }
 ```
 - `pdf_url` vaut `null` tant que le relevé est un brouillon.
@@ -335,8 +419,34 @@ Un relevé :
 | `GET /bailleur/properties` | ses biens sous mandat en cours, leurs unités, et pour chaque unité louée : le nom du locataire, le loyer, les dates du bail |
 | `GET /bailleur/statements` et `GET /bailleur/statements/2026-12` | **ses relevés clôturés seulement**, au même format qu'en §6.3 |
 
+`GET /bailleur/properties` :
+```json
+[
+  {
+    "property": { "id": 3, "name": "Résidence Nongo Privilège", "code": "RAT-RES-0003",
+                  "type": "Résidence", "address": "Nongo, près du marché" },
+    "mandate": { "commission_rate": 10, "charges_to_bailleur": false,
+                 "starts_on": "2026-06-01", "ends_on": null },
+    "units": [
+      { "id": 21, "unit_code": "RAT-APP-0003-04", "unit_number": "APT-004", "type": "Appartement",
+        "status": "rented",
+        "lease": { "tenant": "Awa Diallo", "rent": 1450000, "charges": 0,
+                   "starts_on": "2026-03-01", "ends_on": "2027-02-28" } },
+      { "id": 22, "unit_code": "RAT-APP-0003-05", "unit_number": "APT-005", "type": "Appartement",
+        "status": "available", "lease": null }
+    ]
+  }
+]
+```
+- les unités **vacantes** sont là, avec leur seul statut (`lease: null`), comme vous le
+  demandiez ;
+- `ends_on` d'un bail est son **dernier jour couvert** ;
+- `GET /bailleur/statements` a le format des relevés clôturés de §6.3 (`closed`), sans
+  les mois ouverts.
+
 Le portail ne montre que les relevés clôturés, parce qu'un brouillon peut encore changer :
-le bailleur ne doit jamais voir un chiffre qui bougera ensuite.
+le bailleur ne doit jamais voir un chiffre qui bougera ensuite (404 sur un mois non
+clôturé).
 
 ### 6.5 Les permissions
 
@@ -423,7 +533,17 @@ Comme vous, on laisse de côté pour l'instant :
 
 ## Ce qu'on attend de vous
 
-1. Votre accord sur les trois changements de structure : fiche et compte séparés, mandat
-   daté, relevé sur l'argent encaissé avec clôture.
-2. Vos remarques sur les deux règles par défaut de la §8 (charges, base de la commission).
-3. Où vit le portail du bailleur (§4).
+Vous aviez répondu aux trois questions (accord sur la structure, règles par défaut, portail
+dans l'application Angular) dans [bailleur-agreement.md](bailleur-agreement.md). Les trois
+étapes sont livrées : ce document est le contrat à suivre, et les encadrés en tête disent
+ce qui a été précisé en codant.
+
+Par où commencer, dans l'ordre :
+1. l'écran **Bailleurs** et le bloc **mandat** sur la fiche d'un bien (§6.1, §6.2) ;
+2. l'onglet **Relevés** de la fiche d'un bailleur : brouillon, clôture, reversement,
+   ajustements, PDF (§6.3) ;
+3. les boutons d'**accès** sur la fiche, puis la section **`/bailleur/...`** du portail
+   (§6.4).
+
+Si un point ne colle pas à vos écrans, écrivez-le dans un fichier `bailleur-feedback.md` :
+on ajuste avant que vous ne codiez dessus.

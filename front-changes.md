@@ -1,6 +1,6 @@
 # API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `fix/auth-hardening`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `feature/landlords`.
 **Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
 [front-showcase.md](front-showcase.md), l'app mobile le sien : [front-mobile.md](front-mobile.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
@@ -1167,6 +1167,33 @@ jour, et qui ne reçoit plus de rappels) :
 
 ---
 
+## 8 ter. 🟢 Bailleurs, mandats et relevés (nouveau)
+
+Le contrat complet est dans [bailleur-response.md](bailleur-response.md) : §6.1 (bailleurs),
+§6.2 (mandats), §6.3 (relevés), et l'encadré d'avancement en tête du document. En bref :
+- un nouvel écran **Bailleurs** : liste (recherche, filtre `archived`), fiche avec ses
+  mandats, création, modification, archivage, restauration ;
+- sur la fiche d'un bien : le **mandat en cours** (`mandate`, ou `null` = bien de l'agence),
+  l'historique (`GET /properties/{id}/mandates`), et les actions « confier à un bailleur »,
+  « corriger », « mettre fin au mandat » ;
+- rien à faire pour le contrat de bail : `contrat_url` nomme maintenant le bon bailleur et
+  affiche le vrai loyer mensuel ;
+- sur la fiche d'un bailleur, un onglet **Relevés** : la liste (mois ouverts, relevés
+  clôturés), le détail d'un mois, les boutons « Clôturer » (si `can_close`) et « Enregistrer
+  le reversement » (si `status = closed` et `totals.payable > 0`), le PDF téléchargé avec
+  le jeton, et les **ajustements** (ajouter, retirer tant qu'ils ne sont pas comptés) ;
+- `balance_due` sur la fiche : ce que l'agence doit encore au bailleur ;
+- un mandat compté par un relevé clôturé ne se corrige plus (422) : masquez « Corriger »
+  quand l'API le refuse, ou affichez son message ;
+- sur la fiche d'un bailleur, les boutons **« Donner un accès »**, « Réinitialiser le mot
+  de passe » et « Retirer l'accès » (selon `has_access`, permission `bailleurs.access`),
+  avec l'affichage unique des `credentials`, comme pour un locataire ;
+- le **portail du bailleur**, dans la section `/bailleur/...` : connexion, mot de passe
+  oublié (`/bailleur/reset-password`), mes biens, mes relevés et leur PDF, changement de
+  mot de passe (`bailleur-response.md` §6.4 et l'encadré de l'étape 3).
+
+---
+
 ## 8 bis. 🟢 Tableau de bord (`GET /dashboard`, nouveau)
 
 Réponse à votre demande [dashboard-requirements.md](dashboard-requirements.md) : tout est
@@ -1205,3 +1232,5 @@ différences). En bref :
 | 15 | Tableau de bord | 🟢 brancher le dashboard sur `GET /dashboard` ; masquer les cartes dont le bloc vaut `null` (8 bis) |
 | 16 | Rappels de loyer | 🟢 écrans de réglage : plateforme (super admin), paramètres de l'agence, fiche d'un locataire (8.5) |
 | 17 | Connexion | 🟢 utiliser `user.structure.status` et `user.permissions` de la réponse de `/login` ; gérer le 429 et le 401 du jeton périmé (2.1, 2.3) |
+| 18 | Bailleurs | 🟢 écran Bailleurs, bloc « mandat » sur la fiche d'un bien, onglet Relevés, accès au portail (8 ter, `bailleur-response.md` §6.1 à §6.3) |
+| 19 | Portail bailleur | 🟢 section `/bailleur/...` : connexion, mes biens, mes relevés, mot de passe (`bailleur-response.md` §6.4) |
