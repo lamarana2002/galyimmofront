@@ -25,7 +25,7 @@ Code : `src/Identity/` (voir son [README](../src/Identity/README.md)) : middlewa
 | `auth:sanctum` | toutes les routes connectées | pas de jeton (401) |
 | `user.active` | toutes les routes connectées, mobile compris | compte suspendu ou rejeté : 403, et son jeton est supprimé |
 | `staff` | tout le back-office | un compte locataire (403) |
-| `structure.approved` | le back-office, sauf voir et modifier sa propre agence | agence `pending`, `rejected` ou `blocked` : 403 avec `structure_status` |
+| `structure.approved` | le back-office, sauf voir et modifier sa propre agence | agence `pending`, `rejected` ou `blocked` : 403 avec `structure_status` ; agence supprimée : 403 avec `structure_status: deleted` |
 | `super-admin` | agences (sauf la sienne), catalogue des types, contenu du site public, géographie | tout compte qui a une agence |
 | `permission:xxx` | chaque route du back-office d'agence | un membre dont aucun rôle ne donne la permission (403). Le super admin passe |
 
@@ -36,11 +36,57 @@ et la fiche de son agence : le front affiche son statut grâce à `structure_sta
 Suspendre un membre (`PUT /users/{id}` avec `status: suspended`) coupe ses sessions tout
 de suite. Changer son mot de passe coupe ses **autres** sessions.
 
+### Une agence supprimée
+
+La suppression d'une agence est douce (`SoftDeletes`) : ses membres gardent leur
+`structure_id`, mais `$user->structure` devient vide. **Attention** : « pas d'agence »
+veut normalement dire « super admin ». C'est pourquoi `structure.approved` et `/login`
+testent explicitement `structure_id !== null && structure === null` et refusent (403
+« Votre agence a été supprimée »). En plus, `DELETE /structures/{id}` supprime tout de
+suite les jetons de son **personnel**. Ses **locataires** gardent l'app mobile, en lecture :
+ils ne sont pas responsables de ce qui arrive à l'agence (même choix pour une agence
+bloquée).
+
+## Sessions : jetons Sanctum
+
+- **Durée de vie glissante** : un jeton inutilisé depuis `sanctum.idle_expiration` minutes
+  (30 jours, `SANCTUM_IDLE_MINUTES`) est refusé (401). Chaque requête repousse la limite :
+  quelqu'un qui se sert de l'app chaque semaine ne se reconnecte jamais. C'est fait par
+  `Sanctum::authenticateAccessTokensUsing()` dans `AppServiceProvider`, car l'option
+  `expiration` de Sanctum compte depuis la création, pas depuis le dernier usage.
+- Les jetons périmés sont supprimés chaque nuit à 3h (`prune-idle-tokens`, `routes/console.php`).
+- **Limites de débit** (`AppServiceProvider`, réponses 429 en français) :
+
+  | Route | Limite |
+  |---|---|
+  | `POST /login`, `POST /mobile/login` | 5 par minute pour un même identifiant, 20 par minute pour une même adresse IP |
+  | `POST /inscription` | 3 par heure pour une même adresse IP |
+  | mot de passe oublié | voir plus bas |
+
+  La limite par identifiant bloque l'essai de mots de passe sur un compte, même depuis
+  plusieurs adresses. Elle ne dure qu'une minute : un attaquant ne peut pas bloquer
+  durablement un vrai utilisateur.
+
 ## Inscription d'une agence
 
 `POST /inscription` crée l'agence (`pending`) et son propriétaire : `droit = admin`, rôle
 `proprietaire` dans l'équipe de l'agence. Le super admin l'approuve ensuite
 (`PUT /structures/{id}/status`).
+
+**Qui est prévenu** (`src/Identity/Notifications`, en file d'attente, dans l'app et par
+email) :
+- à l'inscription : **tous les super admins** (`AgencyRegisteredNotification`, type
+  `nouvelle_agence`) ;
+- à chaque changement de statut (approuvée, refusée, bloquée, débloquée) : **les
+  propriétaires de l'agence** (`AgencyStatusChangedNotification`, type `statut_agence`).
+
+`Galyimmo\Identity\Access\Recipients` retrouve ces destinataires. Les rôles étant par
+équipe, chaque recherche se place sur la bonne équipe (0 pour les super admins), puis
+remet l'équipe d'avant.
+
+`/login` et `/me` renvoient le même utilisateur : rôles, **toutes** les permissions (rôles
+compris) et l'agence avec son `status`. Le front sait donc dès la connexion s'il doit
+afficher l'écran « agence en attente ».
 
 ## Rôles et permissions (spatie/laravel-permission, mode équipes)
 

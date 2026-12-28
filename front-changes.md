@@ -1,6 +1,6 @@
 # API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `feature/reminder-settings`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `fix/auth-hardening`.
 **Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
 [front-showcase.md](front-showcase.md), l'app mobile le sien : [front-mobile.md](front-mobile.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
@@ -84,24 +84,39 @@ message `Ce numéro de téléphone est déjà utilisé par un autre compte.`
 ```json
 { "success": true, "token": "12|Xyz…", "user": { …utilisateur, voir 2.6… } }
 ```
-Le jeton s'envoie ensuite sur chaque requête : `Authorization: Bearer 12|Xyz…`. Il ne
-périme pas : il reste valable jusqu'à la déconnexion, un changement de mot de passe ou une
-suspension.
+Le jeton s'envoie ensuite sur chaque requête : `Authorization: Bearer 12|Xyz…`. 🟠 Il
+**périme après 30 jours sans utilisation** (chaque requête repousse la limite). Il est
+aussi coupé par la déconnexion, un changement de mot de passe, une suspension ou la
+suppression de l'agence. Dans tous ces cas, l'API répond **401** : l'intercepteur doit
+renvoyer vers l'écran de connexion.
+
+🟢 `user` contient maintenant **exactement la même chose que `GET /me`** : les rôles,
+toutes les permissions (avant, la liste était vide à la connexion) et `structure`, l'agence
+avec son `status`. Le front peut donc choisir, dès la connexion, entre le tableau de bord
+et l'écran « agence en attente » (2.3), sans attendre un 403.
 
 **Erreurs** :
 - 422 sur `login` : `Les identifiants fournis sont incorrects.` (même message si le compte
   n'existe pas) ;
 - 403 `Ce compte utilisateur a été suspendu.` / `Ce compte utilisateur a été rejeté.` ;
 - 🟠 403 `Les locataires se connectent depuis l'application mobile.` : un compte locataire
-  n'entre jamais dans le back-office.
+  n'entre jamais dans le back-office ;
+- 🟠 403 `Votre agence a été supprimée. Contactez GalyImmo.` ;
+- 🟠 **429** `Trop de tentatives pour cet identifiant. Réessayez dans une minute.` après 5
+  échecs en une minute sur le même identifiant (20 par minute depuis une même adresse).
+  Afficher le message tel quel et désactiver le bouton un moment.
+
+**Pourquoi ces limites** : sans elles, on pouvait essayer des mots de passe sans fin sur un
+compte. La limite ne dure qu'une minute, pour ne pas bloquer un vrai utilisateur.
 
 Un membre d'agence reçoit un jeton **limité à son agence** : il ne voit jamais les données
 d'une autre agence (elles répondent 404). Rien à faire côté front.
 
 ### 2.2 Session : `GET /me`, `POST /logout`
 
-- `GET /me` → `{ "success": true, "user": { … } }`, avec `roles` (objets) et `permissions`
-  (liste de noms, rôles compris). C'est **la** source pour savoir quoi afficher (3.5).
+- `GET /me` → `{ "success": true, "user": { … } }`, avec `roles` (objets), `permissions`
+  (liste de noms, rôles compris) et 🟢 `structure` (l'agence, avec `status` ; `null` pour
+  un super admin). C'est **la** source pour savoir quoi afficher (3.5).
   - un **super admin** se reconnaît à `structure_id: null` ;
   - `user.status` : `active`, `suspended`… ;
   - `user.droit` : `admin` (propriétaire inscrit), `user` (personnel ajouté).
@@ -119,7 +134,16 @@ admin (section 4). Tant qu'elle n'est pas approuvée, ses utilisateurs peuvent :
 
 🔴 Toutes les autres routes répondent 403 (voir 1.2), avec `structure_status`. Il faut un
 **écran « Agence en attente / refusée / bloquée »** qui ne charge pas le tableau de bord.
-Le statut de l'agence est aussi lisible dans `GET /structures/{structure_id}`.
+🟢 Le statut se lit directement dans `user.structure.status`, à la connexion comme dans
+`GET /me`.
+
+🟢 Une agence **supprimée** par la plateforme répond 403 avec `structure_status: "deleted"`
+(« Votre agence a été supprimée. Contactez GalyImmo. »), et ses sessions sont coupées : le
+même écran peut l'afficher.
+
+🟢 **Le propriétaire est prévenu** dans l'app et par email quand l'agence est approuvée,
+refusée, bloquée ou débloquée (notification `statut_agence`, avec `status`). L'écran
+d'attente peut donc dire : « Vous recevrez un email dès que votre agence sera validée. »
 
 ### 2.4 Inscription d'une agence : `POST /inscription` (public, `multipart/form-data`)
 
@@ -146,6 +170,10 @@ Le formulaire crée **l'agence et son propriétaire** en une fois :
 - Le compte créé est le **propriétaire** de l'agence (`droit: "admin"`, rôle `proprietaire`).
 - L'agence est `pending` : après connexion, on arrive sur l'écran d'attente (2.3).
 - Aucun jeton n'est renvoyé : enchaîner avec `POST /login`.
+- 🟢 Les super admins sont prévenus de la nouvelle inscription (notification
+  `nouvelle_agence`, avec `structure_id`, et un email).
+- 🟠 **429** `Trop d'inscriptions depuis cette adresse. Réessayez plus tard.` au-delà de 3
+  inscriptions par heure depuis la même adresse, contre la création d'agences en masse.
 
 ### 2.5 Profil de l'utilisateur connecté : `/profile`
 
@@ -197,7 +225,10 @@ Réponse : `{ "success": true, "message": "Profil mis à jour avec succès.", "d
   l'identifiant du bail ou de la facture concernée), `lu` (booléen), `lu_at`, `created_at`.
 - `PUT /notifications/{id}/read` → marque comme lue ; `PUT /notifications/read-all` → toutes.
 - Types envoyés au personnel : rappels de loyer (récapitulatif par agence), fin de bail
-  (`fin_de_bail`, section 7.3 bis), remboursement à faire après une résiliation.
+  (`fin_de_bail`, section 7.3 bis), remboursement à faire après une résiliation,
+  🟢 `statut_agence` (au propriétaire : agence approuvée, refusée, bloquée ou débloquée).
+- 🟢 Type envoyé aux super admins : `nouvelle_agence` (une agence attend leur approbation ;
+  `data.structure_id` mène à sa fiche).
 
 ### 2.8 🟢 Mot de passe oublié (nouveau)
 
@@ -1173,3 +1204,4 @@ différences). En bref :
 | 14 | Biens et unités | 🔴 retirer `code` du formulaire d'un bien ; afficher les nouvelles références ; gérer le 422 sur `unit_number` (5.1 bis) |
 | 15 | Tableau de bord | 🟢 brancher le dashboard sur `GET /dashboard` ; masquer les cartes dont le bloc vaut `null` (8 bis) |
 | 16 | Rappels de loyer | 🟢 écrans de réglage : plateforme (super admin), paramètres de l'agence, fiche d'un locataire (8.5) |
+| 17 | Connexion | 🟢 utiliser `user.structure.status` et `user.permissions` de la réponse de `/login` ; gérer le 429 et le 401 du jeton périmé (2.1, 2.3) |

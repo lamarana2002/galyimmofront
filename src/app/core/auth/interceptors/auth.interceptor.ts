@@ -43,9 +43,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         const message = body.message ?? '';
 
         if (body.structure_status) {
-          // Agence en attente / refusée / bloquée : l'utilisateur reste
-          // connecté mais ne peut plus accéder au reste du back-office.
+          // Agence en attente / refusée / bloquée / supprimée : l'utilisateur reste
+          // connecté (sauf agence supprimée) mais ne peut plus accéder au reste du back-office.
           agencyAccess.set({ status: body.structure_status, message });
+          router.navigate(['/agence-statut']);
+        } else if (message.includes('agence a été supprimée')) {
+          // Repli si ce 403 (ex. pendant /login, avant tout jeton) ne porte pas
+          // `structure_status` : le message seul suffit à identifier le cas.
+          agencyAccess.set({ status: 'deleted', message });
           router.navigate(['/agence-statut']);
         } else if (message.includes('compte utilisateur') || message.includes('application mobile')) {
           // Compte suspendu/rejeté (jeton déjà révoqué côté serveur),

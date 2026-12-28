@@ -153,24 +153,28 @@ export class Notifications implements OnInit {
 
   getCategoryIcon(type: string): string {
     const map: Record<string, string> = {
-      contact:     'lucideMail',
-      visit:       'lucideCalendar',
-      payment:     'lucideCheckCircle2',
-      system:      'lucideSettings',
-      alert:       'lucideCircleAlert',
-      fin_de_bail: 'lucideClock',
+      contact:       'lucideMail',
+      visit:         'lucideCalendar',
+      payment:       'lucideCheckCircle2',
+      system:        'lucideSettings',
+      alert:         'lucideCircleAlert',
+      fin_de_bail:   'lucideClock',
+      statut_agence: 'lucideCircleAlert',
+      nouvelle_agence: 'lucideUser',
     };
     return map[type] || 'lucideBell';
   }
 
   getCategoryClass(type: string): string {
     const map: Record<string, string> = {
-      contact:     'bg-blue-100 text-blue-600',
-      visit:       'bg-purple-100 text-purple-600',
-      payment:     'bg-emerald-100 text-emerald-600',
-      system:      'bg-slate-100 text-slate-600',
-      alert:       'bg-red-100 text-red-600',
-      fin_de_bail: 'bg-orange-100 text-orange-600',
+      contact:       'bg-blue-100 text-blue-600',
+      visit:         'bg-purple-100 text-purple-600',
+      payment:       'bg-emerald-100 text-emerald-600',
+      system:        'bg-slate-100 text-slate-600',
+      alert:         'bg-red-100 text-red-600',
+      fin_de_bail:   'bg-orange-100 text-orange-600',
+      statut_agence: 'bg-amber-100 text-amber-600',
+      nouvelle_agence: 'bg-indigo-100 text-indigo-600',
     };
     return map[type] || 'bg-gray-100 text-gray-600';
   }
@@ -180,5 +184,12 @@ export class Notifications implements OnInit {
     const locationId = n?.data?.location_id;
     if (!locationId) return;
     this.router.navigate(['/contrats'], { queryParams: { location_id: locationId } });
+  }
+
+  // front-changes.md 2.7 : notification envoyée aux super admins, liée via data.structure_id.
+  goToStructure(n: NotificationModel | null): void {
+    const structureId = n?.data?.structure_id;
+    if (!structureId) return;
+    this.router.navigate(['/structures', structureId]);
   }
 }

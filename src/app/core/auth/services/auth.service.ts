@@ -5,6 +5,7 @@ import { Observable, tap, catchError, throwError } from 'rxjs';
 import { RegisterPayload } from '../interfaces/register-payload.interface';
 import { environment } from '../../../../environments/environment';
 import { AuthUser } from '../interfaces/auth-user.interface';
+import { AgencyAccessService } from './agency-access.service';
 
 // Helpers calculés côté Angular (non stockés)
 export function getUserFullName(u: AuthUser): string {
@@ -54,14 +55,9 @@ export class AuthService {
   readonly isAgent = this.createRoleCheck('agent');
 
   readonly userRoles = computed(() => this._user()?.roles.map((r) => r.name) ?? []);
-  readonly userPermissions = computed(() => {
-    const roles = this._user()?.roles ?? [];
-    const permissions = new Set<string>();
-    roles.forEach((r) => {
-      r.permissions?.forEach((p) => permissions.add(p.name));
-    });
-    return Array.from(permissions);
-  });
+  // front-changes.md 2.6 : `permissions` est maintenant toujours la liste complète
+  // (rôles compris), renvoyée par /login comme par /me.
+  readonly userPermissions = computed(() => this._user()?.permissions ?? []);
   // email_verified_at (snake_case — champ réel de la migration)
   readonly emailVerified = computed(() => !!this._user()?.email_verified_at);
   // hasStructure : structure_id non null
@@ -84,6 +80,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
+    private agencyAccess: AgencyAccessService,
   ) {}
 
   // ── Login ──────────────────────────────────────────────────────
@@ -216,6 +213,25 @@ export class AuthService {
     //   this.router.navigate(['/auth/verify-email']);
     //   return;
     // }
+
+    // front-changes.md 2.1/2.3 : `user.structure` donne le statut de l'agence dès la
+    // connexion, sans attendre le premier 403. `structure_id` non null + `structure`
+    // null = agence supprimée (identity.md).
+    if (user.structure_id) {
+      if (!user.structure) {
+        this.agencyAccess.set({
+          status: 'deleted',
+          message: 'Votre agence a été supprimée. Contactez GalyImmo.',
+        });
+        this.router.navigate(['/agence-statut']);
+        return;
+      }
+      if (user.structure.status !== 'approved') {
+        this.agencyAccess.set({ status: user.structure.status, message: '' });
+        this.router.navigate(['/agence-statut']);
+        return;
+      }
+    }
 
     const roleNames = user.roles?.map(r => r.name) ?? [];
 

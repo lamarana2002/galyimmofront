@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-export type AgencyAccessStatus = 'pending' | 'rejected' | 'blocked';
+// 'deleted' : agence supprimée par la plateforme (front-changes.md 2.3).
+export type AgencyAccessStatus = 'pending' | 'rejected' | 'blocked' | 'deleted';
 
 export interface AgencyAccessState {
   status: AgencyAccessStatus;
