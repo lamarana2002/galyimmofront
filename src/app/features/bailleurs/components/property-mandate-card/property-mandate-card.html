@@ -1,0 +1,197 @@
+<div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-4">
+  <div class="px-5 py-4 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center flex-shrink-0">
+        <ng-icon name="lucideHandshake" size="18" class="text-primary-700"></ng-icon>
+      </div>
+
+      @if (currentMandate(); as m) {
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="font-bold text-primary-900 text-sm truncate">
+              Confié à {{ m.bailleur?.full_name }}
+            </p>
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border"
+              [class]="
+                m.status === 'running'
+                  ? 'bg-green-100 text-green-700 border-green-200'
+                  : 'bg-blue-100 text-blue-700 border-blue-200'
+              "
+            >
+              {{ statusLabel() }}
+            </span>
+          </div>
+          <p class="text-xs text-primary-400 mt-0.5">
+            Commission {{ m.commission_rate }} % · depuis le {{ m.starts_on | date: 'dd/MM/yyyy' }}
+            @if (m.ends_on) {
+              · se termine le {{ m.ends_on | date: 'dd/MM/yyyy' }}
+            }
+            @if (m.charges_to_bailleur) {
+              · charges reversées
+            }
+          </p>
+        </div>
+      } @else {
+        <div>
+          <p class="font-bold text-primary-900 text-sm">Bien de l'agence</p>
+          <p class="text-xs text-primary-400 mt-0.5">Aucun mandat de gestion en cours.</p>
+        </div>
+      }
+    </div>
+
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button
+        (click)="toggleHistory()"
+        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl transition"
+      >
+        <ng-icon name="lucideHistory" size="14"></ng-icon>
+        Historique
+      </button>
+
+      @if (currentMandate(); as m) {
+        <button
+          *appHasPermission="['mandates.manage']"
+          (click)="openCorrect()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition"
+        >
+          <ng-icon name="lucidePencil" size="14"></ng-icon>
+          Corriger
+        </button>
+        <button
+          *appHasPermission="['mandates.manage']"
+          (click)="openEndPrompt()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-500 bg-white hover:bg-red-50 border border-gray-200 rounded-xl transition"
+        >
+          <ng-icon name="lucideCalendarX" size="14"></ng-icon>
+          Mettre fin
+        </button>
+      } @else {
+        <button
+          *appHasPermission="['mandates.manage']"
+          (click)="openAssign()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition"
+        >
+          <ng-icon name="lucideHandshake" size="14"></ng-icon>
+          Confier à un bailleur
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ── Historique ── -->
+  @if (showHistory()) {
+    <div class="border-t border-gray-100 px-5 py-4 bg-gray-50/60">
+      @if (loadingHistory()) {
+        <p class="text-xs text-primary-400">Chargement de l'historique...</p>
+      } @else if (!history() || history()!.length === 0) {
+        <p class="text-xs text-primary-400">Aucun historique de mandat sur ce bien.</p>
+      } @else {
+        <div class="space-y-2">
+          @for (m of history(); track m.id) {
+            <div class="flex items-center justify-between gap-3 text-xs bg-white border border-gray-100 rounded-xl px-3 py-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <a
+                  [routerLink]="['/bailleurs', m.bailleur?.id]"
+                  class="font-semibold text-primary-800 hover:text-secondary-600 truncate"
+                >
+                  {{ m.bailleur?.full_name }}
+                </a>
+                <span
+                  class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold rounded-full border flex-shrink-0"
+                  [class]="
+                    m.status === 'running'
+                      ? 'bg-green-100 text-green-700 border-green-200'
+                      : m.status === 'upcoming'
+                        ? 'bg-blue-100 text-blue-700 border-blue-200'
+                        : 'bg-gray-100 text-primary-500 border-gray-200'
+                  "
+                >
+                  {{ { upcoming: 'À venir', running: 'En cours', ended: 'Terminé' }[m.status] }}
+                </span>
+              </div>
+              <span class="text-primary-400 flex-shrink-0">
+                {{ m.starts_on | date: 'dd/MM/yyyy' }}
+                @if (m.ends_on) {
+                  → {{ m.ends_on | date: 'dd/MM/yyyy' }}
+                }
+                · {{ m.commission_rate }} %
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- ══ MODAL CONFIER / CORRIGER ══ -->
+@if (showAssignModal()) {
+  <app-mandate-modal
+    [propertyId]="propertyId"
+    [mandate]="currentMandate()"
+    (saved)="onMandateSaved($event)"
+    (cancel)="closeAssignModal()"
+  />
+}
+
+<!-- ══ PROMPT METTRE FIN ══ -->
+@if (showEndPrompt()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" (click)="closeEndPrompt()">
+    <div class="absolute inset-0 bg-primary-900/50 backdrop-blur-sm"></div>
+    <div
+      class="relative z-10 w-full max-w-sm bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="font-bold text-primary-900 flex items-center gap-2">
+          <ng-icon name="lucideCalendarX" size="16" class="text-red-500"></ng-icon>
+          Mettre fin au mandat
+        </h3>
+        <button (click)="closeEndPrompt()" class="p-1.5 hover:bg-gray-200 rounded-lg transition">
+          <ng-icon name="lucideX" size="16" class="text-primary-400"></ng-icon>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        @if (endError()) {
+          <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+            {{ endError() }}
+          </div>
+        }
+        <p class="text-sm text-primary-500">
+          À partir de cette date, le bien revient à l'agence (ou au mandat suivant s'il y en a un).
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Date de fin</label>
+          <input
+            [ngModel]="endingOn()"
+            (ngModelChange)="endingOn.set($event)"
+            type="date"
+            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-end gap-2 bg-gray-50">
+        <button
+          (click)="closeEndPrompt()"
+          [disabled]="ending()"
+          class="px-4 py-2.5 text-sm font-semibold text-primary-600 border border-gray-200 hover:bg-gray-100 rounded-xl transition disabled:opacity-50"
+        >
+          Annuler
+        </button>
+        <button
+          (click)="confirmEnd()"
+          [disabled]="ending()"
+          class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-xl transition disabled:opacity-50"
+        >
+          @if (ending()) {
+            <div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+          }
+          Mettre fin
+        </button>
+      </div>
+    </div>
+  </div>
+}

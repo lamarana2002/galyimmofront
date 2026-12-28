@@ -141,6 +141,9 @@
 
     <div class="px-6 pb-8">
 
+    <!-- ══ MANDAT DE GESTION ══ -->
+    <app-property-mandate-card [propertyId]="b.id" [mandate]="b.mandate ?? null" />
+
     <!-- ══════════════════════ HAS_UNITS = TRUE ══════════════════════ -->
     @if (b.has_units) {
 
