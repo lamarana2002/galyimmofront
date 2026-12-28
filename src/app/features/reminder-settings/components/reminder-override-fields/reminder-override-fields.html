@@ -1,0 +1,106 @@
+<div class="space-y-4">
+
+  <!-- ── Activé ── -->
+  <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100">
+    <div>
+      <p class="text-sm font-semibold text-primary-800">Rappels activés</p>
+      @if (!isCustom('enabled')) {
+        <p class="text-xs text-primary-400 mt-0.5">
+          {{ effective().enabled.value ? 'Oui' : 'Non' }} — {{ sourceLabel('enabled') }}
+        </p>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      @if (isCustom('enabled')) {
+        <label class="flex items-center gap-2 cursor-pointer">
+          <div class="relative">
+            <input
+              type="checkbox"
+              [ngModel]="draft().enabled"
+              (ngModelChange)="setEnabled($event)"
+              class="sr-only peer"
+            />
+            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition peer-checked:bg-secondary-500"></div>
+          </div>
+        </label>
+      }
+      <button
+        type="button"
+        (click)="toggleCustom('enabled')"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+        [class]="isCustom('enabled')
+          ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+      >
+        @if (isCustom('enabled')) {
+          <span class="inline-flex items-center gap-1">
+            <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+            Hérité
+          </span>
+        } @else {
+          Personnaliser
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Champs numériques ── -->
+  @for (field of numericFields; track field) {
+    <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100 last:border-0">
+      <div>
+        <p class="text-sm font-semibold text-primary-800">
+          @switch (field) {
+            @case ('days_before') { Rappel avant l'échéance (jours) }
+            @case ('days_after') { Premier rappel de retard (jours après) }
+            @default { Relance tous les (jours) }
+          }
+        </p>
+        @if (!isCustom(field)) {
+          <p class="text-xs text-primary-400 mt-0.5">
+            {{ effective()[field].value }} — {{ sourceLabel(field) }}
+          </p>
+        }
+      </div>
+      <div class="flex items-center gap-3">
+        @if (isCustom(field)) {
+          <input
+            type="number"
+            [min]="bounds[field].min"
+            [max]="bounds[field].max"
+            [ngModel]="draft()[field]"
+            (ngModelChange)="setValue(field, $event)"
+            class="w-20 px-3 py-1.5 text-sm text-center border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+          />
+        }
+        <button
+          type="button"
+          (click)="toggleCustom(field)"
+          class="text-xs font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+          [class]="isCustom(field)
+            ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+            : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+        >
+          @if (isCustom(field)) {
+            <span class="inline-flex items-center gap-1">
+              <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+              Hérité
+            </span>
+          } @else {
+            Personnaliser
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="flex justify-end pt-1">
+    <button
+      type="button"
+      [disabled]="!isDirty() || saving()"
+      (click)="onSave()"
+      class="px-4 py-2 text-sm font-semibold text-white bg-secondary-600 rounded-xl hover:bg-secondary-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+    >
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </div>
+</div>

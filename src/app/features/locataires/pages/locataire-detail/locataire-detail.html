@@ -210,6 +210,10 @@
             </div>
           </div>
         }
+
+        <div *appHasPermission="['reminders.manage']">
+          <app-tenant-reminder-settings-card [locataireId]="l.id" />
+        </div>
       </div>
     </div>
 

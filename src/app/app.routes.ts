@@ -230,6 +230,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/teams/pages/teams/teams').then((m) => m.Teams),
       },
       {
+        path: 'reminder-settings',
+        canActivate: [permissionGuard(['reminders.manage'])],
+        loadComponent: () =>
+          import('./features/reminder-settings/pages/agency-reminder-settings/agency-reminder-settings').then(
+            (m) => m.AgencyReminderSettings,
+          ),
+      },
+      {
+        path: 'platform-reminder-settings',
+        canActivate: [roleGuard(['super-admin'])],
+        loadComponent: () =>
+          import('./features/reminder-settings/pages/platform-reminder-settings/platform-reminder-settings').then(
+            (m) => m.PlatformReminderSettings,
+          ),
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/pages/notifications/notifications').then(

@@ -17,7 +17,8 @@ import {
   lucideBanknote,
   lucideKanban,
   lucideSettings,
-  lucideShieldCheck
+  lucideShieldCheck,
+  lucideBellRing
 } from '@ng-icons/lucide';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -28,9 +29,9 @@ interface NavItem {
   icon: string;
   link: string;
   role?: string;
-  // Masque l'entrée pour ce rôle même sans `role` (ex: Dashboard, qui n'a pas de
+  // Masque l'entrée pour ce(s) rôle(s) même sans `role` (ex: Dashboard, qui n'a pas de
   // sens pour le super admin — dashboard-response.md §2.6).
-  excludeRole?: string;
+  excludeRole?: string | string[];
   badge?: 'pro' | 'unread';
 }
 
@@ -63,7 +64,8 @@ type User = {
       lucideBanknote,
       lucideKanban,
       lucideSettings,
-      lucideShieldCheck
+      lucideShieldCheck,
+      lucideBellRing
     }),
   ],
   templateUrl: './sidebar.html',
@@ -76,7 +78,10 @@ export class Sidebar implements OnInit {
 
   isNavVisible(nav: NavItem): boolean {
     if (nav.role && !this.userRoles.includes(nav.role)) return false;
-    if (nav.excludeRole && this.userRoles.includes(nav.excludeRole)) return false;
+    if (nav.excludeRole) {
+      const excluded = Array.isArray(nav.excludeRole) ? nav.excludeRole : [nav.excludeRole];
+      if (excluded.some((r) => this.userRoles.includes(r))) return false;
+    }
     return true;
   }
 
@@ -93,6 +98,8 @@ export class Sidebar implements OnInit {
     { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
     { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
     { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
+    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
+    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
     { label: 'Teams', icon: 'lucideUsers', link: '/teams', role: 'super-admin' },
     { label: 'FAQs', icon: 'lucideHelpCircle', link: '/faqs', role: 'super-admin' },
     { label: 'Témoignages', icon: 'lucideMessageSquare', link: '/testimonials', role: 'super-admin' },
