@@ -3,8 +3,44 @@
 **Qui écrit ce document :** le back, en réponse à
 [late-fee-requirements.md](late-fee-requirements.md).
 
-**Statut : proposition à valider.** Rien n'est codé. Si vous êtes d'accord, ce document
-devient le contrat et on code dans l'ordre du §9.
+**Statut : validé** ([late-fee-agreement.md](late-fee-agreement.md)). Ce document est
+maintenant le contrat. Avancement :
+
+| Étape (§9) | État |
+|---|---|
+| 1. Réglages | ✅ **livrée** : routes du §7.1, permission `late_fees.manage` |
+| 2. Conditions du bail | ✅ **livrée** : `late_fee_terms` sur les baux, article du contrat, routes du §7.3 |
+| 3. Application | ✅ **livrée** : job quotidien, `late_fee` et `total_due` sur les échéances, ordre des paiements, annulation, notification, reçu, mention dans les rappels |
+| 4. Chiffres | ✅ **livrée** : bloc `late_fees` du tableau de bord, option `late_fees_to_bailleur` du mandat, pénalités dans le relevé |
+
+> **⚠️ Correction après votre accord : relisez les §2, §7.4 et §7.6.**
+> Votre remarque sur l'affichage (« loyer réglé · pénalité en attente ») nous a fait
+> trouver une erreur dans notre propre document. Telle qu'écrite, une pénalité restée due
+> laissait l'échéance ouverte. Or tout s'appuie sur ce statut : l'ordre des paiements
+> (une échéance ne se paie qu'une fois les plus anciennes soldées), les retards du tableau
+> de bord, les rappels et les impayés du relevé bailleur. Exemple : janvier a son loyer
+> réglé et 10 000 GNF de pénalité en attente ; le locataire paie 500 000 GNF pour février ;
+> 10 000 GNF partaient sur la pénalité de janvier et **février restait en retard**.
+> C'est exactement ce que le §2 voulait éviter, mais d'une échéance à l'autre.
+>
+> **La correction : la pénalité est une dette à part, jamais un retard de loyer.**
+> - le statut d'une échéance et son `balance_due` ne portent que sur le loyer et les
+>   charges : une échéance dont seule la pénalité reste due est `paid` ;
+> - la pénalité a son propre solde (`late_fee.balance`), et l'échéance gagne `total_due` ;
+> - un paiement règle d'abord **les loyers et charges des échéances déjà échues**, puis les
+>   pénalités, puis seulement l'avance sur les mois à venir (précisé en codant, voir §2).
+>
+> Votre affichage devient plus simple : `status: "paid"` avec `late_fee.balance > 0`.
+
+**Ce que l'étape 1 précise par rapport à la proposition (§7.1) :**
+- `rate_type` et `rate_value` vont **ensemble** : un niveau change les deux, ou hérite des
+  deux. Sinon, une agence qui passe en `fixed` hériterait du `2` de la plateforme et
+  appliquerait une pénalité de 2 GNF ;
+- `cap_amount: null` veut dire « j'hérite », comme pour les autres réglages. Pour dire
+  « pas de plafond » à un niveau, envoyez `cap_amount: 0`. Dans `effective`, l'absence de
+  plafond est renvoyée `null` ;
+- le `GET` d'un locataire renvoie aussi `via_property` : le bien de son bail en cours, par
+  lequel passe la cascade (`null` s'il n'a pas de bail en cours).
 
 ---
 
@@ -65,9 +101,22 @@ Exemple : échéance de 500 000 GNF, pénalité de 10 000 GNF, le locataire vers
   loyer, l'échéance reste en retard alors que le locataire a versé le montant de son
   loyer. Le bailleur touche moins.
 
-La règle existante « l'échéance la plus ancienne d'abord » ne change pas : un paiement
-solde l'échéance la plus ancienne (loyer, charges, puis pénalité) avant de passer à la
-suivante.
+**Et d'une échéance à l'autre, c'est la même règle** (corrigée après votre accord, puis
+précisée en codant). Un paiement règle, à chaque étape de la plus ancienne à la plus
+récente :
+
+1. **les loyers et charges des échéances déjà échues** à la date du paiement ;
+2. **puis les pénalités** ;
+3. **puis seulement les loyers à venir**, c'est-à-dire l'avance.
+
+Pourquoi l'étape 3 : tout le calendrier d'un bail est créé dès la signature. Un bail de
+12 mois a 12 échéances ouvertes. Avec « tous les loyers d'abord », un versement en trop
+partirait sur les mois futurs, et une pénalité ne serait payée qu'une fois toute l'année
+réglée.
+
+Exemple : janvier a son loyer réglé et 10 000 GNF de pénalité en attente. Le locataire
+paie 500 000 GNF pour février. Les 500 000 GNF soldent février ; la pénalité de janvier
+attend le prochain versement. Une pénalité ne fait donc jamais passer un loyer en retard.
 
 ---
 
@@ -228,18 +277,26 @@ Chaque échéance (`/locations/{id}/factures`, `/factures/{id}`, et l'app mobile
 ```json
 "late_fee": {
   "amount": 10000,
-  "applied_at": "2026-12-16T07:30:00Z",
+  "applied_at": "2026-12-16 07:30:00",
   "waived_at": null,
   "waived_by": null,
-  "paid": 0
+  "paid": 0,
+  "balance": 10000
 }
 ```
 
-- `late_fee` vaut `null` quand aucune pénalité n'a été appliquée.
-- `amount` et `balance_due` de l'échéance **incluent** la pénalité non annulée. Une
-  échéance n'est `paid` que quand la pénalité est réglée aussi.
-- Une pénalité annulée reste visible (`waived_at` renseigné), mais ne compte plus dans le
-  solde.
+- `late_fee` vaut `null` quand aucune pénalité n'a été appliquée. Le bloc gagne
+  `balance` : ce qui reste dû sur la pénalité (`amount − paid`, ou 0 si annulée).
+- **Le statut, `amount` et `balance_due` de l'échéance ne portent que sur le loyer et les
+  charges** (corrigé après votre accord). Une échéance dont le loyer et les charges sont
+  soldés est `paid`, même si sa pénalité reste due : elle n'est jamais « en retard » à
+  cause d'une pénalité.
+- L'échéance gagne `total_due` : `balance_due + late_fee.balance`, ce que le locataire doit
+  encore en tout sur cette échéance.
+- Une pénalité annulée reste visible (`waived_at` renseigné), mais ne compte plus dans
+  aucun solde.
+- Pour l'affichage « Loyer réglé · pénalité en attente » : `status: "paid"` et
+  `late_fee.balance > 0`.
 
 ### 7.5 Annuler une pénalité
 
@@ -256,8 +313,13 @@ Chaque échéance (`/locations/{id}/factures`, `/factures/{id}`, et l'app mobile
   Nouveau type de notification : `penalite_retard`.
 - **Le reçu** affiche une ligne « Pénalité de retard » quand un paiement en règle une.
 - **Le tableau de bord** (`GET /dashboard`, [dashboard-response.md](dashboard-response.md))
-  gagne un bloc `late_fees` : `applied`, `collected`, `waived` du mois. Les pénalités ne
-  sont **jamais** mélangées aux loyers de `rent_collection`.
+  gagne un bloc `late_fees` : `applied`, `collected`, `waived` du mois, et `outstanding`
+  (toutes les pénalités encore dues). Les pénalités ne sont **jamais** mélangées aux loyers
+  de `rent_collection`, ni comptées dans les retards.
+- **Les rappels** ne relancent jamais « votre loyer est en retard » pour une simple
+  pénalité. Un rappel de loyer mentionne les pénalités encore dues, s'il y en a.
+- **Le relevé du bailleur** ne compte jamais une échéance comme impayée à cause d'une
+  pénalité.
 - **Le relevé du bailleur** gagne `late_fees_collected`, à 0 sauf si le mandat a
   `late_fees_to_bailleur: true`.
 - **Les mandats** gagnent le champ `late_fees_to_bailleur` (`false` par défaut).
