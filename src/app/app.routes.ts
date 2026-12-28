@@ -103,6 +103,7 @@
 
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, permissionGuard, roleGuard } from './core/auth/guards/auth-guard';
+import { bailleurAuthGuard, bailleurGuestGuard } from './core/bailleur-auth/guards/bailleur-auth-guard';
 
 export const routes: Routes = [
   // ── Auth ─────────────────────────────────────────────────────────
@@ -304,6 +305,78 @@ export const routes: Routes = [
       import('./shared/pages/agency-status/agency-status.component').then(
         (m) => m.AgencyStatusComponent,
       ),
+  },
+
+  // ── Portail bailleur (propriétaire tiers) ───────────────────────────
+  // Section séparée, sa propre session (BailleurAuthService) et son propre
+  // interceptor : jamais mélangée avec la session du personnel
+  // (bailleur-response.md §6.4).
+  {
+    path: 'bailleur',
+    children: [
+      { path: '', redirectTo: 'login', pathMatch: 'full' },
+      {
+        path: 'login',
+        canActivate: [bailleurGuestGuard],
+        loadComponent: () =>
+          import('./features/bailleur-portal/pages/login/bailleur-login').then((m) => m.BailleurLogin),
+      },
+      {
+        path: 'forgot-password',
+        canActivate: [bailleurGuestGuard],
+        loadComponent: () =>
+          import('./features/bailleur-portal/pages/forgot-password/bailleur-forgot-password').then(
+            (m) => m.BailleurForgotPassword,
+          ),
+      },
+      {
+        path: 'reset-password',
+        canActivate: [bailleurGuestGuard],
+        loadComponent: () =>
+          import('./features/bailleur-portal/pages/reset-password/bailleur-reset-password').then(
+            (m) => m.BailleurResetPassword,
+          ),
+      },
+      {
+        path: '',
+        canActivate: [bailleurAuthGuard],
+        loadComponent: () =>
+          import('./features/bailleur-portal/layouts/bailleur-layout/bailleur-layout').then(
+            (m) => m.BailleurLayout,
+          ),
+        children: [
+          { path: '', redirectTo: 'properties', pathMatch: 'full' },
+          {
+            path: 'properties',
+            loadComponent: () =>
+              import('./features/bailleur-portal/pages/properties/bailleur-properties').then(
+                (m) => m.BailleurProperties,
+              ),
+          },
+          {
+            path: 'statements',
+            loadComponent: () =>
+              import('./features/bailleur-portal/pages/statements/bailleur-statements').then(
+                (m) => m.BailleurStatements,
+              ),
+          },
+          {
+            path: 'statements/:period',
+            loadComponent: () =>
+              import('./features/bailleur-portal/pages/statement-detail/bailleur-statement-detail').then(
+                (m) => m.BailleurStatementDetail,
+              ),
+          },
+          {
+            path: 'password',
+            loadComponent: () =>
+              import('./features/bailleur-portal/pages/change-password/bailleur-change-password').then(
+                (m) => m.BailleurChangePassword,
+              ),
+          },
+        ],
+      },
+    ],
   },
 
   // ── Erreurs ────────────────────────────────────────────────────────
