@@ -4,15 +4,7 @@ import { PropertyModel } from './property.model';
 import { ILocationUnit } from './location-unit.model';
 import { ILocataire } from '../../locataires/models/locataire.model';
 import { LocationStatusEnum } from '../enums/location-status.enum';
-
-export interface ILocationFactureSummary {
-  id: number;
-  reference: string;
-  contract_id: number;
-  amount: number;
-  paid_amount: number;
-  status?: string;
-}
+import { Facture } from '../../payments/models/facture.model';
 
 export interface ILocationFinancialSummary {
   expected_rent: number;
@@ -69,7 +61,8 @@ export interface ILocationModel {
   jours_restants?: number;              // Jours restants avant échéance (négatif = en retard)
   financial_summary?: ILocationFinancialSummary;
   caution?: ILocationDeposit;
-  factures?: ILocationFactureSummary[];
+  // Les échéances du bail, même format qu'un objet Facture (front-changes.md §7.3 : "format en 8.1").
+  factures?: Facture[];
   // ending_soon = date_fin à ≤30 jours, ended = date_fin dépassée (le bail
   // reste "rented" tant qu'il n'est ni renouvelé ni résilié — front-changes.md §7.3 bis).
   term?: 'running' | 'ending_soon' | 'ended';

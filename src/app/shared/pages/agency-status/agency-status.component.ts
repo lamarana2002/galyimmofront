@@ -9,12 +9,12 @@ interface StatusContent {
   defaultMessage: string;
 }
 
-const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'unknown', StatusContent> = {
+const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'deleted' | 'unknown', StatusContent> = {
   pending: {
     icon: 'M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
     title: "Agence en attente d'approbation",
     defaultMessage:
-      "Votre agence a bien été créée et est en cours de vérification par l'équipe GalyImmo. Vous serez notifié dès qu'elle sera approuvée.",
+      "Votre agence a bien été créée et est en cours de vérification par l'équipe GalyImmo. Vous recevrez un email dès qu'elle sera approuvée.",
   },
   rejected: {
     icon: 'M18 6 6 18M6 6l12 12',
@@ -26,6 +26,11 @@ const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'unknown', Sta
     icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Zm10-10V7a4 4 0 1 0-8 0v4',
     title: 'Agence bloquée',
     defaultMessage: 'Votre agence est bloquée. Contactez GalyImmo.',
+  },
+  deleted: {
+    icon: 'M19 7 18.1 19a2 2 0 0 1-2 1.9H7.9a2 2 0 0 1-2-1.9L5 7m5 4v6m4-6v6M3 7h18M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2',
+    title: 'Agence supprimée',
+    defaultMessage: 'Votre agence a été supprimée. Contactez GalyImmo.',
   },
   unknown: {
     icon: 'M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
@@ -50,7 +55,7 @@ const STATUS_CONTENT: Record<'pending' | 'rejected' | 'blocked' | 'unknown', Sta
         <h1 class="error-title">{{ content().title }}</h1>
         <p class="error-desc">{{ message() || content().defaultMessage }}</p>
         <div class="actions">
-          @if (structureId()) {
+          @if (structureId() && status() !== 'deleted') {
             <a class="btn-primary" [routerLink]="['/structures', structureId()]">Voir mon agence</a>
           }
           <a class="btn-outline" routerLink="/profile">Mon profil</a>
@@ -155,7 +160,7 @@ export class AgencyStatusComponent {
   private authService = inject(AuthService);
   private agencyAccess = inject(AgencyAccessService);
 
-  private status = computed(() => this.agencyAccess.state()?.status ?? 'unknown');
+  status = computed(() => this.agencyAccess.state()?.status ?? 'unknown');
   content = computed(() => STATUS_CONTENT[this.status()]);
   message = computed(() => this.agencyAccess.state()?.message ?? '');
   structureId = computed(() => this.authService.user()?.structure_id ?? null);

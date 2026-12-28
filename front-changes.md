@@ -1,6 +1,6 @@
 # API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `refactor/roles-seeder`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `fix/auth-hardening`.
 **Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
 [front-showcase.md](front-showcase.md), l'app mobile le sien : [front-mobile.md](front-mobile.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
@@ -84,24 +84,39 @@ message `Ce numéro de téléphone est déjà utilisé par un autre compte.`
 ```json
 { "success": true, "token": "12|Xyz…", "user": { …utilisateur, voir 2.6… } }
 ```
-Le jeton s'envoie ensuite sur chaque requête : `Authorization: Bearer 12|Xyz…`. Il ne
-périme pas : il reste valable jusqu'à la déconnexion, un changement de mot de passe ou une
-suspension.
+Le jeton s'envoie ensuite sur chaque requête : `Authorization: Bearer 12|Xyz…`. 🟠 Il
+**périme après 30 jours sans utilisation** (chaque requête repousse la limite). Il est
+aussi coupé par la déconnexion, un changement de mot de passe, une suspension ou la
+suppression de l'agence. Dans tous ces cas, l'API répond **401** : l'intercepteur doit
+renvoyer vers l'écran de connexion.
+
+🟢 `user` contient maintenant **exactement la même chose que `GET /me`** : les rôles,
+toutes les permissions (avant, la liste était vide à la connexion) et `structure`, l'agence
+avec son `status`. Le front peut donc choisir, dès la connexion, entre le tableau de bord
+et l'écran « agence en attente » (2.3), sans attendre un 403.
 
 **Erreurs** :
 - 422 sur `login` : `Les identifiants fournis sont incorrects.` (même message si le compte
   n'existe pas) ;
 - 403 `Ce compte utilisateur a été suspendu.` / `Ce compte utilisateur a été rejeté.` ;
 - 🟠 403 `Les locataires se connectent depuis l'application mobile.` : un compte locataire
-  n'entre jamais dans le back-office.
+  n'entre jamais dans le back-office ;
+- 🟠 403 `Votre agence a été supprimée. Contactez GalyImmo.` ;
+- 🟠 **429** `Trop de tentatives pour cet identifiant. Réessayez dans une minute.` après 5
+  échecs en une minute sur le même identifiant (20 par minute depuis une même adresse).
+  Afficher le message tel quel et désactiver le bouton un moment.
+
+**Pourquoi ces limites** : sans elles, on pouvait essayer des mots de passe sans fin sur un
+compte. La limite ne dure qu'une minute, pour ne pas bloquer un vrai utilisateur.
 
 Un membre d'agence reçoit un jeton **limité à son agence** : il ne voit jamais les données
 d'une autre agence (elles répondent 404). Rien à faire côté front.
 
 ### 2.2 Session : `GET /me`, `POST /logout`
 
-- `GET /me` → `{ "success": true, "user": { … } }`, avec `roles` (objets) et `permissions`
-  (liste de noms, rôles compris). C'est **la** source pour savoir quoi afficher (3.5).
+- `GET /me` → `{ "success": true, "user": { … } }`, avec `roles` (objets), `permissions`
+  (liste de noms, rôles compris) et 🟢 `structure` (l'agence, avec `status` ; `null` pour
+  un super admin). C'est **la** source pour savoir quoi afficher (3.5).
   - un **super admin** se reconnaît à `structure_id: null` ;
   - `user.status` : `active`, `suspended`… ;
   - `user.droit` : `admin` (propriétaire inscrit), `user` (personnel ajouté).
@@ -119,7 +134,16 @@ admin (section 4). Tant qu'elle n'est pas approuvée, ses utilisateurs peuvent :
 
 🔴 Toutes les autres routes répondent 403 (voir 1.2), avec `structure_status`. Il faut un
 **écran « Agence en attente / refusée / bloquée »** qui ne charge pas le tableau de bord.
-Le statut de l'agence est aussi lisible dans `GET /structures/{structure_id}`.
+🟢 Le statut se lit directement dans `user.structure.status`, à la connexion comme dans
+`GET /me`.
+
+🟢 Une agence **supprimée** par la plateforme répond 403 avec `structure_status: "deleted"`
+(« Votre agence a été supprimée. Contactez GalyImmo. »), et ses sessions sont coupées : le
+même écran peut l'afficher.
+
+🟢 **Le propriétaire est prévenu** dans l'app et par email quand l'agence est approuvée,
+refusée, bloquée ou débloquée (notification `statut_agence`, avec `status`). L'écran
+d'attente peut donc dire : « Vous recevrez un email dès que votre agence sera validée. »
 
 ### 2.4 Inscription d'une agence : `POST /inscription` (public, `multipart/form-data`)
 
@@ -146,6 +170,10 @@ Le formulaire crée **l'agence et son propriétaire** en une fois :
 - Le compte créé est le **propriétaire** de l'agence (`droit: "admin"`, rôle `proprietaire`).
 - L'agence est `pending` : après connexion, on arrive sur l'écran d'attente (2.3).
 - Aucun jeton n'est renvoyé : enchaîner avec `POST /login`.
+- 🟢 Les super admins sont prévenus de la nouvelle inscription (notification
+  `nouvelle_agence`, avec `structure_id`, et un email).
+- 🟠 **429** `Trop d'inscriptions depuis cette adresse. Réessayez plus tard.` au-delà de 3
+  inscriptions par heure depuis la même adresse, contre la création d'agences en masse.
 
 ### 2.5 Profil de l'utilisateur connecté : `/profile`
 
@@ -197,7 +225,10 @@ Réponse : `{ "success": true, "message": "Profil mis à jour avec succès.", "d
   l'identifiant du bail ou de la facture concernée), `lu` (booléen), `lu_at`, `created_at`.
 - `PUT /notifications/{id}/read` → marque comme lue ; `PUT /notifications/read-all` → toutes.
 - Types envoyés au personnel : rappels de loyer (récapitulatif par agence), fin de bail
-  (`fin_de_bail`, section 7.3 bis), remboursement à faire après une résiliation.
+  (`fin_de_bail`, section 7.3 bis), remboursement à faire après une résiliation,
+  🟢 `statut_agence` (au propriétaire : agence approuvée, refusée, bloquée ou débloquée).
+- 🟢 Type envoyé aux super admins : `nouvelle_agence` (une agence attend leur approbation ;
+  `data.structure_id` mène à sa fiche).
 
 ### 2.8 🟢 Mot de passe oublié (nouveau)
 
@@ -378,8 +409,10 @@ Bloquer une agence coupe l'accès de tout son personnel (1.2) au prochain appel.
   `?active`, `?for_properties` (types pour un bien), `?for_units` (types pour une unité :
   ceux qui n'ont pas d'unités). Réponse `{ "data": [ … ] }`, triée par `sort_order`.
 - Un type : `id`, `name`, `slug`, `description`, `can_have_units` (bien **divisé** en
-  unités, comme un immeuble), `is_rentable`, `is_sellable`, `icon`, `sort_order`, `is_active`.
-- `POST`, `PUT`, `DELETE /property-types` : 🔴 super admin uniquement.
+  unités, comme un immeuble), `is_rentable`, `is_sellable`, `icon`, `sort_order`, `is_active`,
+  🟢 `code` (3 lettres majuscules, utilisé dans les références : `APP`, `VIL`, `IMM`…).
+- `POST`, `PUT`, `DELETE /property-types` : 🔴 super admin uniquement. 🟢 `code` facultatif,
+  3 lettres majuscules, unique (422 sinon).
 
 ### 4.5 Contenu du site public (super admin)
 
@@ -415,6 +448,24 @@ Le site vitrine (public) a son **propre guide** : [front-showcase.md](front-show
 - Le loyer, la caution et les charges mensuelles sont **sur l'unité** (`rent_amount`,
   `security_deposit`, `monthly_charges`) ; ils pré-remplissent le formulaire de bail.
 
+### 5.1 bis 🟠 Références des biens et des unités
+
+Les codes deviennent des **références lisibles**, générées par l'API, jamais saisies :
+
+| | Format | Exemple |
+|---|---|---|
+| Bien (`code`) | commune - type du bien - n° du bien | `KAL-IMM-0001` |
+| Unité (`unit_code`) | commune - type de l'unité - n° du bien - rang | `KAL-APP-0001-03` = 3ᵉ unité du bien n° 1, un appartement à Kaloum |
+
+- 🔴 `code` n'est **plus accepté** à la création ni à la modification d'un bien : retirer le
+  champ du formulaire. La référence ne change jamais, même si l'adresse ou le type change.
+- Les anciens formats (`BIEN-0042`, `UNIT-0042-003`) disparaissent. Ne pas les analyser :
+  afficher la référence telle quelle.
+- 🔴 `unit_number` (le libellé de l'agence, « APT-001 ») est **unique dans un bien** : un
+  doublon répond 422 sur `unit_number`. Le même numéro reste possible dans un autre bien.
+- 🟢 Le super admin peut donner un code de 3 lettres aux communes (géographie, 6 ter) et aux
+  types de biens (4.4) ; sinon l'API prend les 3 premières lettres du nom.
+
 ### 5.2 Liste, détail, statistiques
 
 - `GET /properties?per_page=12` (`properties.index`) : format paginé standard de Laravel,
@@ -427,7 +478,7 @@ Un bien dans les réponses :
 
 | Champ | Sens |
 |---|---|
-| `id`, `code` (`BIEN-…`), `name`, `structure_id` | |
+| `id`, `code`, `name`, `structure_id` | 🟠 `code` = référence du bien, générée par l'API (`KAL-IMM-0001`, voir 5.1 bis) |
 | `property_type_id`, `property_type` | le type (4.4) |
 | `has_units` | `true` = bien divisé (vient du type) |
 | `adresse` | `{ id, square_area: { …quartier, commune, ville, région… }, repere, latitude, longitude, what3words, code_adresse, breadcrumb }` |
@@ -452,7 +503,6 @@ en `multipart/form-data` si une image de couverture est envoyée.
 | `property_type_id` | oui | un type existant (`GET /property-types?for_properties`) |
 | `name` | oui | 255 max |
 | `status` | oui | 5.4 ; `rented` refusé |
-| `code` | non | unique ; généré sinon (`BIEN-…`) |
 | `total_surface`, `total_floors`, `sale_price`, `condo_fees` | non | nombres |
 | `description` | non | |
 | `cover_image` | non | image, 5 Mo max |
@@ -517,7 +567,7 @@ Une unité dans les réponses :
 
 | Champ | Sens |
 |---|---|
-| `id`, `unit_code` (`UNIT-…`), `unit_number`, `property_id`, `is_primary` | |
+| `id`, `unit_code`, `unit_number`, `property_id`, `is_primary` | 🟠 `unit_code` = référence de l'unité (`KAL-APP-0001-03`, voir 5.1 bis) ; `unit_number` = libellé de l'agence, unique dans le bien |
 | `unit_type_id`, `unit_type` | type propre de l'unité (appartement, bureau…), ou `null` |
 | `floor`, `lot_number`, `entrance`, `surface`, `rooms`, `bedrooms`, `bathrooms`, `toilets` | |
 | `rent_amount`, `monthly_charges`, `security_deposit`, `sale_price` | `monthly_charges` peut être `null` (pas de charges) |
@@ -752,7 +802,7 @@ changent pas.
 `communes/{id}/quartiers`, `quartiers/{id}/square-areas`. Réponse
 `{ "success": true, "data": [ … ] }`, triée par nom. Un élément : `id`, `nom`, l'identifiant
 de son parent (`country_id`, `region_id`, `ville_id`, `commune_id`, `quartier_id`) et, selon
-le niveau, `code` (pays, région, secteur) et `indicatif` (pays). Pour un sélecteur en
+le niveau, `code` (pays, région, 🟢 commune, secteur) et `indicatif` (pays). Pour un sélecteur en
 cascade : charger le niveau suivant quand le précédent est choisi.
 
 **Ajouter** : `POST` sur la même URL que la liste, avec `{ "nom": "…", "code": "…" }`.
@@ -1043,10 +1093,90 @@ Un versement : `id`, `contract_id`, `facture_id` (la **première** échéance r�
 - `POST /factures/send-bulk` : envoie toutes les factures impayées **de l'agence**, en
   ignorant les baux résiliés.
 
-### 8.5 Rappels automatiques (rien à faire côté front)
+### 8.5 Rappels automatiques et leurs réglages (🟢 nouveau)
 
-Chaque jour à 8h, l'API relance les échéances non soldées : 3 jours avant, le lendemain,
-puis chaque semaine. L'agence reçoit un récapitulatif.
+Chaque jour à 8h, l'API relance les échéances non soldées. Par défaut : 3 jours avant, le
+lendemain, puis chaque semaine. L'agence reçoit un récapitulatif de ses retards.
+
+**Ce calendrier se règle maintenant à trois niveaux**, du plus général au plus précis :
+la plateforme (les super admins), l'agence, puis un locataire. Le niveau le plus précis
+gagne, **réglage par réglage**.
+
+| Réglage | Sens | Bornes | Plateforme |
+|---|---|---|---|
+| `enabled` | le locataire reçoit-il des rappels ? | booléen | `true` |
+| `days_before` | rappel N jours avant l'échéance ; 0 = aucun | 0 à 15 | 3 |
+| `days_after` | premier rappel de retard N jours après l'échéance (1 = le lendemain) | 1 à 30 | 1 |
+| `repeat_every` | relance tous les N jours tant que c'est impayé | 1 à 30 | 7 |
+
+**Pourquoi « réglage par réglage »** : une agence qui ne veut relancer qu'au 5ᵉ jour ne
+change que `days_after`. Elle garde les trois autres valeurs de la plateforme, et suit la
+plateforme si elle les modifie. Un client fidèle peut de même n'avoir que `enabled = false`.
+
+**Deux règles à expliquer dans l'écran** :
+- couper les rappels d'un locataire (`enabled = false`) **ne coupe pas l'alerte de
+  l'agence** : ses retards restent dans le récapitulatif, parce que c'est l'argent de
+  l'agence ;
+- **ces réglages ne changent que les rappels, pas le retard.** Une échéance du 10 est en
+  retard dès le 11 partout (fiche du bail, `payment_status`, tableau de bord), même si
+  l'agence ne relance qu'au 15. Sinon, le même impayé serait compté différemment selon
+  l'agence.
+
+**Les routes :**
+
+| Route | Permission | Pour quel écran |
+|---|---|---|
+| `GET` / `PUT /admin/reminder-settings` | super admin | réglages de la plateforme |
+| `GET` / `PUT /reminder-settings` | `reminders.manage` | paramètres de l'agence |
+| `GET` / `PUT` / `DELETE /locataires/{id}/reminder-settings` | `reminders.manage` | fiche d'un locataire |
+
+- `PUT` ne change **que les champs envoyés**. Pour l'agence et le locataire, envoyer `null`
+  remet le réglage en héritage. Pour la plateforme, `null` est refusé (422) : tout en hérite.
+- `DELETE` remet le locataire entièrement sur les réglages de l'agence.
+- Erreurs : 422 hors bornes (message en français par champ), 403 sans la permission, 404
+  pour le locataire d'une autre agence, 403 sur `/reminder-settings` pour un compte sans
+  agence (le super admin utilise `/admin/reminder-settings`).
+
+**Réponse de la plateforme :**
+```json
+{ "success": true, "data": { "enabled": true, "days_before": 3, "days_after": 1, "repeat_every": 7 } }
+```
+
+**Réponse d'une agence ou d'un locataire** (ici un locataire dont l'agence relance au 5ᵉ
+jour, et qui ne reçoit plus de rappels) :
+```json
+{
+  "success": true,
+  "data": {
+    "overrides": { "enabled": false, "days_before": null, "days_after": null, "repeat_every": null },
+    "effective": {
+      "enabled":      { "value": false, "source": "tenant" },
+      "days_before":  { "value": 3,     "source": "platform" },
+      "days_after":   { "value": 5,     "source": "agency" },
+      "repeat_every": { "value": 7,     "source": "platform" }
+    }
+  }
+}
+```
+- `overrides` : ce que **ce niveau** change ; `null` = hérité. C'est ce que le formulaire
+  édite.
+- `effective` : ce qui s'applique vraiment, et d'où ça vient (`platform`, `agency`,
+  `tenant`). À afficher à côté de chaque champ hérité, par exemple « 5 jours (réglage de
+  l'agence) », avec un bouton « revenir à la valeur par défaut » qui envoie `null`.
+- Une réponse de `PUT` ou `DELETE` contient aussi `message`.
+
+---
+
+## 8 bis. 🟢 Tableau de bord (`GET /dashboard`, nouveau)
+
+Réponse à votre demande [dashboard-requirements.md](dashboard-requirements.md) : tout est
+dans [dashboard-response.md](dashboard-response.md) (contrat, et les raisons des quelques
+différences). En bref :
+- un bloc vaut `null` quand le rôle ne voit pas ces données ailleurs : n'afficher la carte
+  que si son bloc n'est pas `null` ;
+- `revenue_trend` compte l'argent le mois où il est entré, `rent_collection` les échéances
+  du mois ;
+- le reçu s'écrit `QUI-…` ; `unite_location` contient aussi `unit_code`.
 
 ---
 
@@ -1071,3 +1201,7 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 11 | Signalements | 🟢 nouvel écran « Signalements » : liste, détail, changement de statut et note (6 bis) |
 | 12 | Formulaire d'un bien | 🟢 bouton « Ajouter un quartier / un secteur » dans les sélecteurs d'adresse (6 ter) |
 | 13 | Rôles | 🔴 ne plus envoyer les permissions supprimées ; 🟢 afficher `label` dans l'écran des rôles (3.4) |
+| 14 | Biens et unités | 🔴 retirer `code` du formulaire d'un bien ; afficher les nouvelles références ; gérer le 422 sur `unit_number` (5.1 bis) |
+| 15 | Tableau de bord | 🟢 brancher le dashboard sur `GET /dashboard` ; masquer les cartes dont le bloc vaut `null` (8 bis) |
+| 16 | Rappels de loyer | 🟢 écrans de réglage : plateforme (super admin), paramètres de l'agence, fiche d'un locataire (8.5) |
+| 17 | Connexion | 🟢 utiliser `user.structure.status` et `user.permissions` de la réponse de `/login` ; gérer le 429 et le 401 du jeton périmé (2.1, 2.3) |

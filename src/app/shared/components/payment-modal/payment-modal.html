@@ -10,7 +10,12 @@
         <div class="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
           <ng-icon name="lucideBanknote" size="16" class="text-primary-700"></ng-icon>
         </div>
-        <h3 class="text-sm font-bold text-gray-900">{{ factureId ? 'Payer cette facture' : 'Enregistrer un paiement' }}</h3>
+        <div>
+          <h3 class="text-sm font-bold text-gray-900">{{ factureId ? 'Payer cette facture' : 'Enregistrer un paiement' }}</h3>
+          @if (contextLabel) {
+            <p class="text-[11px] text-gray-500">{{ contextLabel }}</p>
+          }
+        </div>
       </div>
       <button type="button" (click)="onClose()" class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-lg transition-colors">
         <ng-icon name="lucideX" size="16"></ng-icon>

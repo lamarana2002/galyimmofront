@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { SidebarService } from './sidebar.service';
+import { NotificationService } from '../../../features/notifications/services/notification.service';
 import {
   lucideBuilding,
   lucideBuilding2,
@@ -17,7 +18,8 @@ import {
   lucideBanknote,
   lucideKanban,
   lucideSettings,
-  lucideShieldCheck
+  lucideShieldCheck,
+  lucideBellRing
 } from '@ng-icons/lucide';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -28,6 +30,9 @@ interface NavItem {
   icon: string;
   link: string;
   role?: string;
+  // Masque l'entrée pour ce(s) rôle(s) même sans `role` (ex: Dashboard, qui n'a pas de
+  // sens pour le super admin — dashboard-response.md §2.6).
+  excludeRole?: string | string[];
   badge?: 'pro' | 'unread';
 }
 
@@ -60,7 +65,8 @@ type User = {
       lucideBanknote,
       lucideKanban,
       lucideSettings,
-      lucideShieldCheck
+      lucideShieldCheck,
+      lucideBellRing
     }),
   ],
   templateUrl: './sidebar.html',
@@ -71,8 +77,17 @@ export class Sidebar implements OnInit {
   profile = inject(ProfileService);
   userRoles = this.profile.roleNamesArray;
 
+  isNavVisible(nav: NavItem): boolean {
+    if (nav.role && !this.userRoles.includes(nav.role)) return false;
+    if (nav.excludeRole) {
+      const excluded = Array.isArray(nav.excludeRole) ? nav.excludeRole : [nav.excludeRole];
+      if (excluded.some((r) => this.userRoles.includes(r))) return false;
+    }
+    return true;
+  }
+
   mainNavs: NavItem[] = [
-    { label: 'Dashboard', icon: 'lucideHouse', link: '/dashboard' },
+    { label: 'Dashboard', icon: 'lucideHouse', link: '/dashboard', excludeRole: 'super-admin' },
     // { label: 'Kanban', icon: 'lucideKanban', link: '/kanban', badge: 'pro' }, // pas encore utilisé
     { label: 'Inbox', icon: 'lucideInbox', link: '/inbox', badge: 'unread' },
   ];
@@ -84,6 +99,8 @@ export class Sidebar implements OnInit {
     { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
     { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
     { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
+    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
+    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
     { label: 'Teams', icon: 'lucideUsers', link: '/teams', role: 'super-admin' },
     { label: 'FAQs', icon: 'lucideHelpCircle', link: '/faqs', role: 'super-admin' },
     { label: 'Témoignages', icon: 'lucideMessageSquare', link: '/testimonials', role: 'super-admin' },
@@ -106,12 +123,19 @@ export class Sidebar implements OnInit {
     avatar: 'https://flowbite.com/docs/images/people/profile-picture-5.jpg',
   };
 
-  unreadCount = 2;
+  // front-changes.md 2.7 : `non_lues` est le total réel côté serveur, pas le compte de
+  // la page chargée (paginée).
+  private readonly notificationService = inject(NotificationService);
+  unreadCount = signal(0);
   isUserDropdownOpen = false;
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.notificationService.findAll().subscribe({
+      next: (res) => this.unreadCount.set(res.non_lues),
+    });
+  }
 
   close(): void {
     this.sidebarService.close();

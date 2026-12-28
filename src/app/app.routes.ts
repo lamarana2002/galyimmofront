@@ -135,6 +135,9 @@ export const routes: Routes = [
       },
     ],
   },
+  // Le lien de l'email de réinitialisation pointe vers {FRONTEND_URL}/reset-password,
+  // sans préfixe (identity.md) ; Angular garde les query params sur un redirectTo.
+  { path: 'reset-password', redirectTo: 'auth/reset-password', pathMatch: 'full' },
 
   // ── App layout ────────────────────────────────────────────────────
   {
@@ -146,6 +149,8 @@ export const routes: Routes = [
 
       {
         path: 'dashboard',
+        // Le tableau de bord est celui d'une agence : le super admin n'en a pas (dashboard-response.md §2.6).
+        canActivate: [roleGuard(['proprietaire', 'gestionnaire', 'agent'])],
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.DashboardComponent),
       },
@@ -223,6 +228,22 @@ export const routes: Routes = [
         path: 'teams',
         canActivate: [roleGuard(['super-admin'])],
         loadComponent: () => import('./features/teams/pages/teams/teams').then((m) => m.Teams),
+      },
+      {
+        path: 'reminder-settings',
+        canActivate: [permissionGuard(['reminders.manage'])],
+        loadComponent: () =>
+          import('./features/reminder-settings/pages/agency-reminder-settings/agency-reminder-settings').then(
+            (m) => m.AgencyReminderSettings,
+          ),
+      },
+      {
+        path: 'platform-reminder-settings',
+        canActivate: [roleGuard(['super-admin'])],
+        loadComponent: () =>
+          import('./features/reminder-settings/pages/platform-reminder-settings/platform-reminder-settings').then(
+            (m) => m.PlatformReminderSettings,
+          ),
       },
       {
         path: 'notifications',

@@ -4,7 +4,6 @@ export interface CreatePropertyPayload {
   structure_id: number;
   property_type_id: number;
   name: string;
-  code?: string | null;
   has_units: boolean;
   square_area_id?: number | null;
   repere?: string | null;

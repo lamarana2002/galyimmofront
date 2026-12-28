@@ -1,4 +1,4 @@
-import { Component, computed, inject, ChangeDetectionStrategy, OnInit, signal } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { SidebarService } from '../sidebar/sidebar.service';
 import { AuthService } from '../../../core/auth/services/auth.service';
@@ -78,7 +78,9 @@ export class Navbar implements OnInit {
   // ── Notifications ──
   isNotifDropdownOpen = false;
   notifications = signal<NotificationModel[]>([]);
-  unreadCount = computed(() => this.notifications().filter(n => !n.lu).length);
+  // `non_lues` est le total réel côté serveur : la liste chargée est paginée
+  // (front-changes.md 2.7), compter `!n.lu` dessus sous-compterait.
+  unreadCount = signal(0);
 
   // ── User dropdown ──
   isUserDropdownOpen = false;
@@ -97,6 +99,7 @@ export class Navbar implements OnInit {
       next: (res) => {
         // On ne garde que les 5 dernières pour le dropdown
         this.notifications.set(res.data);
+        this.unreadCount.set(res.non_lues);
       }
     });
   }
@@ -136,6 +139,7 @@ export class Navbar implements OnInit {
     this.notificationService.markAllAsRead().subscribe({
       next: () => {
         this.notifications.update(list => list.map(n => ({ ...n, lu: true })));
+        this.unreadCount.set(0);
       }
     });
   }

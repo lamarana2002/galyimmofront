@@ -34,6 +34,7 @@ import { CredentialsModal } from '../../components/modals/credentials-modal/cred
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { getInitials } from '../../../structures/utils/structure.utils';
+import { TenantReminderSettingsCard } from '../../../reminder-settings/components/tenant-reminder-settings-card/tenant-reminder-settings-card';
 
 @Component({
   selector: 'app-locataire-detail',
@@ -51,6 +52,7 @@ import { getInitials } from '../../../structures/utils/structure.utils';
     EmptyStateComponent,
     CredentialsModal,
     HasPermissionDirective,
+    TenantReminderSettingsCard,
   ],
   templateUrl: './locataire-detail.html',
   viewProviders: [

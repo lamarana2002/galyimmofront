@@ -19,7 +19,7 @@
 
       <ul class="space-y-0.5 px-3">
         @for (nav of mainNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"
@@ -36,8 +36,8 @@
                 
                 @if (nav.badge === 'pro') {
                   <span class="badge-pro">PRO</span>
-                } @else if (nav.badge === 'unread') {
-                  <span class="notif-badge">{{ unreadCount }}</span>
+                } @else if (nav.badge === 'unread' && unreadCount() > 0) {
+                  <span class="notif-badge">{{ unreadCount() }}</span>
                 }
               </a>
             </li>
@@ -50,7 +50,7 @@
 
       <ul class="space-y-0.5 px-3">
         @for (nav of managementNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"
@@ -76,7 +76,7 @@
       <!-- Section: Account -->
       <ul class="space-y-0.5 px-3">
         @for (nav of accountNavs; track nav.link) {
-          @if (!nav.role || userRoles.includes(nav.role)) {
+          @if (isNavVisible(nav)) {
             <li>
               <a
                 [routerLink]="nav.link"

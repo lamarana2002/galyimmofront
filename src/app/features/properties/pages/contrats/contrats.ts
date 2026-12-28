@@ -98,6 +98,8 @@ export class Contrats implements OnInit, OnDestroy {
   searchQuery = signal('');
   activeStatus = signal<'all' | 'active' | 'expired' | 'terminated' | 'pending'>('all');
   activeTerm = signal<'all' | 'ending_soon' | 'ended'>('all');
+  // Lien direct depuis les alertes du dashboard (?overdue=1).
+  overdueOnly = signal(false);
 
   // Actions
   renewingId = signal<number | null>(null);
@@ -175,8 +177,15 @@ export class Contrats implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    const locationId = this.route.snapshot.queryParamMap.get('location_id');
+    const params = this.route.snapshot.queryParamMap;
+    const locationId = params.get('location_id');
     this.highlightedLocationId.set(locationId ? Number(locationId) : null);
+
+    const term = params.get('term');
+    if (term === 'ended' || term === 'ending_soon') this.activeTerm.set(term);
+
+    this.overdueOnly.set(params.get('overdue') === '1');
+
     this.loadContracts();
   }
 
@@ -236,6 +245,10 @@ export class Contrats implements OnInit, OnDestroy {
 
     if (this.activeStatus() !== 'all') {
       result = result.filter((l) => l.status === this.activeStatus());
+    }
+
+    if (this.overdueOnly()) {
+      result = result.filter((l) => l.payment_status === 'en retard');
     }
 
     this.filteredLocations.set(result);
