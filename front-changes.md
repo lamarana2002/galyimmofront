@@ -1,6 +1,6 @@
 # API du back-office Angular
 
-**Période :** décembre 2026, branches `chore/docker-dev-setup` → `refactor/roles-seeder`.
+**Période :** décembre 2026, branches `chore/docker-dev-setup` → `feature/reminder-settings`.
 **Pour qui :** le développeur du back-office. Le site vitrine a son propre guide :
 [front-showcase.md](front-showcase.md), l'app mobile le sien : [front-mobile.md](front-mobile.md).
 **Ce qui ne change pas :** les URL et les méthodes HTTP de l'API, sauf une exception
@@ -1062,10 +1062,90 @@ Un versement : `id`, `contract_id`, `facture_id` (la **première** échéance r�
 - `POST /factures/send-bulk` : envoie toutes les factures impayées **de l'agence**, en
   ignorant les baux résiliés.
 
-### 8.5 Rappels automatiques (rien à faire côté front)
+### 8.5 Rappels automatiques et leurs réglages (🟢 nouveau)
 
-Chaque jour à 8h, l'API relance les échéances non soldées : 3 jours avant, le lendemain,
-puis chaque semaine. L'agence reçoit un récapitulatif.
+Chaque jour à 8h, l'API relance les échéances non soldées. Par défaut : 3 jours avant, le
+lendemain, puis chaque semaine. L'agence reçoit un récapitulatif de ses retards.
+
+**Ce calendrier se règle maintenant à trois niveaux**, du plus général au plus précis :
+la plateforme (les super admins), l'agence, puis un locataire. Le niveau le plus précis
+gagne, **réglage par réglage**.
+
+| Réglage | Sens | Bornes | Plateforme |
+|---|---|---|---|
+| `enabled` | le locataire reçoit-il des rappels ? | booléen | `true` |
+| `days_before` | rappel N jours avant l'échéance ; 0 = aucun | 0 à 15 | 3 |
+| `days_after` | premier rappel de retard N jours après l'échéance (1 = le lendemain) | 1 à 30 | 1 |
+| `repeat_every` | relance tous les N jours tant que c'est impayé | 1 à 30 | 7 |
+
+**Pourquoi « réglage par réglage »** : une agence qui ne veut relancer qu'au 5ᵉ jour ne
+change que `days_after`. Elle garde les trois autres valeurs de la plateforme, et suit la
+plateforme si elle les modifie. Un client fidèle peut de même n'avoir que `enabled = false`.
+
+**Deux règles à expliquer dans l'écran** :
+- couper les rappels d'un locataire (`enabled = false`) **ne coupe pas l'alerte de
+  l'agence** : ses retards restent dans le récapitulatif, parce que c'est l'argent de
+  l'agence ;
+- **ces réglages ne changent que les rappels, pas le retard.** Une échéance du 10 est en
+  retard dès le 11 partout (fiche du bail, `payment_status`, tableau de bord), même si
+  l'agence ne relance qu'au 15. Sinon, le même impayé serait compté différemment selon
+  l'agence.
+
+**Les routes :**
+
+| Route | Permission | Pour quel écran |
+|---|---|---|
+| `GET` / `PUT /admin/reminder-settings` | super admin | réglages de la plateforme |
+| `GET` / `PUT /reminder-settings` | `reminders.manage` | paramètres de l'agence |
+| `GET` / `PUT` / `DELETE /locataires/{id}/reminder-settings` | `reminders.manage` | fiche d'un locataire |
+
+- `PUT` ne change **que les champs envoyés**. Pour l'agence et le locataire, envoyer `null`
+  remet le réglage en héritage. Pour la plateforme, `null` est refusé (422) : tout en hérite.
+- `DELETE` remet le locataire entièrement sur les réglages de l'agence.
+- Erreurs : 422 hors bornes (message en français par champ), 403 sans la permission, 404
+  pour le locataire d'une autre agence, 403 sur `/reminder-settings` pour un compte sans
+  agence (le super admin utilise `/admin/reminder-settings`).
+
+**Réponse de la plateforme :**
+```json
+{ "success": true, "data": { "enabled": true, "days_before": 3, "days_after": 1, "repeat_every": 7 } }
+```
+
+**Réponse d'une agence ou d'un locataire** (ici un locataire dont l'agence relance au 5ᵉ
+jour, et qui ne reçoit plus de rappels) :
+```json
+{
+  "success": true,
+  "data": {
+    "overrides": { "enabled": false, "days_before": null, "days_after": null, "repeat_every": null },
+    "effective": {
+      "enabled":      { "value": false, "source": "tenant" },
+      "days_before":  { "value": 3,     "source": "platform" },
+      "days_after":   { "value": 5,     "source": "agency" },
+      "repeat_every": { "value": 7,     "source": "platform" }
+    }
+  }
+}
+```
+- `overrides` : ce que **ce niveau** change ; `null` = hérité. C'est ce que le formulaire
+  édite.
+- `effective` : ce qui s'applique vraiment, et d'où ça vient (`platform`, `agency`,
+  `tenant`). À afficher à côté de chaque champ hérité, par exemple « 5 jours (réglage de
+  l'agence) », avec un bouton « revenir à la valeur par défaut » qui envoie `null`.
+- Une réponse de `PUT` ou `DELETE` contient aussi `message`.
+
+---
+
+## 8 bis. 🟢 Tableau de bord (`GET /dashboard`, nouveau)
+
+Réponse à votre demande [dashboard-requirements.md](dashboard-requirements.md) : tout est
+dans [dashboard-response.md](dashboard-response.md) (contrat, et les raisons des quelques
+différences). En bref :
+- un bloc vaut `null` quand le rôle ne voit pas ces données ailleurs : n'afficher la carte
+  que si son bloc n'est pas `null` ;
+- `revenue_trend` compte l'argent le mois où il est entré, `rent_collection` les échéances
+  du mois ;
+- le reçu s'écrit `QUI-…` ; `unite_location` contient aussi `unit_code`.
 
 ---
 
@@ -1091,3 +1171,5 @@ puis chaque semaine. L'agence reçoit un récapitulatif.
 | 12 | Formulaire d'un bien | 🟢 bouton « Ajouter un quartier / un secteur » dans les sélecteurs d'adresse (6 ter) |
 | 13 | Rôles | 🔴 ne plus envoyer les permissions supprimées ; 🟢 afficher `label` dans l'écran des rôles (3.4) |
 | 14 | Biens et unités | 🔴 retirer `code` du formulaire d'un bien ; afficher les nouvelles références ; gérer le 422 sur `unit_number` (5.1 bis) |
+| 15 | Tableau de bord | 🟢 brancher le dashboard sur `GET /dashboard` ; masquer les cartes dont le bloc vaut `null` (8 bis) |
+| 16 | Rappels de loyer | 🟢 écrans de réglage : plateforme (super admin), paramètres de l'agence, fiche d'un locataire (8.5) |

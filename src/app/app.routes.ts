@@ -135,6 +135,9 @@ export const routes: Routes = [
       },
     ],
   },
+  // Le lien de l'email de réinitialisation pointe vers {FRONTEND_URL}/reset-password,
+  // sans préfixe (identity.md) ; Angular garde les query params sur un redirectTo.
+  { path: 'reset-password', redirectTo: 'auth/reset-password', pathMatch: 'full' },
 
   // ── App layout ────────────────────────────────────────────────────
   {
