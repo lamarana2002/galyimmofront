@@ -219,6 +219,23 @@ export const routes: Routes = [
             (m) => m.LocataireDetail,
           ),
       },
+
+      // Bailleurs (propriétaires tiers) — bailleur-response.md §6.1 et §6.2.
+      // Pas de permission `.show` dédiée côté back : la liste suffit à garder l'accès au détail.
+      {
+        path: 'bailleurs',
+        canActivate: [permissionGuard(['bailleurs.index'])],
+        loadComponent: () =>
+          import('./features/bailleurs/pages/landlords/landlords').then((m) => m.Landlords),
+      },
+      {
+        path: 'bailleurs/:landlordId',
+        canActivate: [permissionGuard(['bailleurs.index'])],
+        loadComponent: () =>
+          import('./features/bailleurs/pages/landlord-detail/landlord-detail').then(
+            (m) => m.LandlordDetail,
+          ),
+      },
       {
         path: 'users',
         canActivate: [permissionGuard(['users.index'])],

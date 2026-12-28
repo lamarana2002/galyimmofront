@@ -19,7 +19,8 @@ import {
   lucideKanban,
   lucideSettings,
   lucideShieldCheck,
-  lucideBellRing
+  lucideBellRing,
+  lucideHandshake,
 } from '@ng-icons/lucide';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -66,7 +67,8 @@ type User = {
       lucideKanban,
       lucideSettings,
       lucideShieldCheck,
-      lucideBellRing
+      lucideBellRing,
+      lucideHandshake,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -96,6 +98,7 @@ export class Sidebar implements OnInit {
     { label: 'Agences', icon: 'lucideBuilding2', link: '/structures', role: 'super-admin' },
     { label: 'Propriétés', icon: 'lucideHome', link: '/properties', role: 'proprietaire' },
     { label: 'Locataires', icon: 'lucideUserRound', link: '/locataires', role: 'proprietaire' },
+    { label: 'Bailleurs', icon: 'lucideHandshake', link: '/bailleurs', role: 'proprietaire' },
     { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
     { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
     { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },

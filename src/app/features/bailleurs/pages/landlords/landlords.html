@@ -1,0 +1,437 @@
+<div class="min-h-screen bg-page">
+  <!-- ══ HEADER STICKY ══ -->
+  <div class="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-sm">
+    <div class="px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+        <div>
+          <h1
+            class="text-xl font-bold text-primary-900 flex items-center gap-2.5" tracking-heading
+          >
+            <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+              <ng-icon name="lucideHandshake" size="16" class="text-white"></ng-icon>
+            </div>
+            Bailleurs
+          </h1>
+          <p class="text-xs text-primary-400 mt-0.5 ml-10">
+            {{ landlords().length }}/{{ totalItems() }} bailleur(s)
+          </p>
+        </div>
+        <button
+          (click)="openAdd()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl shadow-sm transition"
+        >
+          <ng-icon name="lucidePlus" size="14"></ng-icon>
+          Nouveau bailleur
+        </button>
+      </div>
+
+      <!-- Recherche + filtres + toggle vue -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="relative flex-1 min-w-[220px] max-w-xs">
+          <ng-icon
+            name="lucideSearch"
+            size="14"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-primary-300 pointer-events-none"
+          >
+          </ng-icon>
+          <input
+            [ngModel]="searchQuery()"
+            (ngModelChange)="onSearchChange($event)"
+            type="text"
+            placeholder="Nom, téléphone..."
+            class="w-full pl-9 pr-4 py-2 text-sm text-primary-800 placeholder-primary-300 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 focus:bg-white transition focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+
+        <!-- Filtre archivage -->
+        <div class="flex flex-wrap items-center gap-1 bg-gray-100 rounded-xl p-1">
+          @for (f of archivedFilters; track f.value) {
+            <button
+              (click)="onArchivedFilterChange(f.value)"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg transition"
+              [class]="
+                activeArchived() === f.value
+                  ? 'bg-white text-primary-900 shadow-sm'
+                  : 'text-primary-400 hover:text-primary-700'
+              "
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+
+        <!-- Toggle vue -->
+        <div class="flex items-center gap-1 bg-gray-100 rounded-xl p-1 ml-auto">
+          <button
+            (click)="viewMode.set('grid')"
+            class="p-1.5 rounded-lg transition"
+            [class]="
+              viewMode() === 'grid'
+                ? 'bg-white shadow-sm text-primary-900'
+                : 'text-primary-400 hover:text-primary-700'
+            "
+          >
+            <ng-icon name="lucideLayoutGrid" size="16"></ng-icon>
+          </button>
+          <button
+            (click)="viewMode.set('table')"
+            class="p-1.5 rounded-lg transition"
+            [class]="
+              viewMode() === 'table'
+                ? 'bg-white shadow-sm text-primary-900'
+                : 'text-primary-400 hover:text-primary-700'
+            "
+          >
+            <ng-icon name="lucideList" size="16"></ng-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-6 py-5">
+    <!-- ══ KPI CARDS ══ -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+      @for (kpi of kpis(); track kpi.label) {
+        <div
+          class="bg-white rounded-2xl border border-gray-200 px-5 py-4 flex items-center gap-3 shadow-sm"
+        >
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            [class]="kpi.bgClass"
+          >
+            <ng-icon [name]="kpi.icon" size="20" [class]="kpi.iconClass"></ng-icon>
+          </div>
+          <div>
+            <p class="text-2xl font-bold text-primary-900 leading-none">{{ kpi.value }}</p>
+            <p class="text-[11px] text-primary-400 mt-0.5 font-medium">{{ kpi.label }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ══ ÉTATS ══ -->
+    @if (loading()) {
+      <app-loading message="Chargement des bailleurs…" />
+    } @else if (error(); as errorMsg) {
+      <div
+        class="flex flex-col items-center py-24 text-center bg-red-50 rounded-2xl border border-red-200"
+      >
+        <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-4">
+          <ng-icon name="lucideTriangleAlert" size="24" class="text-red-500"></ng-icon>
+        </div>
+        <p class="font-semibold text-red-600">{{ errorMsg }}</p>
+        <button
+          (click)="loadAll()"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-red-600 bg-red-100 hover:bg-red-200 rounded-xl transition"
+        >
+          <ng-icon name="lucideRefreshCw" size="14"></ng-icon>
+          Réessayer
+        </button>
+      </div>
+    } @else if (landlords().length === 0) {
+      <app-empty-state
+        icon="lucideHandshake"
+        title="Aucun bailleur trouvé"
+        [subtitle]="activeArchived() !== 'actifs' || searchQuery() ? 'Essayez d\'autres filtres' : 'Aucun bailleur enregistré pour l\'instant'"
+        [actionLabel]="activeArchived() !== 'actifs' || searchQuery() ? 'Réinitialiser les filtres' : ''"
+        (action)="resetFilters()"
+      />
+    } @else {
+      <!-- ══ VUE GRILLE ══ -->
+      @if (viewMode() === 'grid') {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          @for (l of landlords(); track l.id) {
+            <div
+              class="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-300 flex flex-col overflow-hidden group"
+            >
+              <!-- Cover colorée -->
+              <div
+                class="h-16 flex-shrink-0"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    var(--color-primary-700),
+                    var(--color-primary-900)
+                  );
+                "
+              ></div>
+
+              <div class="px-4 pb-4 flex flex-col gap-2.5 -mt-8">
+                <!-- Avatar -->
+                <div class="flex items-end justify-between">
+                  <div
+                    class="w-16 h-16 rounded-2xl border-4 border-white shadow-md overflow-hidden flex-shrink-0 bg-secondary-200 flex items-center justify-center text-lg font-bold text-secondary-700"
+                  >
+                    {{ getInitials(l) }}
+                  </div>
+                  <!-- Badge statut -->
+                  @if (l.archived_at) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border mt-8 bg-orange-100 text-orange-700 border-orange-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                      Archivé
+                    </span>
+                  } @else if (l.has_access) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full border mt-8 bg-green-100 text-green-700 border-green-200"
+                    >
+                      <ng-icon name="lucideKeyRound" size="10"></ng-icon>
+                      Accès actif
+                    </span>
+                  }
+                </div>
+
+                <!-- Nom -->
+                <div>
+                  <p class="font-bold text-primary-900 text-sm leading-tight">
+                    {{ l.full_name }}
+                  </p>
+                  <p class="text-[11px] text-secondary-500 font-semibold mt-0.5">
+                    {{ l.active_mandates_count }} mandat(s) en cours
+                  </p>
+                </div>
+
+                <!-- Contacts -->
+                <div class="space-y-1">
+                  <p class="flex items-center gap-1.5 text-xs text-primary-500 truncate">
+                    <ng-icon
+                      name="lucidePhone"
+                      size="12"
+                      class="text-primary-300 flex-shrink-0"
+                    ></ng-icon>
+                    {{ l.telephone }}
+                  </p>
+                  <p class="flex items-center gap-1.5 text-xs text-primary-500 truncate">
+                    <ng-icon
+                      name="lucideMail"
+                      size="12"
+                      class="text-primary-300 flex-shrink-0"
+                    ></ng-icon>
+                    {{ l.email || '—' }}
+                  </p>
+                </div>
+
+                @if (l.balance_due > 0) {
+                  <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+                    <ng-icon name="lucideWallet" size="12"></ng-icon>
+                    {{ l.balance_due | number: '1.0-0' }} GNF à reverser
+                  </div>
+                }
+
+                <!-- Actions -->
+                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                  <a
+                    [routerLink]="['/bailleurs', l.id]"
+                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-lg transition"
+                  >
+                    <ng-icon name="lucideEye" size="12"></ng-icon> Détail
+                  </a>
+                  <button
+                    (click)="openEdit(l)"
+                    class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition"
+                  >
+                    <ng-icon name="lucidePencil" size="12"></ng-icon> Modifier
+                  </button>
+                  @if (l.archived_at) {
+                    <button
+                      (click)="restoreLandlord(l)"
+                      [disabled]="restoreLoading() === l.id"
+                      class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-green-600 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg transition disabled:opacity-50"
+                    >
+                      <ng-icon name="lucideArchiveRestore" size="12"></ng-icon> Restaurer
+                    </button>
+                  } @else {
+                    <button
+                      (click)="confirmDelete(l)"
+                      class="flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition"
+                    >
+                      <ng-icon name="lucideTrash2" size="12"></ng-icon> Suppr.
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ══ VUE TABLEAU ══ -->
+      @if (viewMode() === 'table') {
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-100 bg-gray-50/80">
+                  <th class="px-4 py-3.5 text-left text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    Bailleur
+                  </th>
+                  <th class="px-4 py-3.5 text-left text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    Contact
+                  </th>
+                  <th class="px-4 py-3.5 text-left text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    Mandats
+                  </th>
+                  <th class="px-4 py-3.5 text-left text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    À reverser
+                  </th>
+                  <th class="px-4 py-3.5 text-left text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    Statut
+                  </th>
+                  <th class="px-4 py-3.5 text-right text-[11px] font-bold text-primary-400 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50">
+                @for (l of landlords(); track l.id) {
+                  <tr class="hover:bg-gray-50/60 transition-colors group">
+                    <!-- Bailleur -->
+                    <td class="px-4 py-4">
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex-shrink-0 bg-secondary-200 flex items-center justify-center text-xs font-bold text-secondary-700 border border-gray-100">
+                          {{ getInitials(l) }}
+                        </div>
+                        <p class="font-semibold text-primary-900 text-sm">{{ l.full_name }}</p>
+                      </div>
+                    </td>
+
+                    <!-- Contact -->
+                    <td class="px-4 py-4">
+                      <p class="text-xs text-primary-700 flex items-center gap-1">
+                        <ng-icon name="lucidePhone" size="12" class="text-primary-300"></ng-icon>
+                        {{ l.telephone }}
+                      </p>
+                      <p class="text-xs text-primary-500 flex items-center gap-1 mt-1">
+                        <ng-icon name="lucideMail" size="12" class="text-primary-300"></ng-icon>
+                        {{ l.email || '—' }}
+                      </p>
+                    </td>
+
+                    <!-- Mandats -->
+                    <td class="px-4 py-4">
+                      <span class="text-sm font-bold text-primary-900">{{ l.active_mandates_count }}</span>
+                      <span class="text-xs text-primary-400 ml-1">en cours</span>
+                    </td>
+
+                    <!-- Solde -->
+                    <td class="px-4 py-4">
+                      @if (l.balance_due > 0) {
+                        <span class="text-sm font-bold text-amber-700">{{ l.balance_due | number: '1.0-0' }} GNF</span>
+                      } @else {
+                        <span class="text-xs text-primary-300">—</span>
+                      }
+                    </td>
+
+                    <!-- Statut -->
+                    <td class="px-4 py-4">
+                      @if (l.archived_at) {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full border bg-orange-100 text-orange-700 border-orange-200">
+                          <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                          Archivé
+                        </span>
+                      } @else if (l.has_access) {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full border bg-green-100 text-green-700 border-green-200">
+                          <ng-icon name="lucideKeyRound" size="11"></ng-icon>
+                          Accès actif
+                        </span>
+                      } @else {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full border bg-gray-100 text-primary-500 border-gray-200">
+                          Sans accès
+                        </span>
+                      }
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="px-4 py-4">
+                      <div class="flex items-center gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a
+                          [routerLink]="['/bailleurs', l.id]"
+                          class="p-1.5 text-primary-400 hover:bg-primary-50 hover:text-primary-700 rounded-lg transition"
+                          title="Voir le détail"
+                        >
+                          <ng-icon name="lucideEye" size="16"></ng-icon>
+                        </a>
+                        <button
+                          (click)="openEdit(l)"
+                          class="p-1.5 text-primary-400 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition"
+                          title="Modifier"
+                        >
+                          <ng-icon name="lucidePencil" size="16"></ng-icon>
+                        </button>
+                        @if (l.archived_at) {
+                          <button
+                            (click)="restoreLandlord(l)"
+                            [disabled]="restoreLoading() === l.id"
+                            class="p-1.5 text-primary-400 hover:bg-green-50 hover:text-green-600 rounded-lg transition disabled:opacity-50"
+                            title="Restaurer"
+                          >
+                            <ng-icon name="lucideArchiveRestore" size="16"></ng-icon>
+                          </button>
+                        } @else {
+                          <button
+                            (click)="confirmDelete(l)"
+                            class="p-1.5 text-primary-300 hover:bg-red-50 hover:text-red-500 rounded-lg transition"
+                            title="Archiver"
+                          >
+                            <ng-icon name="lucideTrash2" size="16"></ng-icon>
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination tableau -->
+          @if (totalPages() > 1) {
+            <div class="px-2 border-t border-gray-100">
+              <app-pagination
+                [currentPage]="currentPage()"
+                [totalItems]="totalItems()"
+                [perPage]="itemsPerPage()"
+                (pageChange)="onPageChange($event)"
+              />
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Pagination grille -->
+      @if (viewMode() === 'grid' && totalPages() > 1) {
+        <app-pagination
+          class="mt-4 block"
+          [currentPage]="currentPage()"
+          [totalItems]="totalItems()"
+          [perPage]="itemsPerPage()"
+          (pageChange)="onPageChange($event)"
+        />
+      }
+    }
+    <!-- fin @else -->
+  </div>
+</div>
+
+<!-- ══ MODAL AJOUT / MODIFICATION ══ -->
+@if (showModal()) {
+  <app-landlord-modal
+    [landlord]="editingLandlord()"
+    (saved)="onSaved($event)"
+    (cancel)="closeModal()"
+  />
+}
+
+<!-- ══ MODAL ARCHIVAGE ══ -->
+@if (deleteTarget()) {
+  <app-confirm-dialog
+    title="Archiver le bailleur ?"
+    [message]="deleteMessage()"
+    confirmLabel="Archiver"
+    [loading]="deleteLoading()"
+    (confirmed)="deleteLandlord()"
+    (cancelled)="cancelDelete()"
+  />
+}
