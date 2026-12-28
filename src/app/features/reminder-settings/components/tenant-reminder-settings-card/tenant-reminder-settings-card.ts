@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideBellRing } from '@ng-icons/lucide';
+import { lucideBellRing, lucideChevronDown } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
 import { ToastService } from '../../../../shared/services/toast.service';
@@ -13,7 +13,7 @@ import { ReminderSettingsService } from '../../services/reminder-settings.servic
   standalone: true,
   imports: [NgIconComponent, ReminderOverrideFields],
   templateUrl: './tenant-reminder-settings-card.html',
-  viewProviders: [provideIcons({ lucideBellRing })],
+  viewProviders: [provideIcons({ lucideBellRing, lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TenantReminderSettingsCard implements OnInit, OnDestroy {
@@ -23,12 +23,17 @@ export class TenantReminderSettingsCard implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   private readonly destroy$ = new Subject<void>();
 
+  expanded = signal(false);
   loading = signal(true);
   saving = signal(false);
   settings = signal<IReminderSettingsScoped | null>(null);
 
   ngOnInit(): void {
     this.load();
+  }
+
+  toggle(): void {
+    this.expanded.update((v) => !v);
   }
 
   ngOnDestroy(): void {
