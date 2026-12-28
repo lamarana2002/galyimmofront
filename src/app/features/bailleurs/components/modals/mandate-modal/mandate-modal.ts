@@ -44,7 +44,7 @@ export class MandateModal implements OnInit, OnDestroy {
   chargesToBailleur   = signal(false);
 
   isEdit = computed(() => !!this.mandate);
-  title  = computed(() => (this.isEdit() ? 'Corriger le mandat' : 'Confier à un bailleur'));
+  title  = computed(() => (this.isEdit() ? 'Corriger le mandat' : 'Associer un bailleur'));
 
   isValid = computed(() => this.isEdit() || this.bailleurId() !== null);
 
