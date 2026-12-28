@@ -11,6 +11,7 @@ import { CreateLocationPayload } from '../interfaces/create-location-payload.int
 import { RenewLocationPayload } from '../interfaces/renew-location-payload.interface';
 import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
 import { TerminateLocationPayload } from '../interfaces/terminate-location-payload.interface';
+import { ILateFeeTerms } from '../../late-fee-settings/models/late-fee-settings.model';
 
 // term filtre les baux à traiter côté serveur (front-changes.md §7.3 bis) :
 // ?term=ending_soon ou ?term=ended.
@@ -61,5 +62,19 @@ export class LocationService {
 
   collectDeposit(id: number, payload: CollectDepositPayload): Observable<ApiResponse<ILocationModel>> {
     return this.http.post<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/deposit`, payload);
+  }
+
+  // Avenant/geste commercial : remplace les conditions de pénalité d'un bail en
+  // cours. Ne touche jamais une pénalité déjà posée sur une échéance passée
+  // (late-fee-response.md §7.3, late-fee-delivery.md §4).
+  setLateFeeTerms(
+    id: number,
+    payload: Omit<ILateFeeTerms, 'since'>,
+  ): Observable<ApiResponse<ILocationModel>> {
+    return this.http.put<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/late-fee-terms`, payload);
+  }
+
+  removeLateFeeTerms(id: number): Observable<ApiResponse<ILocationModel>> {
+    return this.http.delete<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/late-fee-terms`);
   }
 }

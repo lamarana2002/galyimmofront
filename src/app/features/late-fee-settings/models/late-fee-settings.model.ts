@@ -46,6 +46,19 @@ export interface ILateFeeSettingsScoped {
   via_property?: { id: number; name: string } | null;
 }
 
+// Conditions copiées sur un bail à sa signature ou son renouvellement
+// (late-fee-response.md §3, late-fee-delivery.md §4) : figées, imprimées sur le
+// contrat, jamais recalculées depuis la cascade une fois le bail signé.
+export interface ILateFeeTerms {
+  enabled: boolean;
+  grace_days: number;
+  rate_type: LateFeeRateType;
+  rate_value: number;
+  cap_amount: number | null;
+  // Première échéance couverte : une échéance antérieure n'est jamais pénalisée.
+  since: string;
+}
+
 export const LATE_FEE_SETTINGS_BOUNDS = {
   grace_days: { min: 0, max: 60 },
   rate_value_percentage: { min: 0, max: 20 },

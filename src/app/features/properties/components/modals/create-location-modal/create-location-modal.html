@@ -42,6 +42,17 @@
           </button>
         </div>
 
+        @if (lateFeePreview(); as lf) {
+          <p class="mt-2 text-xs text-primary-400">
+            @if (lf.enabled.value) {
+              Pénalité de retard à la signature : {{ lf.rate_type.value === 'percentage' ? (lf.rate_value.value + ' %') : (lf.rate_value.value + ' GNF') }}
+              après {{ lf.grace_days.value }} jour(s) de retard.
+            } @else {
+              Pas de pénalité de retard pour ce bail.
+            }
+          </p>
+        }
+
       } @else {
         <!-- Sélecteur + dropdown -->
         <div class="relative">

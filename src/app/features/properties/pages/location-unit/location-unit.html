@@ -352,6 +352,13 @@
         (terminate)="showTerminateConfirm.set(true)"
         (collectDeposit)="showCollectDepositModal.set(true)"
       />
+
+      @if (unite()?.current_location; as currentLocation) {
+        <app-lease-late-fee-terms-card
+          [locationId]="currentLocation.id"
+          [terms]="currentLocation.late_fee_terms"
+        />
+      }
     </div>
     <!-- /panneau droit -->
   </div>
