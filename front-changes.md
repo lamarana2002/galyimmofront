@@ -1167,6 +1167,47 @@ jour, et qui ne reçoit plus de rappels) :
 
 ---
 
+### 8.6 Pénalités de retard (🟢 nouveau)
+
+Le contrat complet est dans [late-fee-response.md](late-fee-response.md) : lisez-le en
+entier, il explique pourquoi les pénalités fonctionnent ainsi. Les 4 étapes sont livrées ;
+[late-fee-delivery.md](late-fee-delivery.md) résume ce qui a été précisé en codant.
+
+**Les réglages en cascade**, plateforme → agence → bien → locataire :
+
+| Route | Permission | Écran |
+|---|---|---|
+| `GET/PUT /admin/late-fee-settings` | super admin | réglages de la plateforme |
+| `GET/PUT /late-fee-settings` | `late_fees.manage` | paramètres de l'agence |
+| `GET/PUT/DELETE /properties/{id}/late-fee-settings` | `late_fees.manage` | fiche d'un bien |
+| `GET/PUT/DELETE /locataires/{id}/late-fee-settings` | `late_fees.manage` | fiche d'un locataire |
+
+Même forme de réponse que les rappels (8.5) : `overrides` (ce que ce niveau change) et
+`effective` (la valeur appliquée et sa provenance : `platform`, `agency`, `property` ou
+`tenant`). Le `GET` d'un locataire ajoute `via_property`, le bien de son bail en cours.
+
+Trois règles à respecter dans les formulaires :
+- **`rate_type` et `rate_value` s'envoient ensemble** (ou les deux à `null` pour hériter),
+  sinon 422 ;
+- **`cap_amount: 0` = « pas de plafond »**, `null` = « j'hérite » ;
+- **les bornes** : `grace_days` 0 à 60, `rate_value` 0 à 20 en `percentage` ou un entier
+  jusqu'à 10 000 000 en `fixed`, `cap_amount` 0 à 10 000 000.
+
+Au départ, la plateforme a `enabled: false` : rien ne change tant qu'une agence n'active
+pas les pénalités. Rappel important du contrat : ces réglages décident de ce que **les
+nouveaux baux** proposeront ; ils ne changent jamais un bail déjà signé.
+
+**Le reste** (détail dans `late-fee-response.md` §7) :
+- un bail porte `late_fee_terms` (copié à la signature, imprimé sur le contrat), modifiable
+  par `PUT/DELETE /locations/{id}/late-fee-terms` ;
+- une échéance porte `late_fee` (dont `balance`) et `total_due` ; son `status` et son
+  `balance_due` ne concernent que le loyer et les charges ;
+- `PUT /factures/{id}/late-fee/waive` annule une pénalité pas encore payée ;
+- sur les paiements d'une échéance, `allocated_to` (`due` ou `late_fee`) ;
+- `GET /dashboard` gagne `late_fees`, un mandat gagne `late_fees_to_bailleur`, un relevé
+  gagne `totals.late_fees_collected` et `late_fees` ;
+- nouveau type de notification : `penalite_retard`.
+
 ## 8 ter. 🟢 Bailleurs, mandats et relevés (nouveau)
 
 Le contrat complet est dans [bailleur-response.md](bailleur-response.md) : §6.1 (bailleurs),
@@ -1234,3 +1275,5 @@ différences). En bref :
 | 17 | Connexion | 🟢 utiliser `user.structure.status` et `user.permissions` de la réponse de `/login` ; gérer le 429 et le 401 du jeton périmé (2.1, 2.3) |
 | 18 | Bailleurs | 🟢 écran Bailleurs, bloc « mandat » sur la fiche d'un bien, onglet Relevés, accès au portail (8 ter, `bailleur-response.md` §6.1 à §6.3) |
 | 19 | Portail bailleur | 🟢 section `/bailleur/...` : connexion, mes biens, mes relevés, mot de passe (`bailleur-response.md` §6.4) |
+| 20 | Pénalités de retard | 🟢 réglages (plateforme, agence, bien, locataire), conditions sur la fiche d'un bail, pénalité et annulation sur une échéance, case du mandat, bloc du tableau de bord (8.6, `late-fee-response.md`) |
+| 21 | Prestataires sur les signalements | 🟢 écran « Prestataires » (carnet, spécialités, archivage), assignation/coût/facture sur un signalement, facturation au bailleur (`bill-landlord`), preuve sur un relevé (`vendor-workflow-response.md`, `vendor-workflow-delivery.md`) |

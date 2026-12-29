@@ -48,6 +48,15 @@ export interface IRecentPayment {
   property: { name: string };
 }
 
+// Jamais mélangées à rent_collection : une pénalité n'est pas un loyer
+// (late-fee-response.md §7.6, late-fee-delivery.md §5).
+export interface ILateFeesSummary {
+  applied: number;
+  collected: number;
+  waived: number;
+  outstanding: number;
+}
+
 export interface IRecentLease {
   id: number;
   reference: string;
@@ -69,4 +78,5 @@ export interface IDashboardSummary {
   revenue_trend: IRevenueTrendPoint[] | null; // invoices.index
   recent_payments: IRecentPayment[] | null; // invoices.index
   recent_leases: IRecentLease[] | null; // locations.index
+  late_fees: ILateFeesSummary | null; // late_fees.manage
 }

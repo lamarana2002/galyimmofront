@@ -16,6 +16,8 @@ import { LocationService } from '../../../services/location.service';
 import { LocataireService } from '../../../../locataires/services/locataire.service';
 import { LocataireModal }   from '../../../../locataires/components/modals/locataire-modal/locataire-modal';
 import { CreateLocationPayload } from '../../../interfaces/create-location-payload.interface';
+import { ILateFeeSettingsEffective } from '../../../../late-fee-settings/models/late-fee-settings.model';
+import { LateFeeSettingsService } from '../../../../late-fee-settings/services/late-fee-settings.service';
 
 interface LocationForm {
   locataire:       ILocataire | null;
@@ -44,6 +46,7 @@ interface LocationForm {
 export class CreateLocationModal implements OnInit, OnDestroy {
   private readonly locationService  = inject(LocationService);
   private readonly locataireService = inject(LocataireService);
+  private readonly lateFeeSettingsService = inject(LateFeeSettingsService);
   private readonly destroy$         = new Subject<void>();
   private readonly search$          = new Subject<string>();
 
@@ -62,6 +65,7 @@ export class CreateLocationModal implements OnInit, OnDestroy {
   searchQuery    = signal('');
   showDropdown   = signal(false);
   showNewTenant  = signal(false);
+  lateFeePreview = signal<ILateFeeSettingsEffective | null>(null);
 
   // ── Formulaire ────────────────────────────────────────────────
   form = signal<LocationForm>({
@@ -163,10 +167,24 @@ export class CreateLocationModal implements OnInit, OnDestroy {
     this.form.update(f => ({ ...f, locataire: t }));
     this.showDropdown.set(false);
     this.searchQuery.set('');
+    this.loadLateFeePreview(t.id);
   }
 
   clearTenant(): void {
     this.form.update(f => ({ ...f, locataire: null }));
+    this.lateFeePreview.set(null);
+  }
+
+  // Aperçu des conditions de pénalité qui seront copiées sur le bail à la
+  // signature (late-fee-response.md §7.2) — informatif, rien n'est envoyé.
+  private loadLateFeePreview(locataireId: number): void {
+    this.lateFeeSettingsService
+      .getTenant(locataireId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => this.lateFeePreview.set(res.data.effective),
+        error: () => this.lateFeePreview.set(null),
+      });
   }
 
   getInitials(t: ILocataire): string {

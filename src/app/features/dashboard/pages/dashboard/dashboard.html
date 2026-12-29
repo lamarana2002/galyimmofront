@@ -121,6 +121,33 @@
       </div>
     }
 
+    <!-- Pénalités de retard du mois -->
+    @if (s.late_fees; as lf) {
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-6">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+          Pénalités de retard — ce mois-ci
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div>
+            <p class="text-lg font-bold text-gray-900">{{ lf.applied | number: '1.0-0' }}</p>
+            <p class="text-[11px] text-gray-500">appliquées</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold text-green-600">{{ lf.collected | number: '1.0-0' }}</p>
+            <p class="text-[11px] text-gray-500">encaissées</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold text-amber-600">{{ lf.outstanding | number: '1.0-0' }}</p>
+            <p class="text-[11px] text-gray-500">en attente</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold text-gray-400">{{ lf.waived | number: '1.0-0' }}</p>
+            <p class="text-[11px] text-gray-500">annulées</p>
+          </div>
+        </div>
+      </div>
+    }
+
     <!-- Graphiques -->
     @if (hasAnyChart()) {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">

@@ -49,22 +49,49 @@
       <p class="section-label">Management</p>
 
       <ul class="space-y-0.5 px-3">
-        @for (nav of managementNavs; track nav.link) {
-          @if (isNavVisible(nav)) {
+        @for (group of managementGroups; track group.label) {
+          @if (isGroupVisible(group)) {
             <li>
-              <a
-                [routerLink]="nav.link"
-                routerLinkActive="nav-item-active"
-                [routerLinkActiveOptions]="{ exact: nav.link === '/dashboard' }"
-                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer"
+              <button
+                type="button"
+                (click)="toggleGroup(group.label)"
+                class="nav-item w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl cursor-pointer"
+                [class.nav-item-active]="isGroupActive(group) && !isGroupExpanded(group.label)"
               >
-                <div
-                  class="nav-icon-wrap flex items-center justify-center w-8 h-8 rounded-lg transition duration-200"
-                >
-                  <ng-icon [name]="nav.icon" />
+                <div class="flex items-center gap-3">
+                  <div class="nav-icon-wrap flex items-center justify-center w-8 h-8 rounded-lg transition duration-200">
+                    <ng-icon [name]="group.icon" />
+                  </div>
+                  <span class="nav-label text-sm transition-colors duration-200">{{ group.label }}</span>
                 </div>
-                <span class="nav-label text-sm transition-colors duration-200">{{ nav.label }}</span>
-              </a>
+                <ng-icon
+                  name="lucideChevronDown"
+                  size="16"
+                  class="nav-chevron transition-transform duration-200"
+                  [class.rotate-180]="isGroupExpanded(group.label)"
+                />
+              </button>
+
+              @if (isGroupExpanded(group.label)) {
+                <ul class="mt-0.5 space-y-0.5">
+                  @for (item of group.items; track item.link + item.label) {
+                    @if (isNavVisible(item)) {
+                      <li>
+                        <a
+                          [routerLink]="item.link"
+                          routerLinkActive="nav-item-active"
+                          class="nav-item nav-subitem flex items-center gap-3 pl-[2.75rem] pr-3 py-2 rounded-xl cursor-pointer"
+                        >
+                          <div class="nav-icon-wrap flex items-center justify-center w-6 h-6 rounded-lg transition duration-200">
+                            <ng-icon [name]="item.icon" size="14" />
+                          </div>
+                          <span class="nav-label text-sm transition-colors duration-200">{{ item.label }}</span>
+                        </a>
+                      </li>
+                    }
+                  }
+                </ul>
+              }
             </li>
           }
         }

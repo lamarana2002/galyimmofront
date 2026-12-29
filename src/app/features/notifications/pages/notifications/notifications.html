@@ -213,6 +213,17 @@
               </button>
             </div>
           }
+          @if (selectedNotification()?.type === 'penalite_retard' && selectedNotification()?.data?.location_id) {
+            <div class="mt-12 flex justify-center">
+              <button
+                (click)="goToLease(selectedNotification())"
+                class="px-8 py-3 bg-primary-900 text-white font-bold rounded-2xl hover:bg-black transition shadow-lg shadow-primary-900/10 flex items-center gap-2"
+              >
+                Voir le bail
+                <ng-icon name="lucideChevronRight" size="16"></ng-icon>
+              </button>
+            </div>
+          }
           @if (selectedNotification()?.type === 'nouvelle_agence' && selectedNotification()?.data?.structure_id) {
             <div class="mt-12 flex justify-center">
               <button

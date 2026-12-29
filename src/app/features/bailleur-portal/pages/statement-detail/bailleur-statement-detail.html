@@ -73,9 +73,16 @@
             @for (a of d.adjustments; track a.id) {
               <div class="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-1.5">
                 <span class="text-primary-600">{{ a.label }} · {{ a.date | date: 'dd/MM/yyyy' }}</span>
-                <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
-                  {{ a.amount | number: '1.0-0' }} GNF
-                </span>
+                <div class="flex items-center gap-2">
+                  @if (a.proof_url) {
+                    <button (click)="viewProof(a)" class="p-0.5 text-primary-300 hover:text-primary-600 transition" title="Voir la facture">
+                      <ng-icon name="lucideFileText" size="13"></ng-icon>
+                    </button>
+                  }
+                  <span class="font-bold" [class]="a.amount < 0 ? 'text-red-600' : 'text-green-600'">
+                    {{ a.amount | number: '1.0-0' }} GNF
+                  </span>
+                </div>
               </div>
             }
           </div>
@@ -90,6 +97,9 @@
         }
         @if (d.totals.deposit_retained > 0) {
           <div class="flex justify-between"><span class="text-primary-500">Cautions retenues</span><span class="font-semibold text-primary-800">{{ d.totals.deposit_retained | number: '1.0-0' }} GNF</span></div>
+        }
+        @if (d.totals.late_fees_collected > 0) {
+          <div class="flex justify-between"><span class="text-primary-500">Pénalités de retard encaissées</span><span class="font-semibold text-primary-800">{{ d.totals.late_fees_collected | number: '1.0-0' }} GNF</span></div>
         }
         <div class="flex justify-between"><span class="text-primary-500">Commission</span><span class="font-semibold text-red-500">-{{ d.totals.commission | number: '1.0-0' }} GNF</span></div>
         @if (d.totals.refunds > 0) {
@@ -129,6 +139,22 @@
               <div class="flex items-center justify-between text-[11px] bg-gray-50 rounded-lg px-3 py-1.5">
                 <span class="text-primary-600">{{ p.tenant }} · {{ p.unit_code }} · {{ p.paid_at | date: 'dd/MM/yyyy' }}</span>
                 <span class="font-semibold text-primary-800">{{ p.amount | number: '1.0-0' }} GNF</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (d.late_fees.length > 0) {
+        <div>
+          <p class="text-[11px] font-bold text-primary-400 uppercase tracking-wider mb-1.5">
+            Pénalités de retard encaissées ({{ d.late_fees.length }})
+          </p>
+          <div class="max-h-56 overflow-y-auto space-y-1">
+            @for (lf of d.late_fees; track lf.receipt_number) {
+              <div class="flex items-center justify-between text-[11px] bg-amber-50 rounded-lg px-3 py-1.5">
+                <span class="text-primary-600">{{ lf.tenant }} · {{ lf.unit_code }} · {{ lf.paid_at | date: 'dd/MM/yyyy' }}</span>
+                <span class="font-semibold text-amber-700">{{ lf.amount | number: '1.0-0' }} GNF</span>
               </div>
             }
           </div>

@@ -5,6 +5,7 @@ import { ILocationUnit } from './location-unit.model';
 import { ILocataire } from '../../locataires/models/locataire.model';
 import { LocationStatusEnum } from '../enums/location-status.enum';
 import { Facture } from '../../payments/models/facture.model';
+import { ILateFeeTerms } from '../../late-fee-settings/models/late-fee-settings.model';
 
 export interface ILocationFinancialSummary {
   expected_rent: number;
@@ -77,4 +78,9 @@ export interface ILocationModel {
   updated_at: string;
   end_date?: string;   // Date de fin calculée (ancien nom)
   date_fin?: string;   // Date de fin calculée (nouveau nom, contrat enrichi)
+
+  // Conditions de pénalité de retard copiées à la signature/au renouvellement,
+  // imprimées sur le contrat. `null` = pas de pénalité sur ce bail (par exemple
+  // tous les baux signés avant la mise en service) — late-fee-response.md §3.
+  late_fee_terms?: ILateFeeTerms | null;
 }

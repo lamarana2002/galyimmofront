@@ -110,6 +110,20 @@
       <p class="text-[11px] text-primary-400 -mt-3 ml-6">
         Par défaut, l'agence garde les charges (eau, gardien, groupe électrogène...).
       </p>
+
+      <!-- Pénalités de retard -->
+      <label class="flex items-center gap-2.5 cursor-pointer">
+        <input
+          [ngModel]="lateFeesToBailleur()"
+          (ngModelChange)="lateFeesToBailleur.set($event)"
+          type="checkbox"
+          class="w-4 h-4 rounded border-gray-300 text-secondary-500 focus:ring-secondary-400"
+        />
+        <span class="text-sm text-primary-700">Les pénalités de retard reviennent aussi au bailleur</span>
+      </label>
+      <p class="text-[11px] text-primary-400 -mt-3 ml-6">
+        Par défaut, l'agence garde les pénalités : elles compensent la relance, pas le loyer.
+      </p>
     </div>
 
     <!-- ── Footer ── -->

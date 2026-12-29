@@ -1,0 +1,209 @@
+<div class="space-y-4">
+
+  <!-- ── Activé ── -->
+  <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100">
+    <div>
+      <p class="text-sm font-semibold text-primary-800">Pénalités activées</p>
+      @if (!isCustom('enabled')) {
+        <p class="text-xs text-primary-400 mt-0.5">
+          {{ effective().enabled.value ? 'Oui' : 'Non' }} — {{ sourceLabel('enabled') }}
+        </p>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      @if (isCustom('enabled')) {
+        <label class="flex items-center gap-2 cursor-pointer">
+          <div class="relative">
+            <input
+              type="checkbox"
+              [ngModel]="draft().enabled"
+              (ngModelChange)="setEnabled($event)"
+              class="sr-only peer"
+            />
+            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition peer-checked:bg-secondary-500"></div>
+          </div>
+        </label>
+      }
+      <button
+        type="button"
+        (click)="toggleCustom('enabled')"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+        [class]="isCustom('enabled')
+          ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+      >
+        @if (isCustom('enabled')) {
+          <span class="inline-flex items-center gap-1">
+            <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+            Hérité
+          </span>
+        } @else {
+          Personnaliser
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Délai de grâce ── -->
+  <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100">
+    <div>
+      <p class="text-sm font-semibold text-primary-800">Délai de grâce (jours après l'échéance)</p>
+      @if (!isCustom('grace_days')) {
+        <p class="text-xs text-primary-400 mt-0.5">
+          {{ effective().grace_days.value }} — {{ sourceLabel('grace_days') }}
+        </p>
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      @if (isCustom('grace_days')) {
+        <input
+          type="number"
+          [min]="bounds.grace_days.min"
+          [max]="bounds.grace_days.max"
+          [ngModel]="draft().grace_days"
+          (ngModelChange)="setGraceDays($event)"
+          class="w-20 px-3 py-1.5 text-sm text-center border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+        />
+      }
+      <button
+        type="button"
+        (click)="toggleCustom('grace_days')"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+        [class]="isCustom('grace_days')
+          ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+      >
+        @if (isCustom('grace_days')) {
+          <span class="inline-flex items-center gap-1">
+            <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+            Hérité
+          </span>
+        } @else {
+          Personnaliser
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Taux (rate_type + rate_value, toujours ensemble) ── -->
+  <div class="py-3 border-b border-gray-100">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold text-primary-800">Taux de la pénalité</p>
+        @if (!isRateCustom()) {
+          <p class="text-xs text-primary-400 mt-0.5">
+            {{ effective().rate_type.value === 'percentage' ? (effective().rate_value.value + ' %') : (effective().rate_value.value + ' GNF') }}
+            — {{ sourceLabel('rate_type') }}
+          </p>
+        }
+      </div>
+      <button
+        type="button"
+        (click)="toggleRateCustom()"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+        [class]="isRateCustom()
+          ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+      >
+        @if (isRateCustom()) {
+          <span class="inline-flex items-center gap-1">
+            <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+            Hérité
+          </span>
+        } @else {
+          Personnaliser
+        }
+      </button>
+    </div>
+
+    @if (isRateCustom()) {
+      <div class="flex items-center gap-2 mt-3">
+        <select
+          [ngModel]="draft().rate_type"
+          (ngModelChange)="setRateType($event)"
+          class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+        >
+          <option value="percentage">Pourcentage du loyer</option>
+          <option value="fixed">Montant fixe</option>
+        </select>
+        <input
+          type="number"
+          [min]="rateValueBounds().min"
+          [max]="rateValueBounds().max"
+          [ngModel]="draft().rate_value"
+          (ngModelChange)="setRateValue($event)"
+          class="w-28 px-3 py-1.5 text-sm text-center border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+        />
+        <span class="text-xs text-primary-400">{{ draft().rate_type === 'percentage' ? '%' : 'GNF' }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- ── Plafond ── -->
+  <div class="py-3">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold text-primary-800">Plafond de la pénalité</p>
+        @if (!isCapCustom()) {
+          <p class="text-xs text-primary-400 mt-0.5">
+            {{ effective().cap_amount.value === null ? 'Aucun plafond' : (effective().cap_amount.value + ' GNF') }}
+            — {{ sourceLabel('cap_amount') }}
+          </p>
+        }
+      </div>
+      <button
+        type="button"
+        (click)="toggleCapCustom()"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+        [class]="isCapCustom()
+          ? 'text-primary-500 bg-primary-50 hover:bg-primary-100'
+          : 'text-secondary-600 bg-secondary-50 hover:bg-secondary-100'"
+      >
+        @if (isCapCustom()) {
+          <span class="inline-flex items-center gap-1">
+            <ng-icon name="lucideRotateCcw" size="12"></ng-icon>
+            Hérité
+          </span>
+        } @else {
+          Personnaliser
+        }
+      </button>
+    </div>
+
+    @if (isCapCustom()) {
+      <div class="flex items-center gap-3 mt-3">
+        <label class="flex items-center gap-2 text-xs text-primary-600 cursor-pointer">
+          <input
+            type="checkbox"
+            [ngModel]="isCapUnlimited()"
+            (ngModelChange)="toggleCapUnlimited($event)"
+            class="rounded border-gray-300 text-secondary-500 focus:ring-secondary-400"
+          />
+          Aucun plafond
+        </label>
+        @if (!isCapUnlimited()) {
+          <input
+            type="number"
+            [min]="1"
+            [max]="bounds.cap_amount.max"
+            [ngModel]="draft().cap_amount"
+            (ngModelChange)="setCapAmount($event)"
+            class="w-28 px-3 py-1.5 text-sm text-center border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+          />
+          <span class="text-xs text-primary-400">GNF</span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="flex justify-end pt-1">
+    <button
+      type="button"
+      [disabled]="!isDirty() || saving()"
+      (click)="onSave()"
+      class="px-4 py-2 text-sm font-semibold text-white bg-secondary-600 rounded-xl hover:bg-secondary-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+    >
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </div>
+</div>

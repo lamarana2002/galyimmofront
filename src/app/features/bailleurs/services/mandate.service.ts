@@ -11,6 +11,7 @@ export interface UpdateMandatePayload {
   commission_rate?: number;
   starts_on?: string;
   charges_to_bailleur?: boolean;
+  late_fees_to_bailleur?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

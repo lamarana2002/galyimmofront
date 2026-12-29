@@ -214,6 +214,10 @@
         <div *appHasPermission="['reminders.manage']">
           <app-tenant-reminder-settings-card [locataireId]="l.id" />
         </div>
+
+        <div *appHasPermission="['late_fees.manage']">
+          <app-tenant-late-fee-settings-card [locataireId]="l.id" />
+        </div>
       </div>
     </div>
 

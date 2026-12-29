@@ -8,10 +8,11 @@ import {
   lucideDownload,
   lucideBanknoteArrowUp,
   lucideAlertTriangle,
+  lucideFileText,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
-import { IStatement, PayoutMethod } from '../../../bailleurs/models/statement.model';
+import { IStatement, IStatementAdjustment, PayoutMethod } from '../../../bailleurs/models/statement.model';
 import { BailleurPortalService } from '../../services/bailleur-portal.service';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 
@@ -29,7 +30,14 @@ const METHOD_LABELS: Record<PayoutMethod, string> = {
   imports: [CommonModule, DatePipe, DecimalPipe, RouterLink, NgIconComponent, LoadingComponent],
   templateUrl: './bailleur-statement-detail.html',
   viewProviders: [
-    provideIcons({ lucideArrowLeft, lucideReceipt, lucideDownload, lucideBanknoteArrowUp, lucideAlertTriangle }),
+    provideIcons({
+      lucideArrowLeft,
+      lucideReceipt,
+      lucideDownload,
+      lucideBanknoteArrowUp,
+      lucideAlertTriangle,
+      lucideFileText,
+    }),
   ],
 })
 export class BailleurStatementDetail implements OnInit, OnDestroy {
@@ -76,5 +84,9 @@ export class BailleurStatementDetail implements OnInit, OnDestroy {
   downloadPdf(): void {
     const period = this.statement()?.period;
     if (period) this.service.openStatementPdf(period);
+  }
+
+  viewProof(adjustment: IStatementAdjustment): void {
+    this.service.openAdjustmentProof(adjustment.id);
   }
 }

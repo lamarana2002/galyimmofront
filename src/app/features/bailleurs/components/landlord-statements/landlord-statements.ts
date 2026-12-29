@@ -12,6 +12,7 @@ import {
   lucideTrash2,
   lucideBanknoteArrowUp,
   lucideAlertTriangle,
+  lucideFileText,
 } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -26,6 +27,7 @@ import { StatementService } from '../../services/statement.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
+import { TicketService } from '../../../tickets/services/ticket.service';
 
 const METHOD_LABELS: Record<PayoutMethod, string> = {
   cash: 'Espèces',
@@ -51,11 +53,14 @@ const METHOD_LABELS: Record<PayoutMethod, string> = {
       lucideTrash2,
       lucideBanknoteArrowUp,
       lucideAlertTriangle,
+      lucideFileText,
     }),
   ],
 })
 export class LandlordStatements implements OnInit, OnDestroy {
   @Input({ required: true }) landlordId!: number;
+
+  private readonly ticketService = inject(TicketService);
 
   private readonly service  = inject(StatementService);
   private readonly toast    = inject(ToastService);
@@ -284,5 +289,11 @@ export class LandlordStatements implements OnInit, OnDestroy {
           this.toast.error(err?.error?.message ?? "Erreur lors du retrait de l'ajustement.");
         },
       });
+  }
+
+  // Facture du prestataire jointe au signalement d'origine (vendor-workflow-delivery.md §4).
+  viewProof(adjustment: IStatementAdjustment): void {
+    if (!adjustment.ticket_id) return;
+    this.ticketService.openInvoice(adjustment.ticket_id);
   }
 }

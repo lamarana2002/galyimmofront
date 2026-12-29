@@ -10,6 +10,32 @@ export type TicketCategory =
   | 'painting'
   | 'other';
 
+// Prestataire assigné à un ticket (vendor-workflow-delivery.md §2).
+export interface ITicketVendor {
+  id: number;
+  nom: string;
+  telephone: string;
+  archived: boolean;
+}
+
+export interface ITicketInvoice {
+  url: string;
+  uploaded_at: string;
+}
+
+// pending = pas encore sur un relevé clôturé (retirable) ; closed = figure sur
+// un relevé clôturé, avec statement_period (vendor-workflow-delivery.md §3).
+export type TicketStatementStatus = 'pending' | 'closed';
+
+export interface ITicketBilledToBailleur {
+  adjustment_id: number;
+  amount: number;
+  bailleur: { id: number; full_name: string };
+  statement_status: TicketStatementStatus;
+  statement_period: string | null;
+  billed_at: string;
+}
+
 export interface ITicket {
   id: number;
   titre: string;
@@ -23,12 +49,18 @@ export interface ITicket {
   images: string[];
   note_agence: string | null;
   resolved_at: string | null;
+  vendor: ITicketVendor | null;
+  cost: number | null;
+  vendor_invoice: ITicketInvoice | null;
+  billed_to_bailleur: ITicketBilledToBailleur | null;
+  can_bill_landlord: boolean;
+  // null si le locataire a depuis été retiré (le signalement reste pour l'historique).
   locataire: {
     id: number;
     full_name: string;
     telephone: string;
     email: string | null;
-  };
+  } | null;
   unite_location: {
     id: number;
     unit_code: string;
@@ -54,4 +86,5 @@ export interface TicketListResponse {
 export interface UpdateTicketPayload {
   status?: TicketStatus;
   note_agence?: string;
+  cost?: number | null;
 }

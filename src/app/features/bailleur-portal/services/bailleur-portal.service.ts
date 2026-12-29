@@ -41,4 +41,22 @@ export class BailleurPortalService {
       error: () => {},
     });
   }
+
+  // Preuve (facture du prestataire) d'un ajustement de réparation, seulement
+  // sur un relevé clôturé et seulement pour ses propres ajustements, 404 sinon
+  // (vendor-workflow-delivery.md §4).
+  downloadAdjustmentProof(adjustmentId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/bailleur/adjustments/${adjustmentId}/proof`, { responseType: 'blob' });
+  }
+
+  openAdjustmentProof(adjustmentId: number): void {
+    this.downloadAdjustmentProof(adjustmentId).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
+      },
+      error: () => {},
+    });
+  }
 }

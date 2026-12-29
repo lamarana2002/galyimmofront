@@ -20,6 +20,7 @@ import {
   lucideCalendar,
   lucideCircle,
   lucideSettings,
+  lucideBanknoteArrowUp,
 } from '@ng-icons/lucide';
 
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
@@ -51,6 +52,7 @@ import { ToastService } from '../../../../shared/services/toast.service';
       lucideCalendar,
       lucideCircle,
       lucideSettings,
+      lucideBanknoteArrowUp,
     }),
   ],
 })
@@ -161,6 +163,7 @@ export class Notifications implements OnInit {
       fin_de_bail:   'lucideClock',
       statut_agence: 'lucideCircleAlert',
       nouvelle_agence: 'lucideUser',
+      penalite_retard: 'lucideBanknoteArrowUp',
     };
     return map[type] || 'lucideBell';
   }
@@ -175,6 +178,7 @@ export class Notifications implements OnInit {
       fin_de_bail:   'bg-orange-100 text-orange-600',
       statut_agence: 'bg-amber-100 text-amber-600',
       nouvelle_agence: 'bg-indigo-100 text-indigo-600',
+      penalite_retard: 'bg-amber-100 text-amber-600',
     };
     return map[type] || 'bg-gray-100 text-gray-600';
   }

@@ -67,6 +67,11 @@
               <span class="w-1.5 h-1.5 rounded-full" [class]="getStatusDotClass(selectedFacture()!.status)"></span>
               {{ getStatusLabel(selectedFacture()!.status) }}
             </span>
+            @if ((selectedFacture()!.late_fee?.balance ?? 0) > 0) {
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Pénalité en attente
+              </span>
+            }
           </div>
 
           <!-- Liste paiements -->
@@ -96,8 +101,13 @@
                         <div class="text-[10px] text-primary-400">{{ p.paid_at | date:'HH:mm' }}</div>
                       </td>
                       <td class="px-4 py-3 whitespace-nowrap">
-                        <span class="text-sm font-bold text-primary-900">{{ p.amount | number:'1.0-0' }}</span>
+                        <span class="text-sm font-bold text-primary-900">{{ p.allocated_amount | number:'1.0-0' }}</span>
                         <span class="text-[10px] text-primary-400 ml-1">GNF</span>
+                        @if (p.allocated_to === 'late_fee') {
+                          <span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
+                            Pénalité
+                          </span>
+                        }
                       </td>
                       <td class="px-4 py-3 whitespace-nowrap">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-50 border border-gray-100 text-primary-600">
@@ -183,7 +193,7 @@
                 <span class="text-xs font-bold text-green-700">{{ sf.paid_amount | number:'1.0-0' }} <span class="font-normal text-primary-400 text-[10px]">GNF</span></span>
               </div>
               <div class="flex items-center justify-between pt-1 border-t border-gray-100">
-                <span class="text-[11px] font-semibold text-primary-500">Reste</span>
+                <span class="text-[11px] font-semibold text-primary-500">Reste (loyer + charges)</span>
                 <span
                   class="text-xs font-bold"
                   [class]="sf.balance_due > 0 ? 'text-red-600' : 'text-green-600'"
@@ -192,6 +202,38 @@
                 </span>
               </div>
             </div>
+
+            @if (sf.late_fee; as lf) {
+              <div class="pt-2 mt-2 border-t border-dashed border-gray-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] text-amber-700 font-semibold">Pénalité de retard</span>
+                  <span class="text-xs font-bold text-amber-700">
+                    {{ lf.amount | number:'1.0-0' }} <span class="font-normal text-primary-400 text-[10px]">GNF</span>
+                  </span>
+                </div>
+                @if (lf.waived_at) {
+                  <p class="text-[10px] text-primary-400">Annulée le {{ lf.waived_at | date: 'dd/MM/yyyy' }}@if (lf.waived_by) { par {{ lf.waived_by }} }.</p>
+                } @else {
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] text-primary-400">dont reste dû</span>
+                    <span class="text-[11px] font-semibold" [class]="lf.balance > 0 ? 'text-red-600' : 'text-green-600'">
+                      {{ lf.balance | number:'1.0-0' }} GNF
+                    </span>
+                  </div>
+                  @if (lf.balance > 0) {
+                    <button
+                      *appHasPermission="['late_fees.manage']"
+                      (click)="confirmWaiveLateFee()"
+                      [disabled]="lf.paid > 0"
+                      [title]="lf.paid > 0 ? 'Déjà en partie payée : ne peut plus être annulée' : ''"
+                      class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      Annuler la pénalité
+                    </button>
+                  }
+                }
+              </div>
+            }
 
             @if (sf.balance_due > 0) {
               @if (canPaySelectedFacture()) {
@@ -283,6 +325,8 @@
                   <span class="text-[10px] font-semibold text-primary-700">{{ facture.amount | number:'1.0-0' }} GNF</span>
                   @if (facture.balance_due > 0) {
                     <span class="text-[10px] text-red-500 font-medium">-{{ facture.balance_due | number:'1.0-0' }}</span>
+                  } @else if ((facture.late_fee?.balance ?? 0) > 0) {
+                    <span class="text-[10px] text-amber-600 font-medium">Pénalité due</span>
                   } @else {
                     <span class="text-[10px] text-green-600 font-medium">Soldée</span>
                   }
@@ -323,5 +367,17 @@
     [balanceDue]="sf.balance_due"
     (close)="closeFacturePaymentModal()"
     (paymentSuccess)="onFacturePaymentSuccess($event)"
+  />
+}
+
+<!-- ══ CONFIRMATION ANNULATION PÉNALITÉ ══ -->
+@if (showWaiveConfirm()) {
+  <app-confirm-dialog
+    title="Annuler cette pénalité ?"
+    message="Elle ne sera jamais reposée sur cette échéance. Cette action est définitive."
+    confirmLabel="Annuler la pénalité"
+    [loading]="waivingLateFee()"
+    (confirmed)="waiveLateFee()"
+    (cancelled)="cancelWaiveLateFee()"
   />
 }

@@ -28,4 +28,10 @@ export class FactureService {
   getById(id: number): Observable<ApiResponse<Facture>> {
     return this.http.get<ApiResponse<Facture>>(`${this.baseUrl}/${id}`);
   }
+
+  // Annule une pénalité pas encore payée (422 sinon) — définitif, le job ne la
+  // repose jamais sur cette échéance (late-fee-response.md §7.5).
+  waiveLateFee(id: number): Observable<ApiResponse<Facture>> {
+    return this.http.put<ApiResponse<Facture>>(`${this.baseUrl}/${id}/late-fee/waive`, {});
+  }
 }

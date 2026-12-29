@@ -22,6 +22,11 @@ import {
   lucideMail,
   lucideHome,
   lucideX,
+  lucideBanknote,
+  lucideUpload,
+  lucideFileText,
+  lucideEye,
+  lucideTrash2,
 } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -34,6 +39,8 @@ import {
   getTicketStatusDotClass,
   getTicketStatusLabel,
 } from '../../utils/ticket.utils';
+import { IVendor } from '../../../vendors/models/vendor.model';
+import { VendorService } from '../../../vendors/services/vendor.service';
 
 import { Pagination } from '../../../../shared/components/pagination/pagination';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
@@ -76,11 +83,17 @@ const CATEGORY_ICONS: Record<TicketCategory, string> = {
       lucideMail,
       lucideHome,
       lucideX,
+      lucideBanknote,
+      lucideUpload,
+      lucideFileText,
+      lucideEye,
+      lucideTrash2,
     }),
   ],
 })
 export class Tickets implements OnInit, OnDestroy {
   private readonly service = inject(TicketService);
+  private readonly vendorService = inject(VendorService);
   private readonly toast = inject(ToastService);
   private readonly destroy$ = new Subject<void>();
 
@@ -88,12 +101,19 @@ export class Tickets implements OnInit, OnDestroy {
   loading = signal(true);
   error = signal<string | null>(null);
   updateLoading = signal(false);
+  assigningVendor = signal(false);
+  savingCost = signal(false);
+  uploadingInvoice = signal(false);
+  removingInvoice = signal(false);
+  billingLandlord = signal(false);
 
   // ── Données ─────────────────────────────────────────────────────
   tickets = signal<ITicket[]>([]);
   openCount = signal(0);
   selectedTicket = signal<ITicket | null>(null);
   noteDraft = signal('');
+  costDraft = signal<number | null>(null);
+  vendorOptions = signal<IVendor[]>([]);
 
   // ── Pagination ──────────────────────────────────────────────────
   currentPage = signal(1);
@@ -130,7 +150,7 @@ export class Tickets implements OnInit, OnDestroy {
     return this.tickets().filter(
       (t) =>
         t.titre.toLowerCase().includes(q) ||
-        t.locataire.full_name.toLowerCase().includes(q) ||
+        (t.locataire?.full_name.toLowerCase().includes(q) ?? false) ||
         t.unite_location.unit_code.toLowerCase().includes(q),
     );
   });
@@ -209,11 +229,25 @@ export class Tickets implements OnInit, OnDestroy {
   openDetail(ticket: ITicket): void {
     this.selectedTicket.set(ticket);
     this.noteDraft.set(ticket.note_agence ?? '');
+    this.costDraft.set(ticket.cost);
+    this.loadVendorOptions(ticket.category);
   }
 
   closeDetail(): void {
     this.selectedTicket.set(null);
     this.noteDraft.set('');
+    this.costDraft.set(null);
+    this.vendorOptions.set([]);
+  }
+
+  private loadVendorOptions(category: TicketCategory): void {
+    this.vendorService
+      .findAll({ specialty: category, perPage: 50 })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => this.vendorOptions.set(res.data),
+        error: () => this.vendorOptions.set([]),
+      });
   }
 
   changeStatus(status: TicketStatus): void {
@@ -250,6 +284,113 @@ export class Tickets implements OnInit, OnDestroy {
       error: (err) => {
         this.updateLoading.set(false);
         this.toast.error(err?.error?.message ?? "Erreur lors de l'enregistrement de la note.");
+      },
+    });
+  }
+
+  // ── Prestataire ─────────────────────────────────────────────────
+  assignVendor(vendorId: number | null): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.assigningVendor.set(true);
+    this.service.assignVendor(t.id, vendorId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.assigningVendor.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success(vendorId ? 'Prestataire assigné.' : 'Prestataire retiré.');
+        this.loadAll(this.currentPage());
+      },
+      error: (err) => {
+        this.assigningVendor.set(false);
+        this.toast.error(err?.error?.message ?? "Erreur lors de l'assignation.");
+      },
+    });
+  }
+
+  // ── Coût ────────────────────────────────────────────────────────
+  saveCost(): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.savingCost.set(true);
+    this.service.update(t.id, { cost: this.costDraft() }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.savingCost.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success('Coût enregistré.');
+      },
+      error: (err) => {
+        this.savingCost.set(false);
+        this.toast.error(err?.error?.message ?? "Erreur lors de l'enregistrement du coût.");
+      },
+    });
+  }
+
+  // ── Facture du prestataire ──────────────────────────────────────
+  onInvoiceFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.uploadingInvoice.set(true);
+    this.service.uploadInvoice(t.id, file).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.uploadingInvoice.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success('Facture ajoutée.');
+      },
+      error: (err) => {
+        this.uploadingInvoice.set(false);
+        this.toast.error(err?.error?.message ?? "Erreur lors de l'envoi de la facture.");
+      },
+    });
+  }
+
+  viewInvoice(): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+    this.service.openInvoice(t.id);
+  }
+
+  removeInvoice(): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.removingInvoice.set(true);
+    this.service.deleteInvoice(t.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.removingInvoice.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success('Facture retirée.');
+      },
+      error: (err) => {
+        this.removingInvoice.set(false);
+        this.toast.error(err?.error?.message ?? 'Erreur lors du retrait de la facture.');
+      },
+    });
+  }
+
+  // ── Facturation au bailleur ─────────────────────────────────────
+  billLandlord(): void {
+    const t = this.selectedTicket();
+    if (!t) return;
+
+    this.billingLandlord.set(true);
+    this.service.billLandlord(t.id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.billingLandlord.set(false);
+        this.selectedTicket.set(res.data);
+        this.toast.success('Réparation facturée au bailleur.');
+        this.loadAll(this.currentPage());
+      },
+      error: (err) => {
+        this.billingLandlord.set(false);
+        this.toast.error(err?.error?.message ?? 'Erreur lors de la facturation au bailleur.');
       },
     });
   }

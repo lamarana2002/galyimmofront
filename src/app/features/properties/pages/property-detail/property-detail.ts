@@ -100,6 +100,8 @@ import { TerminateLeaseModal } from '../../components/modals/terminate-lease-mod
 import { TerminateLocationPayload } from '../../interfaces/terminate-location-payload.interface';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { PropertyMandateCard } from '../../../bailleurs/components/property-mandate-card/property-mandate-card';
+import { PropertyLateFeeSettingsCard } from '../../../late-fee-settings/components/property-late-fee-settings-card/property-late-fee-settings-card';
+import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 
 @Component({
   selector: 'app-property-detail',
@@ -129,6 +131,8 @@ import { PropertyMandateCard } from '../../../bailleurs/components/property-mand
     CollectDepositModal,
     TerminateLeaseModal,
     PropertyMandateCard,
+    PropertyLateFeeSettingsCard,
+    HasPermissionDirective,
   ],
   templateUrl: './property-detail.html',
   viewProviders: [

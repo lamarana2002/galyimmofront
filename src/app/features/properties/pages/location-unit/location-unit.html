@@ -342,7 +342,7 @@
     <!-- ══════════════════════════════════════════════
          COLONNE DROITE — PANNEAU FIXE
     ═══════════════════════════════════════════════ -->
-    <div class="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-36">
+    <div class="w-full lg:w-72 flex-shrink-0 space-y-4 lg:sticky lg:top-36 lg:z-40">
       <app-unit-side-panel
         [unit]="unite()"
         [renewLoading]="renewingLocation()"
@@ -352,6 +352,13 @@
         (terminate)="showTerminateConfirm.set(true)"
         (collectDeposit)="showCollectDepositModal.set(true)"
       />
+
+      @if (unite()?.current_location; as currentLocation) {
+        <app-lease-late-fee-terms-card
+          [locationId]="currentLocation.id"
+          [terms]="currentLocation.late_fee_terms"
+        />
+      }
     </div>
     <!-- /panneau droit -->
   </div>
