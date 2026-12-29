@@ -54,12 +54,13 @@ export interface ITicket {
   vendor_invoice: ITicketInvoice | null;
   billed_to_bailleur: ITicketBilledToBailleur | null;
   can_bill_landlord: boolean;
+  // null si le locataire a depuis été retiré (le signalement reste pour l'historique).
   locataire: {
     id: number;
     full_name: string;
     telephone: string;
     email: string | null;
-  };
+  } | null;
   unite_location: {
     id: number;
     unit_code: string;

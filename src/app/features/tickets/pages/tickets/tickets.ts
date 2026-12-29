@@ -150,7 +150,7 @@ export class Tickets implements OnInit, OnDestroy {
     return this.tickets().filter(
       (t) =>
         t.titre.toLowerCase().includes(q) ||
-        t.locataire.full_name.toLowerCase().includes(q) ||
+        (t.locataire?.full_name.toLowerCase().includes(q) ?? false) ||
         t.unite_location.unit_code.toLowerCase().includes(q),
     );
   });

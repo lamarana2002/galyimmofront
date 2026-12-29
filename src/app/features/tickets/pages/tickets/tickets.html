@@ -115,7 +115,7 @@
                   <td class="px-4 py-3 max-w-[260px]">
                     <p class="font-semibold text-primary-900 truncate">{{ t.titre }}</p>
                   </td>
-                  <td class="px-4 py-3 text-primary-600">{{ t.locataire.full_name }}</td>
+                  <td class="px-4 py-3 text-primary-600">{{ t.locataire?.full_name ?? 'Locataire retiré' }}</td>
                   <td class="px-4 py-3 text-primary-600 font-mono text-xs">{{ t.unite_location.unit_code }}</td>
                   <td class="px-4 py-3">
                     <span class="inline-flex items-center gap-1.5 text-xs text-primary-600">
@@ -189,19 +189,23 @@
 
           <div class="border-t border-gray-100 pt-4 space-y-3">
             <p class="text-[10px] font-bold text-primary-400 uppercase tracking-wider">Locataire</p>
-            <div class="flex items-center gap-2 text-sm text-primary-700">
-              <ng-icon name="lucideUser" size="14" class="text-primary-300"></ng-icon>
-              {{ t.locataire.full_name }}
-            </div>
-            <div class="flex items-center gap-2 text-sm text-primary-700">
-              <ng-icon name="lucidePhone" size="14" class="text-primary-300"></ng-icon>
-              {{ t.locataire.telephone }}
-            </div>
-            @if (t.locataire.email) {
+            @if (t.locataire; as locataire) {
               <div class="flex items-center gap-2 text-sm text-primary-700">
-                <ng-icon name="lucideMail" size="14" class="text-primary-300"></ng-icon>
-                {{ t.locataire.email }}
+                <ng-icon name="lucideUser" size="14" class="text-primary-300"></ng-icon>
+                {{ locataire.full_name }}
               </div>
+              <div class="flex items-center gap-2 text-sm text-primary-700">
+                <ng-icon name="lucidePhone" size="14" class="text-primary-300"></ng-icon>
+                {{ locataire.telephone }}
+              </div>
+              @if (locataire.email) {
+                <div class="flex items-center gap-2 text-sm text-primary-700">
+                  <ng-icon name="lucideMail" size="14" class="text-primary-300"></ng-icon>
+                  {{ locataire.email }}
+                </div>
+              }
+            } @else {
+              <p class="text-sm text-primary-400 italic">Locataire retiré</p>
             }
             <div class="flex items-center gap-2 text-sm text-primary-700">
               <ng-icon name="lucideHome" size="14" class="text-primary-300"></ng-icon>
