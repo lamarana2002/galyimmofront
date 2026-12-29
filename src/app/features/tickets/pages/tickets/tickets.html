@@ -155,19 +155,16 @@
 
   <!-- ══ DÉTAIL ══ -->
   @if (selectedTicket(); as t) {
-    <div class="fixed inset-0 bg-black/40 z-40 flex justify-end" (click)="closeDetail()">
-      <div
-        class="w-full max-w-md h-full bg-white shadow-xl overflow-y-auto"
-        (click)="$event.stopPropagation()"
-      >
-        <div class="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-primary-900">Signalement</h2>
-          <button (click)="closeDetail()" class="p-1.5 text-primary-400 hover:bg-gray-100 rounded-lg transition">
-            <ng-icon name="lucideX" size="16"></ng-icon>
-          </button>
-        </div>
+    <div class="fixed inset-0 z-[9997] bg-black/40" (click)="closeDetail()"></div>
+    <div class="fixed inset-y-0 right-0 z-[9998] flex w-full max-w-md flex-col bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 flex-shrink-0">
+        <h2 class="text-sm font-bold text-primary-900">Signalement</h2>
+        <button (click)="closeDetail()" class="p-1.5 text-primary-400 hover:bg-gray-100 rounded-lg transition">
+          <ng-icon name="lucideX" size="16"></ng-icon>
+        </button>
+      </div>
 
-        <div class="p-5 space-y-5">
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
           <div>
             <span
               class="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold rounded-full border"
@@ -378,6 +375,5 @@
           }
         </div>
       </div>
-    </div>
   }
 </div>
