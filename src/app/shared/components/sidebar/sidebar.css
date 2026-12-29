@@ -68,6 +68,20 @@
   }
 }
 
+/* ── Chevron (groupes de la sidebar) ── */
+.nav-chevron {
+  color: var(--color-primary-400);
+  flex-shrink: 0;
+}
+
+/* ── Sous-item d'un groupe ── */
+.nav-subitem {
+  .nav-icon-wrap {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
 /* ── Sign out item ── */
 .nav-item-signout {
   .nav-icon-wrap { color: var(--color-secondary-400); }

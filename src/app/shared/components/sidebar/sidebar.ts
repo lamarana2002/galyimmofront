@@ -1,10 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { SidebarService } from './sidebar.service';
 import { NotificationService } from '../../../features/notifications/services/notification.service';
 import {
   lucideBuilding,
   lucideBuilding2,
   lucideChartNoAxesCombined,
+  lucideChevronDown,
   lucideFileText,
   lucideHelpCircle,
   lucideHome,
@@ -24,7 +27,7 @@ import {
   lucideBanknoteArrowUp,
   lucideHammer,
 } from '@ng-icons/lucide';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -37,6 +40,12 @@ interface NavItem {
   // sens pour le super admin — dashboard-response.md §2.6).
   excludeRole?: string | string[];
   badge?: 'pro' | 'unread';
+}
+
+interface NavGroup {
+  label: string;
+  icon: string;
+  items: NavItem[];
 }
 
 type User = {
@@ -62,6 +71,7 @@ type User = {
       lucideUsers,
       lucideUserCog,
       lucideChartNoAxesCombined,
+      lucideChevronDown,
       lucideHelpCircle,
       lucideMessageSquare,
       lucideMessageCircleWarning,
@@ -98,25 +108,64 @@ export class Sidebar implements OnInit {
     { label: 'Inbox', icon: 'lucideInbox', link: '/inbox', badge: 'unread' },
   ];
 
-  managementNavs: NavItem[] = [
-    { label: 'Agences', icon: 'lucideBuilding2', link: '/structures', role: 'super-admin' },
-    { label: 'Propriétés', icon: 'lucideHome', link: '/properties', role: 'proprietaire' },
-    { label: 'Locataires', icon: 'lucideUserRound', link: '/locataires', role: 'proprietaire' },
-    { label: 'Bailleurs', icon: 'lucideHandshake', link: '/bailleurs', role: 'proprietaire' },
-    { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
-    { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
-    { label: 'Prestataires', icon: 'lucideHammer', link: '/vendors', role: 'proprietaire' },
-    { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
-    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
-    { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
-    { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/late-fee-settings', excludeRole: ['agent', 'super-admin'] },
-    { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/platform-late-fee-settings', role: 'super-admin' },
-    { label: 'Teams', icon: 'lucideUsers', link: '/teams', role: 'super-admin' },
-    { label: 'FAQs', icon: 'lucideHelpCircle', link: '/faqs', role: 'super-admin' },
-    { label: 'Témoignages', icon: 'lucideMessageSquare', link: '/testimonials', role: 'super-admin' },
-    { label: 'Utilisateurs', icon: 'lucideUsers', link: '/users', role: 'proprietaire' },
-    { label: 'Administrateurs', icon: 'lucideUserCog', link: '/users', role: 'super-admin' },
-    { label: 'Analytics', icon: 'lucideChartNoAxesCombined', link: '/analytics', role: 'super-admin' },
+  // Regroupés en sous-menus pour éviter une sidebar qui s'allonge à chaque nouvelle
+  // fonctionnalité — un groupe ne s'affiche que s'il contient au moins un item visible
+  // pour le rôle courant (cf isGroupVisible).
+  managementGroups: NavGroup[] = [
+    {
+      label: 'Biens & baux',
+      icon: 'lucideHome',
+      items: [
+        { label: 'Propriétés', icon: 'lucideHome', link: '/properties', role: 'proprietaire' },
+        { label: 'Contrats', icon: 'lucideFileText', link: '/contrats', role: 'proprietaire' },
+        { label: 'Bailleurs', icon: 'lucideHandshake', link: '/bailleurs', role: 'proprietaire' },
+      ],
+    },
+    {
+      label: 'Locataires & paiements',
+      icon: 'lucideUserRound',
+      items: [
+        { label: 'Locataires', icon: 'lucideUserRound', link: '/locataires', role: 'proprietaire' },
+        { label: 'Paiements', icon: 'lucideBanknote', link: '/payments', role: 'proprietaire' },
+      ],
+    },
+    {
+      label: 'Maintenance',
+      icon: 'lucideHammer',
+      items: [
+        { label: 'Signalements', icon: 'lucideMessageCircleWarning', link: '/tickets', role: 'proprietaire' },
+        { label: 'Prestataires', icon: 'lucideHammer', link: '/vendors', role: 'proprietaire' },
+      ],
+    },
+    {
+      label: 'Réglages',
+      icon: 'lucideSettings',
+      items: [
+        { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/reminder-settings', excludeRole: ['agent', 'super-admin'] },
+        { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
+        { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/late-fee-settings', excludeRole: ['agent', 'super-admin'] },
+        { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/platform-late-fee-settings', role: 'super-admin' },
+        { label: 'Utilisateurs', icon: 'lucideUsers', link: '/users', role: 'proprietaire' },
+        { label: 'Administrateurs', icon: 'lucideUserCog', link: '/users', role: 'super-admin' },
+      ],
+    },
+    {
+      label: 'Plateforme',
+      icon: 'lucideBuilding2',
+      items: [
+        { label: 'Agences', icon: 'lucideBuilding2', link: '/structures', role: 'super-admin' },
+        { label: 'Analytics', icon: 'lucideChartNoAxesCombined', link: '/analytics', role: 'super-admin' },
+      ],
+    },
+    {
+      label: 'Site vitrine',
+      icon: 'lucideMessageSquare',
+      items: [
+        { label: 'Teams', icon: 'lucideUsers', link: '/teams', role: 'super-admin' },
+        { label: 'FAQs', icon: 'lucideHelpCircle', link: '/faqs', role: 'super-admin' },
+        { label: 'Témoignages', icon: 'lucideMessageSquare', link: '/testimonials', role: 'super-admin' },
+      ],
+    },
   ];
 
   accountNavs: NavItem[] = [
@@ -125,6 +174,35 @@ export class Sidebar implements OnInit {
 
   sidebarService = inject(SidebarService);
   isOpen = this.sidebarService.isOpen;
+
+  private readonly router = inject(Router);
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  // Un seul groupe ouvert à la fois (accordéon) — garde la sidebar compacte.
+  expandedGroup = signal<string | null>(null);
+
+  isGroupVisible(group: NavGroup): boolean {
+    return group.items.some((item) => this.isNavVisible(item));
+  }
+
+  isGroupActive(group: NavGroup): boolean {
+    const url = this.currentUrl();
+    return group.items.some((item) => url.startsWith(item.link));
+  }
+
+  isGroupExpanded(label: string): boolean {
+    return this.expandedGroup() === label;
+  }
+
+  toggleGroup(label: string): void {
+    this.expandedGroup.set(this.isGroupExpanded(label) ? null : label);
+  }
 
   currentUser: User = {
     name: 'Neil Sims',
@@ -139,7 +217,15 @@ export class Sidebar implements OnInit {
   unreadCount = signal(0);
   isUserDropdownOpen = false;
 
-  constructor() {}
+  constructor() {
+    effect(() => {
+      const url = this.currentUrl();
+      const activeGroup = this.managementGroups.find((group) =>
+        group.items.some((item) => url.startsWith(item.link)),
+      );
+      if (activeGroup) this.expandedGroup.set(activeGroup.label);
+    });
+  }
 
   ngOnInit(): void {
     this.notificationService.findAll().subscribe({
