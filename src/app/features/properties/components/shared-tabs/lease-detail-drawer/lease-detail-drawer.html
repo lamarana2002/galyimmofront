@@ -82,7 +82,7 @@
         <div class="flex items-center justify-between">
           <span class="text-xs text-primary-500">Loyer mensuel</span>
           <span class="text-xs font-semibold text-primary-800">
-            {{ location().montant | number: '1.0-0' }} GNF
+            {{ location().rent_amount | number: '1.0-0' }} GNF
           </span>
         </div>
         @if (location().description) {

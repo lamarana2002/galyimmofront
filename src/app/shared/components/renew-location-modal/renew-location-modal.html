@@ -51,13 +51,14 @@
       </div>
 
       <!-- Récap montant calculé -->
-      @if (rentAmount > 0) {
+      @if (rentAmount > 0 || monthlyCharges > 0) {
         <div class="flex items-center gap-2 bg-primary-50 border border-primary-100 rounded-xl px-3 py-2">
           <ng-icon name="lucideBanknote" size="14" class="text-primary-500 flex-shrink-0"></ng-icon>
           <p class="text-xs text-primary-700">
-            Loyer {{ isFurnished ? 'journalier' : 'mensuel' }} : <strong>{{ rentAmount | number:'1.0-0' }} GNF</strong>
+            Loyer {{ isFurnished ? 'journalier' : 'mensuel' }}@if (monthlyCharges > 0) { + charges } :
+            <strong>{{ (rentAmount + monthlyCharges) | number:'1.0-0' }} GNF</strong>
             × <strong>{{ form.get('interval')?.value }}</strong> {{ isFurnished ? 'jours' : 'mois' }}
-            = <strong>{{ (rentAmount * (form.get('interval')?.value || 1)) | number:'1.0-0' }} GNF</strong>
+            = <strong>{{ ((rentAmount + monthlyCharges) * (form.get('interval')?.value || 1)) | number:'1.0-0' }} GNF</strong>
           </p>
         </div>
       }

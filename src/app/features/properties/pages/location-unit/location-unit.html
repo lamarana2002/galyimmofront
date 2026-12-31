@@ -412,7 +412,8 @@
 <!-- ══ MODAL RENOUVELLEMENT CONTRAT ══ -->
 @if (showRenewConfirm()) {
   <app-renew-location-modal
-    [rentAmount]="unite()?.rent_amount ?? 0"
+    [rentAmount]="unite()?.current_location?.rent_amount ?? 0"
+    [monthlyCharges]="unite()?.current_location?.monthly_charges ?? 0"
     [isFurnished]="unite()?.is_furnished ?? false"
     (close)="showRenewConfirm.set(false)"
     (confirmed)="renewLocation($event)"

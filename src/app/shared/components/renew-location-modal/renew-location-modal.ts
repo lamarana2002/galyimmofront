@@ -31,7 +31,10 @@ export type { RenewLocationPayload };
   templateUrl: './renew-location-modal.html',
 })
 export class RenewLocationModal implements OnInit {
+  // Loyer et charges du bail en vigueur (pas le prix de l'unité) — rent-review-response.md
+  // §2.2 : le renouvellement facture au loyer du bail, pas au prix actuel de l'unité.
   @Input() rentAmount: number = 0;
+  @Input() monthlyCharges: number = 0;
   // Une unité meublée se renouvelle en jours, pas en mois (front-changes.md §7.1).
   @Input() isFurnished: boolean = false;
   @Output() close = new EventEmitter<void>();
@@ -53,14 +56,14 @@ export class RenewLocationModal implements OnInit {
     this.form = this.fb.group({
       interval:         [1,   [Validators.required, Validators.min(1), Validators.pattern('^[0-9]+$')]],
       methode_payement: ['mobile_money', Validators.required],
-      montant_recu:     [this.rentAmount, [Validators.required, Validators.min(0)]],
+      montant_recu:     [this.rentAmount + this.monthlyCharges, [Validators.required, Validators.min(0)]],
       description:      [''],
     });
 
-    // Recalcule montant_recu quand interval change (loyer × durée, en mois ou en jours)
+    // Recalcule montant_recu quand interval change ((loyer + charges) × durée, en mois ou en jours)
     this.form.get('interval')?.valueChanges.subscribe(val => {
       const duration = parseInt(val, 10) || 1;
-      this.form.get('montant_recu')?.setValue(this.rentAmount * duration, { emitEvent: false });
+      this.form.get('montant_recu')?.setValue((this.rentAmount + this.monthlyCharges) * duration, { emitEvent: false });
     });
   }
 

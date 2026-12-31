@@ -53,8 +53,16 @@ export interface ILocationModel {
   description: string | null;
   status: LocationStatusEnum;
   date_location: string;      // Date de début
-  montant: number;             // Total du bail ((loyer + charges) × durée)
-  // Charges mensuelles convenues à la signature (0 si aucune) — rent-schedule.md.
+  // 🟢 Le loyer du bail en vigueur, par mois (par jour pour un meublé). À afficher
+  // partout où le loyer d'un bail est montré — rent-review-response.md §2.1.
+  rent_amount: number;
+  // 🟢 Les charges mensuelles du bail en vigueur (0 si aucune).
+  monthly_charges: number;
+  // 🟢 Total du bail : la somme de ses échéances non annulées. Ne jamais le diviser
+  // par la durée — faux dès qu'un renouvellement change la durée sans recalculer.
+  montant: number;
+  // Charges mensuelles convenues à la signature (0 si aucune) — gardé pour
+  // compatibilité, préférer monthly_charges.
   charges?: number;
   interval: string | null;     // Date d'échéance/prochain renouvellement
   contrat_url: string | null;  // URL du contrat PDF

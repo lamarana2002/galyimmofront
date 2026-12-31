@@ -161,7 +161,7 @@ export class Contrats implements OnInit, OnDestroy {
       },
       {
         label: 'Loyer mensuel total',
-        value: all.reduce((sum, location) => sum + (location.montant ?? 0), 0),
+        value: all.reduce((sum, location) => sum + (location.rent_amount ?? 0), 0),
         icon: 'lucideBanknote',
         bgClass: 'bg-secondary-100',
         iconClass: 'text-secondary-700',

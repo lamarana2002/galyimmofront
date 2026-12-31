@@ -203,7 +203,7 @@
                     }
                   </td>
                   <td class="px-4 py-4 text-right font-semibold text-primary-900">
-                    {{ location.montant | number: '1.0-0' }} GNF
+                    {{ location.rent_amount | number: '1.0-0' }} GNF
                   </td>
                   <td class="px-4 py-4">
                     @if (location.payment_status) {
@@ -306,7 +306,8 @@
 
 @if (showRenewModal()) {
   <app-renew-location-modal
-    [rentAmount]="pendingRenewLocation()?.unite_location?.rent_amount ?? 0"
+    [rentAmount]="pendingRenewLocation()?.rent_amount ?? 0"
+    [monthlyCharges]="pendingRenewLocation()?.monthly_charges ?? 0"
     (close)="showRenewModal.set(false); pendingRenewLocation.set(null)"
     (confirmed)="confirmRenew($event)"
   />
