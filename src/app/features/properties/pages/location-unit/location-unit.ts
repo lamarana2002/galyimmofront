@@ -43,6 +43,7 @@ import {
   lucideSofa,
   lucideGlobe,
   lucideEyeOff,
+  lucideSettings,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -147,6 +148,7 @@ export type GalleryImage = IUnitGallery;
       lucideSofa,
       lucideGlobe,
       lucideEyeOff,
+      lucideSettings,
     }),
   ],
 })
@@ -196,7 +198,15 @@ export class LocationUnit implements OnInit, OnDestroy {
     { key: 'locations', label: 'Locations', icon: 'lucideShieldCheck' },
     { key: 'photos', label: 'Photos', icon: 'lucideImage' },
     { key: 'paiements', label: 'Paiements', icon: 'lucideBanknote' },
+    { key: 'config', label: 'Configuration', icon: 'lucideSettings' },
   ];
+
+  // Révision de loyer due/en retard : le seul signal qu'on garde visible en
+  // dehors de l'onglet Configuration, pour ne pas perdre l'alerte derrière un clic.
+  hasConfigAlert = computed(() => {
+    const status = this.unite()?.current_location?.rent_review?.status;
+    return status === 'due_soon' || status === 'overdue';
+  });
 
   // ── Computed ──────────────────────────────────────────────────
 

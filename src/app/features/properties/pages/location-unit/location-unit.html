@@ -184,6 +184,9 @@
                   {{ allLocations().length }}
                 </span>
               }
+              @if (tab.key === 'config' && hasConfigAlert()) {
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              }
             </button>
           }
         </div>
@@ -336,6 +339,29 @@
             (addPayment)="openPaymentModal()"
           />
         }
+
+        <!-- ═══ ONGLET CONFIGURATION ═══ -->
+        @if (activeTab === 'config') {
+          @if (unite()?.current_location; as currentLocation) {
+            <div class="space-y-4">
+              <app-lease-late-fee-terms-card
+                [locationId]="currentLocation.id"
+                [terms]="currentLocation.late_fee_terms"
+              />
+              <app-lease-rent-review-card
+                [locationId]="currentLocation.id"
+                [rentReview]="currentLocation.rent_review"
+                [rentAmount]="currentLocation.rent_amount"
+                [monthlyCharges]="currentLocation.monthly_charges"
+                (leaseUpdated)="loadUnit()"
+              />
+            </div>
+          } @else {
+            <p class="text-sm text-primary-400 italic">
+              Aucune location active sur cette unité : rien à configurer pour l'instant.
+            </p>
+          }
+        }
       </div>
     </div>
 
@@ -352,20 +378,6 @@
         (terminate)="showTerminateConfirm.set(true)"
         (collectDeposit)="showCollectDepositModal.set(true)"
       />
-
-      @if (unite()?.current_location; as currentLocation) {
-        <app-lease-late-fee-terms-card
-          [locationId]="currentLocation.id"
-          [terms]="currentLocation.late_fee_terms"
-        />
-        <app-lease-rent-review-card
-          [locationId]="currentLocation.id"
-          [rentReview]="currentLocation.rent_review"
-          [rentAmount]="currentLocation.rent_amount"
-          [monthlyCharges]="currentLocation.monthly_charges"
-          (leaseUpdated)="loadUnit()"
-        />
-      }
     </div>
     <!-- /panneau droit -->
   </div>
