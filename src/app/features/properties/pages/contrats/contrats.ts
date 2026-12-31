@@ -100,6 +100,9 @@ export class Contrats implements OnInit, OnDestroy {
   activeTerm = signal<'all' | 'ending_soon' | 'ended'>('all');
   // Lien direct depuis les alertes du dashboard (?overdue=1).
   overdueOnly = signal(false);
+  // Lien direct depuis le dashboard (?review=due) — baux dont la révision de
+  // loyer est due ou en retard. Filtre serveur, comme term.
+  reviewDueOnly = signal(false);
 
   // Actions
   renewingId = signal<number | null>(null);
@@ -185,6 +188,7 @@ export class Contrats implements OnInit, OnDestroy {
     if (term === 'ended' || term === 'ending_soon') this.activeTerm.set(term);
 
     this.overdueOnly.set(params.get('overdue') === '1');
+    this.reviewDueOnly.set(params.get('review') === 'due');
 
     this.loadContracts();
   }
@@ -204,6 +208,7 @@ export class Contrats implements OnInit, OnDestroy {
         page,
         perPage: this.itemsPerPage(),
         term: term === 'all' ? undefined : term,
+        review: this.reviewDueOnly() ? 'due' : undefined,
       })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -273,6 +278,12 @@ export class Contrats implements OnInit, OnDestroy {
     this.searchQuery.set('');
     this.activeStatus.set('all');
     this.activeTerm.set('all');
+    this.reviewDueOnly.set(false);
+    this.loadContracts(1);
+  }
+
+  clearReviewDueFilter(): void {
+    this.reviewDueOnly.set(false);
     this.loadContracts(1);
   }
 

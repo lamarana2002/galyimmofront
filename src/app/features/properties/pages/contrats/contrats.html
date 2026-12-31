@@ -77,6 +77,15 @@
           <ng-icon name="lucideX" size="12"></ng-icon>
         </button>
       }
+      @if (reviewDueOnly()) {
+        <button
+          (click)="clearReviewDueFilter()"
+          class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs font-semibold rounded-full bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100 transition"
+        >
+          Filtre : révision de loyer due
+          <ng-icon name="lucideX" size="12"></ng-icon>
+        </button>
+      }
     </div>
   </div>
 

@@ -18,6 +18,9 @@ import { IRentReviewHistoryEntry } from '../../rent-review-settings/models/rent-
 // ?term=ending_soon ou ?term=ended.
 export interface LocationQueryParam extends IQueryParam {
   term?: 'ending_soon' | 'ended';
+  // ?review=due : baux dont la révision de loyer est due ou en retard
+  // (front-changes.md §7.5 bis).
+  review?: 'due';
 }
 
 // POST /locations/{id}/rent-review (rent-review-response.md §7.4).
@@ -61,6 +64,9 @@ export class LocationService {
     }
     if (params?.term) {
       httpParams = httpParams.set('term', params.term);
+    }
+    if (params?.review) {
+      httpParams = httpParams.set('review', params.review);
     }
 
     return this.http.get<PaginatedResponse<ILocationModel>>(this.baseUrl, {

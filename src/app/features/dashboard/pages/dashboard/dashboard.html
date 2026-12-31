@@ -101,6 +101,23 @@
             </div>
             <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
           </a>
+
+          @if (lth.review_due_count !== undefined) {
+            <a
+              [routerLink]="['/contrats']"
+              [queryParams]="{ review: 'due' }"
+              class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:border-orange-200 hover:bg-orange-50/50 transition flex items-center gap-3 group"
+            >
+              <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
+                <ng-icon name="lucideTrendingUp" size="20" class="text-orange-600"></ng-icon>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-lg font-bold text-gray-900">{{ lth.review_due_count }}</p>
+                <p class="text-xs text-gray-500">révision(s) de loyer due(s)</p>
+              </div>
+              <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+            </a>
+          }
         }
 
         @if (s.tickets_open_count !== null) {
