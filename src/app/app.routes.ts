@@ -280,6 +280,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'rent-review-settings',
+        canActivate: [permissionGuard(['rent_reviews.manage'])],
+        loadComponent: () =>
+          import('./features/rent-review-settings/pages/agency-rent-review-settings/agency-rent-review-settings').then(
+            (m) => m.AgencyRentReviewSettings,
+          ),
+      },
+      {
+        path: 'platform-rent-review-settings',
+        canActivate: [roleGuard(['super-admin'])],
+        loadComponent: () =>
+          import(
+            './features/rent-review-settings/pages/platform-rent-review-settings/platform-rent-review-settings'
+          ).then((m) => m.PlatformRentReviewSettings),
+      },
+      {
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/pages/notifications/notifications').then(
