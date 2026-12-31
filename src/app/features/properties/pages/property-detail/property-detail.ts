@@ -44,6 +44,7 @@ import {
   lucideSofa,
   lucideGlobe,
   lucideEyeOff,
+  lucideSettings,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -101,6 +102,8 @@ import { TerminateLocationPayload } from '../../interfaces/terminate-location-pa
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { PropertyMandateCard } from '../../../bailleurs/components/property-mandate-card/property-mandate-card';
 import { PropertyLateFeeSettingsCard } from '../../../late-fee-settings/components/property-late-fee-settings-card/property-late-fee-settings-card';
+import { LeaseLateFeeTermsCard } from '../../../late-fee-settings/components/lease-late-fee-terms-card/lease-late-fee-terms-card';
+import { LeaseRentReviewCard } from '../../../rent-review-settings/components/lease-rent-review-card/lease-rent-review-card';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 
 @Component({
@@ -132,6 +135,8 @@ import { HasPermissionDirective } from '../../../../shared/directives/has-permis
     TerminateLeaseModal,
     PropertyMandateCard,
     PropertyLateFeeSettingsCard,
+    LeaseLateFeeTermsCard,
+    LeaseRentReviewCard,
     HasPermissionDirective,
   ],
   templateUrl: './property-detail.html',
@@ -177,6 +182,7 @@ import { HasPermissionDirective } from '../../../../shared/directives/has-permis
       lucideSofa,
       lucideGlobe,
       lucideEyeOff,
+      lucideSettings,
     }),
   ],
 })
@@ -230,10 +236,18 @@ export class PropertyDetail implements OnInit, OnDestroy {
       { key: 'infos', label: 'Informations', icon: 'lucideInfo' },
       { key: 'contrats', label: 'Contrats', icon: 'lucideShieldCheck' },
       { key: 'paiements', label: 'Paiements', icon: 'lucideBanknote' },
+      { key: 'config', label: 'Configuration', icon: 'lucideSettings' },
       { key: 'galerie', label: 'Galerie', icon: 'lucideImage' },
       { key: 'documents', label: 'Documents', icon: 'lucideFile' },
       { key: 'activite', label: 'Activité', icon: 'lucideHistory' },
     ];
+  });
+
+  // Révision de loyer due/en retard sur le bail de ce bien simple — le seul
+  // signal qu'on garde visible en dehors de l'onglet Configuration.
+  hasConfigAlert = computed(() => {
+    const status = this.bien()?.units?.[0]?.current_location?.rent_review?.status;
+    return status === 'due_soon' || status === 'overdue';
   });
 
   @ViewChild('paymentsTab') paymentsTabRef?: UnitPaymentsTab;
