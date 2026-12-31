@@ -3,9 +3,15 @@
 **Qui écrit ce document :** le back, en réponse à
 [rent-review-requirements.md](rent-review-requirements.md).
 
-**Statut : proposition à valider.** Rien n'est codé. Dites-nous ce qui vous convient, ce
-qui ne vous convient pas, et répondez aux questions du §10 ; on code ensuite, dans l'ordre
-du §9.
+**Statut : validé** ([rent-review-agreement.md](rent-review-agreement.md)). Ce document
+est maintenant le contrat. Ce qui a été précisé en codant est dans
+[rent-review-delivery.md](rent-review-delivery.md). Avancement :
+
+| Étape (§9) | État |
+|---|---|
+| 1. Le loyer du bail | ✅ **livrée** : `rent_amount` et `monthly_charges` sur le bail, `montant` juste, renouvellement au loyer du bail, baux existants corrigés |
+| 2. La cadence et l'alerte | ✅ **livrée** : réglages, cadence copiée dans le bail, bloc `rent_review`, `?review=due`, `review_due_count`, notification `revision_loyer_due` |
+| 3. La décision | ✅ **livrée** : `POST rent-review`, prix des échéances, historique, avenant PDF, notifications du locataire et du bailleur, portail |
 
 ## En bref
 
