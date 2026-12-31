@@ -12,6 +12,7 @@ import { RenewLocationPayload } from '../interfaces/renew-location-payload.inter
 import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
 import { TerminateLocationPayload } from '../interfaces/terminate-location-payload.interface';
 import { ILateFeeTerms } from '../../late-fee-settings/models/late-fee-settings.model';
+import { IRentReviewHistoryEntry } from '../../rent-review-settings/models/rent-review-settings.model';
 
 // term filtre les baux à traiter côté serveur (front-changes.md §7.3 bis) :
 // ?term=ending_soon ou ?term=ended.
@@ -76,5 +77,30 @@ export class LocationService {
 
   removeLateFeeTerms(id: number): Observable<ApiResponse<ILocationModel>> {
     return this.http.delete<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/late-fee-terms`);
+  }
+
+  // Cadence propre à ce bail : la date suivante se recalcule, le contrat PDF
+  // n'est pas régénéré (rent-review-response.md §7.3).
+  updateReviewSettings(id: number, payload: { cadence_months: number }): Observable<ApiResponse<ILocationModel>> {
+    return this.http.put<ApiResponse<ILocationModel>>(`${this.baseUrl}/${id}/review-settings`, payload);
+  }
+
+  getRentReviews(id: number): Observable<ApiResponse<IRentReviewHistoryEntry[]>> {
+    return this.http.get<ApiResponse<IRentReviewHistoryEntry[]>>(`${this.baseUrl}/${id}/rent-reviews`);
+  }
+
+  // L'avenant montre le loyer d'un locataire : route authentifiée, pas de lien
+  // public (rent-review-delivery.md §1.8) — téléchargé en blob avec le jeton.
+  openRentReviewAmendment(amendmentUrl: string): void {
+    this.http.get(amendmentUrl, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        // Révoquer trop tôt casse l'ouverture : window.open navigue de façon
+        // asynchrone, il faut laisser le temps au nouvel onglet de charger le blob.
+        setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
+      },
+      error: () => {},
+    });
   }
 }

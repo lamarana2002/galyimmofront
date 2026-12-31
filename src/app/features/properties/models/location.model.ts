@@ -6,6 +6,7 @@ import { ILocataire } from '../../locataires/models/locataire.model';
 import { LocationStatusEnum } from '../enums/location-status.enum';
 import { Facture } from '../../payments/models/facture.model';
 import { ILateFeeTerms } from '../../late-fee-settings/models/late-fee-settings.model';
+import { IRentReviewSummary } from '../../rent-review-settings/models/rent-review-settings.model';
 
 export interface ILocationFinancialSummary {
   expected_rent: number;
@@ -91,4 +92,8 @@ export interface ILocationModel {
   // imprimées sur le contrat. `null` = pas de pénalité sur ce bail (par exemple
   // tous les baux signés avant la mise en service) — late-fee-response.md §3.
   late_fee_terms?: ILateFeeTerms | null;
+
+  // Cadence, prochaine date et dernière décision — rent-review-delivery.md §1.3 :
+  // `null` pour un séjour à la journée (meublé), pas de révision sur ce bail.
+  rent_review?: IRentReviewSummary | null;
 }

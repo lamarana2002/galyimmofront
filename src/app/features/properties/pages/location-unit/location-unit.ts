@@ -66,6 +66,7 @@ import { IUnitGallery } from '../../models/unit-gallery.model';
 import { UnitPaymentsTab } from '../../components/shared-tabs/unit-payments-tab/unit-payments-tab';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
 import { LeaseLateFeeTermsCard } from '../../../late-fee-settings/components/lease-late-fee-terms-card/lease-late-fee-terms-card';
+import { LeaseRentReviewCard } from '../../../rent-review-settings/components/lease-rent-review-card/lease-rent-review-card';
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
@@ -99,6 +100,7 @@ export type GalleryImage = IUnitGallery;
     PaymentModalComponent,
     UnitSidePanel,
     LeaseLateFeeTermsCard,
+    LeaseRentReviewCard,
     RenewLocationModal,
     CollectDepositModal,
     TerminateLeaseModal,
