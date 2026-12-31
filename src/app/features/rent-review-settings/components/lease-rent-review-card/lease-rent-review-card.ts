@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -14,6 +14,7 @@ import {
 import { ToastService } from '../../../../shared/services/toast.service';
 import { HasPermissionDirective } from '../../../../shared/directives/has-permission.directive';
 import { LocationService } from '../../../properties/services/location.service';
+import { RentReviewDecisionModal } from '../rent-review-decision-modal/rent-review-decision-modal';
 import {
   IRentReviewHistoryEntry,
   IRentReviewSummary,
@@ -30,7 +31,7 @@ const STATUS_BADGE_CLASS: Record<RentReviewStatus, string> = {
 @Component({
   selector: 'app-lease-rent-review-card',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, NgIconComponent, HasPermissionDirective],
+  imports: [DatePipe, DecimalPipe, FormsModule, NgIconComponent, HasPermissionDirective, RentReviewDecisionModal],
   templateUrl: './lease-rent-review-card.html',
   viewProviders: [
     provideIcons({
@@ -47,6 +48,10 @@ const STATUS_BADGE_CLASS: Record<RentReviewStatus, string> = {
 export class LeaseRentReviewCard {
   locationId = input.required<number>();
   rentReview = input<IRentReviewSummary | null | undefined>(null);
+  rentAmount = input<number>(0);
+  monthlyCharges = input<number>(0);
+
+  leaseUpdated = output<void>();
 
   private readonly service = inject(LocationService);
   private readonly toast = inject(ToastService);
@@ -64,6 +69,8 @@ export class LeaseRentReviewCard {
   editingCadence = signal(false);
   cadenceDraft = signal(12);
   savingCadence = signal(false);
+
+  showDecisionModal = signal(false);
 
   constructor() {
     effect(() => this.current.set(this.rentReview() ?? null));
@@ -132,5 +139,21 @@ export class LeaseRentReviewCard {
 
   downloadAmendment(url: string): void {
     this.service.openRentReviewAmendment(url);
+  }
+
+  openDecisionModal(): void {
+    this.showDecisionModal.set(true);
+  }
+
+  closeDecisionModal(): void {
+    this.showDecisionModal.set(false);
+  }
+
+  onDecisionSaved(event: { lease: { rent_review?: IRentReviewSummary | null }; entry: IRentReviewHistoryEntry }): void {
+    this.current.set(event.lease.rent_review ?? null);
+    this.history.update((h) => [event.entry, ...h]);
+    this.historyLoaded.set(true);
+    this.showDecisionModal.set(false);
+    this.leaseUpdated.emit();
   }
 }

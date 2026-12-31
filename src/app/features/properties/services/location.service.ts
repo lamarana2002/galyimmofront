@@ -20,6 +20,25 @@ export interface LocationQueryParam extends IQueryParam {
   term?: 'ending_soon' | 'ended';
 }
 
+// POST /locations/{id}/rent-review (rent-review-response.md §7.4).
+export interface CreateRentReviewPayload {
+  decision: 'revise' | 'skip';
+  new_rent_amount?: number;
+  new_monthly_charges?: number;
+  effective_from?: string;
+  confirm_large_increase?: boolean;
+  note?: string;
+}
+
+// La réponse renvoie la ligne d'historique ET le bail à jour, pas imbriqués
+// l'un dans l'autre (rent-review-delivery.md §1.7) — pas le format ApiResponse<T> habituel.
+export interface RentReviewDecisionResponse {
+  success: boolean;
+  message?: string;
+  data: IRentReviewHistoryEntry;
+  lease: ILocationModel;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LocationService {
   private readonly http = inject(HttpClient);
@@ -87,6 +106,13 @@ export class LocationService {
 
   getRentReviews(id: number): Observable<ApiResponse<IRentReviewHistoryEntry[]>> {
     return this.http.get<ApiResponse<IRentReviewHistoryEntry[]>>(`${this.baseUrl}/${id}/rent-reviews`);
+  }
+
+  // Refus métier en 422 avec un `code` stable (rent_review_not_due,
+  // effective_date_in_the_past, effective_date_not_a_period_start,
+  // no_due_from_effective_date, large_increase_unconfirmed) — rent-review-delivery.md §1.4.
+  createRentReview(id: number, payload: CreateRentReviewPayload): Observable<RentReviewDecisionResponse> {
+    return this.http.post<RentReviewDecisionResponse>(`${this.baseUrl}/${id}/rent-review`, payload);
   }
 
   // L'avenant montre le loyer d'un locataire : route authentifiée, pas de lien

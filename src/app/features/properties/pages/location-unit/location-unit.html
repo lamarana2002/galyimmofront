@@ -361,6 +361,9 @@
         <app-lease-rent-review-card
           [locationId]="currentLocation.id"
           [rentReview]="currentLocation.rent_review"
+          [rentAmount]="currentLocation.rent_amount"
+          [monthlyCharges]="currentLocation.monthly_charges"
+          (leaseUpdated)="loadUnit()"
         />
       }
     </div>
