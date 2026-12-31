@@ -87,6 +87,12 @@
         </div>
 
         @if (rr.status !== 'not_due') {
+          @if (cyclesLate() > 1) {
+            <p class="text-[11px] text-red-500 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5">
+              {{ cyclesLate() }} cycles de retard accumulés : chaque décision n'en rattrape qu'un
+              seul, il faudra répéter l'opération.
+            </p>
+          }
           <div class="pt-1" *appHasPermission="['rent_reviews.manage']">
             <button
               type="button"

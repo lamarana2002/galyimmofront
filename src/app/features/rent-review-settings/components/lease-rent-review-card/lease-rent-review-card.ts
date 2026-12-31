@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -61,6 +61,26 @@ export class LeaseRentReviewCard {
 
   current = signal<IRentReviewSummary | null>(null);
 
+  // Le back avance la date prévue d'une seule cadence à chaque décision (pour
+  // éviter toute dérive, rent-review-agreement.md §4) : un bail qui a accumulé
+  // plusieurs cycles de retard reste "overdue" tant qu'on ne l'a pas rattrapé
+  // cycle par cycle. On calcule ce nombre ici pour que ce ne soit pas une
+  // surprise après une première décision.
+  cyclesLate = computed(() => {
+    const rr = this.current();
+    if (!rr || rr.status !== 'overdue' || !rr.next_review_on) return 0;
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let cursor = rr.next_review_on;
+    let count = 0;
+    while (cursor < todayStr) {
+      const [y, m, d] = cursor.split('-').map(Number);
+      cursor = new Date(Date.UTC(y, m - 1 + rr.cadence_months, d)).toISOString().slice(0, 10);
+      count++;
+    }
+    return count;
+  });
+
   expanded = signal(false);
   historyLoaded = signal(false);
   historyLoading = signal(false);
@@ -100,7 +120,11 @@ export class LeaseRentReviewCard {
 
   statusLabel(status: RentReviewStatus, nextReviewOn: string | null): string {
     if (status === 'due_soon') return `Révision due le ${this.formatDate(nextReviewOn)}`;
-    if (status === 'overdue') return `Révision en retard depuis le ${this.formatDate(nextReviewOn)}`;
+    if (status === 'overdue') {
+      const cycles = this.cyclesLate();
+      if (cycles > 1) return `En retard de ${cycles} cycles (depuis le ${this.formatDate(nextReviewOn)})`;
+      return `Révision en retard depuis le ${this.formatDate(nextReviewOn)}`;
+    }
     return '';
   }
 
