@@ -1,10 +1,12 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { LocatairePortalUser } from '../interfaces/locataire-auth-user.interface';
+import { LOCATAIRE_MOCK_MODE } from '../../../features/locataire-portal/mock/locataire-mock.flag';
+import { MOCK_LOCATAIRE_USER } from '../../../features/locataire-portal/mock/locataire-mock-data';
 
 export interface LocataireLoginPayload {
   login: string; // email ou téléphone — front-mobile.md §2.1
@@ -49,13 +51,20 @@ export class LocataireAuthService {
   // appelle ici /locataire/login, par analogie avec /bailleur/login, en
   // attendant que le back décide comment il ouvre cet accès au web.
   login(payload: LocataireLoginPayload): Observable<LocataireAuthResponse> {
+    // Mode mock temporaire : n'importe quel identifiant/mot de passe reconnecte.
+    if (LOCATAIRE_MOCK_MODE) {
+      const res: LocataireAuthResponse = { token: 'mock-token', user: MOCK_LOCATAIRE_USER };
+      this.saveSession(res);
+      return of(res);
+    }
+
     return this.http
       .post<LocataireAuthResponse>(`${this.apiUrl}/locataire/login`, { ...payload, device_name: 'web' })
       .pipe(tap((res) => this.saveSession(res)));
   }
 
   logout(): void {
-    if (this.getToken()) {
+    if (!LOCATAIRE_MOCK_MODE && this.getToken()) {
       this.http.post(`${this.apiUrl}/locataire/logout`, {}).subscribe({ error: () => {} });
     }
     this.clearSession();
@@ -64,6 +73,9 @@ export class LocataireAuthService {
 
   // Par code à 6 chiffres, pas par lien — front-mobile.md §2.3.
   forgotPassword(login: string): Observable<{ message: string }> {
+    if (LOCATAIRE_MOCK_MODE) {
+      return of({ message: 'Si un compte existe, un code a été envoyé par email. (mock)' });
+    }
     return this.http.post<{ message: string }>(`${this.apiUrl}/locataire/forgot-password`, { login });
   }
 
@@ -73,6 +85,7 @@ export class LocataireAuthService {
     password: string;
     password_confirmation: string;
   }): Observable<{ message: string }> {
+    if (LOCATAIRE_MOCK_MODE) return of({ message: 'Mot de passe réinitialisé. (mock)' });
     return this.http.post<{ message: string }>(`${this.apiUrl}/locataire/reset-password`, payload);
   }
 
@@ -81,10 +94,13 @@ export class LocataireAuthService {
     password: string;
     password_confirmation: string;
   }): Observable<{ message: string }> {
+    if (LOCATAIRE_MOCK_MODE) return of({ message: 'Mot de passe modifié. (mock)' });
     return this.http.put<{ message: string }>(`${this.apiUrl}/locataire/profile/password`, payload);
   }
 
   refreshUser(): Observable<LocatairePortalUser> {
+    if (LOCATAIRE_MOCK_MODE) return of(this._user() ?? MOCK_LOCATAIRE_USER);
+
     return this.http.get<LocatairePortalUser>(`${this.apiUrl}/locataire/me`).pipe(
       tap((user) => {
         this._user.set(user);
@@ -113,6 +129,11 @@ export class LocataireAuthService {
   }
 
   private loadUserFromStorage(): LocatairePortalUser | null {
+    // Mode mock temporaire (voir locataire-mock.flag.ts) : on se connecte
+    // tout seul pour pouvoir lire les pages sans que /locataire/login existe
+    // côté back.
+    if (LOCATAIRE_MOCK_MODE) return MOCK_LOCATAIRE_USER;
+
     try {
       const raw = localStorage.getItem(USER_KEY);
       return raw ? (JSON.parse(raw) as LocatairePortalUser) : null;
