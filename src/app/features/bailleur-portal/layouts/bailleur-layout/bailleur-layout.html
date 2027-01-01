@@ -1,30 +1,30 @@
 <div class="min-h-screen bg-page">
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+  <header class="bg-primary-800 sticky top-0 z-30 shadow-md">
     <div class="px-6 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-6">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
             <ng-icon name="lucideBuilding2" size="16" class="text-white"></ng-icon>
           </div>
           <div>
-            <p class="text-sm font-bold text-primary-900 leading-none">{{ auth.agencyName() }}</p>
-            <p class="text-[10px] text-primary-400 mt-0.5">Portail bailleur</p>
+            <p class="text-sm font-bold text-white leading-none">{{ auth.agencyName() }}</p>
+            <p class="text-[10px] text-white/50 mt-0.5">Portail bailleur</p>
           </div>
         </div>
 
         <nav class="hidden sm:flex items-center gap-1">
           <a
             routerLink="/bailleur/properties"
-            routerLinkActive="bg-primary-50 text-primary-800"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+            routerLinkActive="bg-white/15 text-white"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition"
           >
             <ng-icon name="lucideBuilding2" size="14"></ng-icon>
             Mes biens
           </a>
           <a
             routerLink="/bailleur/statements"
-            routerLinkActive="bg-primary-50 text-primary-800"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+            routerLinkActive="bg-white/15 text-white"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition"
           >
             <ng-icon name="lucideReceipt" size="14"></ng-icon>
             Mes relevés
@@ -35,7 +35,7 @@
       <div class="flex items-center gap-2">
         <a
           routerLink="/bailleur/password"
-          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-gray-100 rounded-xl transition"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition"
           title="Changer mon mot de passe"
         >
           <ng-icon name="lucideKeyRound" size="14"></ng-icon>
@@ -43,7 +43,7 @@
         </a>
         <button
           (click)="logout()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 rounded-xl transition"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition"
           title="Se déconnecter"
         >
           <ng-icon name="lucideLogOut" size="14"></ng-icon>
@@ -55,16 +55,16 @@
     <nav class="sm:hidden flex items-center gap-1 px-4 pb-2">
       <a
         routerLink="/bailleur/properties"
-        routerLinkActive="bg-primary-50 text-primary-800"
-        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition"
+        routerLinkActive="bg-white/15 text-white"
+        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 rounded-xl transition"
       >
         <ng-icon name="lucideBuilding2" size="14"></ng-icon>
         Mes biens
       </a>
       <a
         routerLink="/bailleur/statements"
-        routerLinkActive="bg-primary-50 text-primary-800"
-        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition"
+        routerLinkActive="bg-white/15 text-white"
+        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white/60 rounded-xl transition"
       >
         <ng-icon name="lucideReceipt" size="14"></ng-icon>
         Mes relevés

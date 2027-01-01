@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -9,11 +9,13 @@ import {
   lucideAlertTriangle,
   lucideRefreshCw,
   lucideTrendingUp,
+  lucideBanknote,
 } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
 import { IBailleurProperty } from '../../models/bailleur-property.model';
 import { BailleurPortalService } from '../../services/bailleur-portal.service';
+import { BailleurAuthService } from '../../../../core/bailleur-auth/services/bailleur-auth.service';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 
@@ -31,16 +33,29 @@ import { EmptyStateComponent } from '../../../../shared/components/empty-state/e
       lucideAlertTriangle,
       lucideRefreshCw,
       lucideTrendingUp,
+      lucideBanknote,
     }),
   ],
 })
 export class BailleurProperties implements OnInit, OnDestroy {
   private readonly service  = inject(BailleurPortalService);
   private readonly destroy$ = new Subject<void>();
+  readonly auth = inject(BailleurAuthService);
 
   loading    = signal(true);
   error      = signal<string | null>(null);
   properties = signal<IBailleurProperty[]>([]);
+
+  readonly rentedUnitsCount = computed(() =>
+    this.properties().reduce((sum, p) => sum + p.units.filter((u) => u.lease).length, 0),
+  );
+
+  readonly totalMonthlyIncome = computed(() =>
+    this.properties().reduce(
+      (sum, p) => sum + p.units.reduce((s, u) => s + (u.lease ? u.lease.rent : 0), 0),
+      0,
+    ),
+  );
 
   ngOnInit(): void {
     this.load();
