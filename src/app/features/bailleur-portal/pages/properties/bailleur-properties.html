@@ -67,25 +67,34 @@
 
           <div class="divide-y divide-gray-50">
             @for (u of p.units; track u.id) {
-              <div class="px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-semibold text-primary-800">{{ u.unit_number ?? u.unit_code }}</span>
-                  <span class="text-xs text-primary-400">{{ u.type }}</span>
-                  <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border" [class]="unitStatusClass(u.status)">
-                    {{ unitStatusLabel(u.status) }}
-                  </span>
-                </div>
-                @if (u.lease; as lease) {
-                  <div class="flex items-center gap-4 text-xs text-primary-500">
-                    <span class="flex items-center gap-1">
-                      <ng-icon name="lucideUser" size="12" class="text-primary-300"></ng-icon>
-                      {{ lease.tenant }}
-                    </span>
-                    <span class="font-semibold text-primary-800">{{ lease.rent | number: '1.0-0' }} GNF/mois</span>
-                    <span class="text-primary-400">
-                      {{ lease.starts_on | date: 'dd/MM/yy' }} → {{ lease.ends_on | date: 'dd/MM/yy' }}
+              <div class="px-5 py-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <div class="flex items-center gap-3">
+                    <span class="text-sm font-semibold text-primary-800">{{ u.unit_number ?? u.unit_code }}</span>
+                    <span class="text-xs text-primary-400">{{ u.type }}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 text-[10px] font-bold rounded-full border" [class]="unitStatusClass(u.status)">
+                      {{ unitStatusLabel(u.status) }}
                     </span>
                   </div>
+                  @if (u.lease; as lease) {
+                    <div class="flex items-center gap-4 text-xs text-primary-500">
+                      <span class="flex items-center gap-1">
+                        <ng-icon name="lucideUser" size="12" class="text-primary-300"></ng-icon>
+                        {{ lease.tenant }}
+                      </span>
+                      <span class="font-semibold text-primary-800">{{ lease.rent | number: '1.0-0' }} GNF/mois</span>
+                      <span class="text-primary-400">
+                        {{ lease.starts_on | date: 'dd/MM/yy' }} → {{ lease.ends_on | date: 'dd/MM/yy' }}
+                      </span>
+                    </div>
+                  }
+                </div>
+                @if (u.lease?.last_revision; as rev) {
+                  <p class="flex items-center gap-1.5 text-[11px] text-secondary-600 pl-0.5">
+                    <ng-icon name="lucideTrendingUp" size="11" class="text-secondary-400"></ng-icon>
+                    Loyer révisé le {{ rev.effective_from | date: 'dd/MM/yyyy' }} :
+                    {{ rev.old_rent_amount | number: '1.0-0' }} → {{ rev.new_rent_amount | number: '1.0-0' }} GNF
+                  </p>
                 }
               </div>
             }

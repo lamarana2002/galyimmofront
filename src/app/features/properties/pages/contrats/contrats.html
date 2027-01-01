@@ -77,6 +77,15 @@
           <ng-icon name="lucideX" size="12"></ng-icon>
         </button>
       }
+      @if (reviewDueOnly()) {
+        <button
+          (click)="clearReviewDueFilter()"
+          class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 text-xs font-semibold rounded-full bg-orange-50 text-orange-600 border border-orange-200 hover:bg-orange-100 transition"
+        >
+          Filtre : révision de loyer due
+          <ng-icon name="lucideX" size="12"></ng-icon>
+        </button>
+      }
     </div>
   </div>
 
@@ -203,7 +212,7 @@
                     }
                   </td>
                   <td class="px-4 py-4 text-right font-semibold text-primary-900">
-                    {{ location.montant | number: '1.0-0' }} GNF
+                    {{ location.rent_amount | number: '1.0-0' }} GNF
                   </td>
                   <td class="px-4 py-4">
                     @if (location.payment_status) {
@@ -306,7 +315,8 @@
 
 @if (showRenewModal()) {
   <app-renew-location-modal
-    [rentAmount]="pendingRenewLocation()?.unite_location?.rent_amount ?? 0"
+    [rentAmount]="pendingRenewLocation()?.rent_amount ?? 0"
+    [monthlyCharges]="pendingRenewLocation()?.monthly_charges ?? 0"
     (close)="showRenewModal.set(false); pendingRenewLocation.set(null)"
     (confirmed)="confirmRenew($event)"
   />

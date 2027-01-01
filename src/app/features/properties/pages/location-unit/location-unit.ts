@@ -43,6 +43,7 @@ import {
   lucideSofa,
   lucideGlobe,
   lucideEyeOff,
+  lucideSettings,
 } from '@ng-icons/lucide';
 import { Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -66,6 +67,7 @@ import { IUnitGallery } from '../../models/unit-gallery.model';
 import { UnitPaymentsTab } from '../../components/shared-tabs/unit-payments-tab/unit-payments-tab';
 import { UnitSidePanel } from '../../components/shared-tabs/unit-side-panel/unit-side-panel';
 import { LeaseLateFeeTermsCard } from '../../../late-fee-settings/components/lease-late-fee-terms-card/lease-late-fee-terms-card';
+import { LeaseRentReviewCard } from '../../../rent-review-settings/components/lease-rent-review-card/lease-rent-review-card';
 import { RenewLocationModal } from '../../../../shared/components/renew-location-modal/renew-location-modal';
 import { RenewLocationPayload } from '../../interfaces/renew-location-payload.interface';
 import { PaymentModalComponent } from '../../../../shared/components/payment-modal/payment-modal';
@@ -99,6 +101,7 @@ export type GalleryImage = IUnitGallery;
     PaymentModalComponent,
     UnitSidePanel,
     LeaseLateFeeTermsCard,
+    LeaseRentReviewCard,
     RenewLocationModal,
     CollectDepositModal,
     TerminateLeaseModal,
@@ -145,6 +148,7 @@ export type GalleryImage = IUnitGallery;
       lucideSofa,
       lucideGlobe,
       lucideEyeOff,
+      lucideSettings,
     }),
   ],
 })
@@ -194,7 +198,15 @@ export class LocationUnit implements OnInit, OnDestroy {
     { key: 'locations', label: 'Locations', icon: 'lucideShieldCheck' },
     { key: 'photos', label: 'Photos', icon: 'lucideImage' },
     { key: 'paiements', label: 'Paiements', icon: 'lucideBanknote' },
+    { key: 'config', label: 'Configuration', icon: 'lucideSettings' },
   ];
+
+  // Révision de loyer due/en retard : le seul signal qu'on garde visible en
+  // dehors de l'onglet Configuration, pour ne pas perdre l'alerte derrière un clic.
+  hasConfigAlert = computed(() => {
+    const status = this.unite()?.current_location?.rent_review?.status;
+    return status === 'due_soon' || status === 'overdue';
+  });
 
   // ── Computed ──────────────────────────────────────────────────
 

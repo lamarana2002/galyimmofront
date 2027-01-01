@@ -6,6 +6,7 @@ import { ILocataire } from '../../locataires/models/locataire.model';
 import { LocationStatusEnum } from '../enums/location-status.enum';
 import { Facture } from '../../payments/models/facture.model';
 import { ILateFeeTerms } from '../../late-fee-settings/models/late-fee-settings.model';
+import { IRentReviewSummary } from '../../rent-review-settings/models/rent-review-settings.model';
 
 export interface ILocationFinancialSummary {
   expected_rent: number;
@@ -53,8 +54,16 @@ export interface ILocationModel {
   description: string | null;
   status: LocationStatusEnum;
   date_location: string;      // Date de début
-  montant: number;             // Total du bail ((loyer + charges) × durée)
-  // Charges mensuelles convenues à la signature (0 si aucune) — rent-schedule.md.
+  // 🟢 Le loyer du bail en vigueur, par mois (par jour pour un meublé). À afficher
+  // partout où le loyer d'un bail est montré — rent-review-response.md §2.1.
+  rent_amount: number;
+  // 🟢 Les charges mensuelles du bail en vigueur (0 si aucune).
+  monthly_charges: number;
+  // 🟢 Total du bail : la somme de ses échéances non annulées. Ne jamais le diviser
+  // par la durée — faux dès qu'un renouvellement change la durée sans recalculer.
+  montant: number;
+  // Charges mensuelles convenues à la signature (0 si aucune) — gardé pour
+  // compatibilité, préférer monthly_charges.
   charges?: number;
   interval: string | null;     // Date d'échéance/prochain renouvellement
   contrat_url: string | null;  // URL du contrat PDF
@@ -83,4 +92,8 @@ export interface ILocationModel {
   // imprimées sur le contrat. `null` = pas de pénalité sur ce bail (par exemple
   // tous les baux signés avant la mise en service) — late-fee-response.md §3.
   late_fee_terms?: ILateFeeTerms | null;
+
+  // Cadence, prochaine date et dernière décision — rent-review-delivery.md §1.3 :
+  // `null` pour un séjour à la journée (meublé), pas de révision sur ce bail.
+  rent_review?: IRentReviewSummary | null;
 }

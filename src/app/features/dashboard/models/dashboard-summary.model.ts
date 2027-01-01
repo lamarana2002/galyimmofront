@@ -12,6 +12,8 @@ export interface IRentCollectionSummary {
 export interface ILeasesToHandleSummary {
   ended_count: number;
   ending_soon_count: number;
+  // Baux dont la révision de loyer est due ou en retard (front-changes.md §7.5 bis).
+  review_due_count?: number;
 }
 
 export interface IOccupancySummary {

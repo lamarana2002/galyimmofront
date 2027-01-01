@@ -285,6 +285,9 @@
                   {{ unitsCount() }}
                 </span>
               }
+              @if (tab.key === 'config' && hasConfigAlert()) {
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              }
             </button>
           }
         </div>
@@ -316,6 +319,27 @@
             [locationId]="b.units?.[0]?.current_location?.id ?? null"
             (addPayment)="openPaymentModal()"
           />
+        }
+        @if (activeTab() === 'config') {
+          @if (b.units?.[0]?.current_location; as currentLocation) {
+            <div class="space-y-4">
+              <app-lease-late-fee-terms-card
+                [locationId]="currentLocation.id"
+                [terms]="currentLocation.late_fee_terms"
+              />
+              <app-lease-rent-review-card
+                [locationId]="currentLocation.id"
+                [rentReview]="currentLocation.rent_review"
+                [rentAmount]="currentLocation.rent_amount"
+                [monthlyCharges]="currentLocation.monthly_charges"
+                (leaseUpdated)="loadProperty()"
+              />
+            </div>
+          } @else {
+            <p class="text-sm text-primary-400 italic">
+              Aucune location active sur ce bien : rien à configurer pour l'instant.
+            </p>
+          }
         }
         @if (activeTab() === 'galerie') {
           <app-gallery-tab
@@ -435,7 +459,8 @@
     <!-- ══ MODAL RENOUVELLEMENT CONTRAT ══ -->
     @if (showRenewConfirm()) {
       <app-renew-location-modal
-        [rentAmount]="b.units?.[0]?.rent_amount ?? 0"
+        [rentAmount]="b.units?.[0]?.current_location?.rent_amount ?? 0"
+        [monthlyCharges]="b.units?.[0]?.current_location?.monthly_charges ?? 0"
         [isFurnished]="b.units?.[0]?.is_furnished ?? false"
         (close)="showRenewConfirm.set(false)"
         (confirmed)="renewLocation($event)"

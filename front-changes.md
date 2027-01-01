@@ -789,6 +789,17 @@ Le propriétaire et les gestionnaires reçoivent une notification (type `nouveau
 et un email à chaque nouveau ticket ; le locataire est prévenu de chaque changement.
 Les agents peuvent lire les tickets, pas les traiter.
 
+**🟢 Prestataires, coût et facturation au bailleur** : contrat complet dans
+[vendor-workflow-response.md](vendor-workflow-response.md), précisions dans
+[vendor-workflow-delivery.md](vendor-workflow-delivery.md). En bref :
+- le carnet `/vendors` (CRUD, archivage, `?specialty=` pour les suggestions) ;
+- sur le ticket : `vendor`, `cost`, `vendor_invoice`, `billed_to_bailleur`,
+  `can_bill_landlord` ; filtre `GET /tickets?vendor_id=` ;
+- `PUT /tickets/{id}/vendor`, `cost` sur `PUT /tickets/{id}`, `POST`/`DELETE`/`GET
+  /tickets/{id}/invoice` ;
+- `POST /tickets/{id}/bill-landlord` (`tickets.manage` **et** `statements.manage`) : le bouton
+  « Facturer au bailleur » ne s'affiche que si `can_bill_landlord` est vrai.
+
 ---
 
 ## 6 ter. Géographie (`/geographie`)
@@ -902,8 +913,10 @@ envoyés au locataire (email s'il en a un, et app mobile).
 | `jours_restants` | jours jusqu'à `date_fin` (négatif si dépassée) |
 | `term` | 🟢 `running`, `ending_soon` (fin dans 30 jours ou moins) ou `ended` (fin atteinte, bail **toujours ouvert**) |
 | `interval` | durée en mois (ou jours pour un meublé) |
-| `montant` | total du bail ((loyer + charges) × durée) |
-| `charges` | 🟢 charges mensuelles convenues à la signature (`0` si aucune) |
+| `rent_amount` | 🟢 **le loyer du bail en vigueur**, par mois (par jour pour un meublé). À afficher partout où vous montrez le loyer d'un bail |
+| `monthly_charges` | 🟢 les charges mensuelles du bail (`0` si aucune) |
+| `montant` | 🟢 total du bail : la somme de ses échéances non annulées. **Ne le divisez jamais par la durée** : après un renouvellement, le résultat est faux |
+| `charges` | même valeur que `monthly_charges`, gardé pour compatibilité |
 | `status` | `active` |
 | `payment_status` | `en retard` (une échéance passée non soldée) ou `à jour` |
 | `contrat_url` | lien du contrat PDF |
@@ -951,6 +964,10 @@ ouvert (`term: "ended"`) et l'unité reste `rented`, jusqu'à ce que l'agence le
 
 - `interval` : nombre de mois (ou jours) **ajoutés** à la fin du bail. Les échéances
   correspondantes sont créées.
+- 🟢 Les mois ajoutés sont facturés **au loyer et aux charges du bail** (`rent_amount` +
+  `monthly_charges`), pas au prix actuel de l'unité. Sur l'écran de renouvellement,
+  affichez donc le montant à partir du bail. Le prix de l'unité est celui du prochain
+  locataire.
 - 🔴 `montant_recu` est **obligatoire** (≥ 0), comme à la création. Il règle **d'abord
   ce qui reste dû** sur le bail, puis les nouveaux mois.
 - Réponse 200 : `{ "success": true, "message": "Location renouvelée avec succès.", "receipt_url": "…", "data": { …bail… } }`.
@@ -995,6 +1012,41 @@ Autres effets :
   remboursement lui-même se fait hors de l'application ;
 - le bail disparaît de `GET /locations`, mais ses factures et paiements restent visibles
   (`GET /factures`), et le locataire garde ses contrats et reçus dans l'app.
+
+### 7.5 bis 🟢 Révision de loyer (nouveau)
+
+Contrat complet : [rent-review-response.md](rent-review-response.md).
+
+**Ce qui existe déjà :**
+- **Réglages** : `GET` / `PUT /rent-review-settings` (agence, permission
+  `rent_reviews.manage`) et `GET` / `PUT /admin/rent-review-settings` (super admin). Un
+  seul réglage, `cadence_months` (6 à 60). L'agence envoie `null` pour suivre la
+  plateforme. Réponse au format des rappels et des pénalités :
+  `{ "overrides": { "cadence_months": null }, "effective": { "cadence_months": { "value": 12, "source": "platform" } } }`.
+- **Sur un bail**, le bloc `rent_review` : `cadence_months`, `next_review_on` (`null` si le
+  bail se termine avant), `status` (`not_due`, `due_soon` à 30 jours ou moins, `overdue`
+  une fois la date passée sans décision) et `last_review`. Il vaut `null` pour un séjour à
+  la journée.
+- **Changer la cadence d'un bail** : `PUT /locations/{id}/review-settings` avec
+  `{ "cadence_months": 24 }`. La date suivante se recalcule ; le contrat PDF n'est pas
+  régénéré.
+- **Les baux à traiter** : `GET /locations?review=due`, et
+  `leases_to_handle.review_due_count` sur le tableau de bord.
+- **La notification** `revision_loyer_due`, envoyée au propriétaire et au gestionnaire
+  quand une révision approche (une fois par cycle), avec `location_id` et
+  `next_review_on`.
+- **Décider** : `POST /locations/{id}/rent-review` (`rent_reviews.manage`), avec
+  `decision: "revise"` (`new_rent_amount`, `effective_from`, et si besoin
+  `new_monthly_charges`, `confirm_large_increase`, `note`) ou `decision: "skip"` (`note`
+  seule). Réponse 201 : `data` (la ligne d'historique) et `lease` (le bail à jour). Les
+  refus métier sont en 422 avec un `code` : `rent_review_not_due`,
+  `effective_date_in_the_past`, `effective_date_not_a_period_start`,
+  `no_due_from_effective_date`, `large_increase_unconfirmed`.
+- **L'historique** : `GET /locations/{id}/rent-reviews` (`locations.show`), avec
+  `amendment_url` pour télécharger l'avenant (route authentifiée : envoyez le jeton).
+- **Le locataire** reçoit `loyer_revise` (avec l'avenant par email) ; le bailleur d'un
+  bien sous mandat reçoit `loyer_revise_bailleur`, et voit `last_revision` dans son
+  portail.
 
 ### 7.6 Routes qui n'existent pas
 
@@ -1276,4 +1328,5 @@ différences). En bref :
 | 18 | Bailleurs | 🟢 écran Bailleurs, bloc « mandat » sur la fiche d'un bien, onglet Relevés, accès au portail (8 ter, `bailleur-response.md` §6.1 à §6.3) |
 | 19 | Portail bailleur | 🟢 section `/bailleur/...` : connexion, mes biens, mes relevés, mot de passe (`bailleur-response.md` §6.4) |
 | 20 | Pénalités de retard | 🟢 réglages (plateforme, agence, bien, locataire), conditions sur la fiche d'un bail, pénalité et annulation sur une échéance, case du mandat, bloc du tableau de bord (8.6, `late-fee-response.md`) |
-| 21 | Prestataires sur les signalements | 🟢 écran « Prestataires » (carnet, spécialités, archivage), assignation/coût/facture sur un signalement, facturation au bailleur (`bill-landlord`), preuve sur un relevé (`vendor-workflow-response.md`, `vendor-workflow-delivery.md`) |
+| 21 | Prestataires | 🟢 écran « Prestataires » (carnet), sur un signalement : choix du prestataire, coût, facture jointe, bouton « Facturer au bailleur » ; preuve sur la ligne de réparation d'un relevé (6 bis, `vendor-workflow-delivery.md`) |
+| 22 | Révision de loyer | 🟢 réglage de la cadence, badge et filtre « révision à faire », compteur du tableau de bord ; loyer du bail (`rent_amount`) partout et au renouvellement (7.3, 7.4, 7.5 bis, `rent-review-response.md`) |

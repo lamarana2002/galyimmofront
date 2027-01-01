@@ -1,0 +1,69 @@
+<div class="min-h-screen bg-page">
+
+  <!-- ══ HEADER ══ -->
+  <div class="bg-white border-b border-gray-200 sticky top-16 z-30 shadow-sm">
+    <div class="px-6 py-4">
+      <h1 class="text-xl font-bold text-primary-900 flex items-center gap-2.5" tracking-heading>
+        <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+          <ng-icon name="lucideTrendingUp" size="16" class="text-white"></ng-icon>
+        </div>
+        Révision de loyer — Plateforme
+      </h1>
+      <p class="text-xs text-primary-400 mt-0.5 ml-10">
+        Valeur par défaut dont héritent toutes les agences
+      </p>
+    </div>
+  </div>
+
+  <div class="px-6 py-5 max-w-2xl">
+    @if (loading()) {
+      <app-loading message="Chargement des réglages..." containerClass="min-h-[40vh]" />
+    } @else if (error(); as errorMsg) {
+      <div class="flex flex-col items-center justify-center min-h-[40vh]">
+        <div class="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mb-4">
+          <ng-icon name="lucideAlertTriangle" size="28" class="text-red-500"></ng-icon>
+        </div>
+        <p class="text-primary-500 mb-6">{{ errorMsg }}</p>
+        <button
+          (click)="load()"
+          class="px-6 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
+        >
+          Réessayer
+        </button>
+      </div>
+    } @else if (form(); as f) {
+      <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+        <p class="text-xs text-primary-400 mb-5 leading-relaxed">
+          Cette valeur s'applique à toute agence qui n'a pas réglé elle-même sa propre cadence.
+          Elle ne peut pas être vide : tout le reste en hérite.
+        </p>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-4 py-3">
+            <p class="text-sm font-semibold text-primary-800">Cadence de révision par défaut (mois)</p>
+            <input
+              type="number"
+              [min]="bounds.cadence_months.min"
+              [max]="bounds.cadence_months.max"
+              [ngModel]="f.cadence_months"
+              (ngModelChange)="setCadence($event)"
+              class="w-20 px-3 py-1.5 text-sm text-center border border-gray-200 rounded-lg focus:border-secondary-400 focus:ring-2 focus:ring-secondary-100 outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button
+            type="button"
+            [disabled]="!isValid() || saving()"
+            (click)="save()"
+            class="px-4 py-2 text-sm font-semibold text-white bg-secondary-600 rounded-xl hover:bg-secondary-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+</div>

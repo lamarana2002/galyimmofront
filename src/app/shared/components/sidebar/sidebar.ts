@@ -26,6 +26,7 @@ import {
   lucideHandshake,
   lucideBanknoteArrowUp,
   lucideHammer,
+  lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ProfileService } from '../../../core/auth/services/profile.service';
@@ -83,6 +84,7 @@ type User = {
       lucideHandshake,
       lucideBanknoteArrowUp,
       lucideHammer,
+      lucideTrendingUp,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -145,6 +147,8 @@ export class Sidebar implements OnInit {
         { label: 'Rappels de loyer', icon: 'lucideBellRing', link: '/platform-reminder-settings', role: 'super-admin' },
         { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/late-fee-settings', excludeRole: ['agent', 'super-admin'] },
         { label: 'Pénalités de retard', icon: 'lucideBanknoteArrowUp', link: '/platform-late-fee-settings', role: 'super-admin' },
+        { label: 'Révision de loyer', icon: 'lucideTrendingUp', link: '/rent-review-settings', excludeRole: ['agent', 'super-admin'] },
+        { label: 'Révision de loyer', icon: 'lucideTrendingUp', link: '/platform-rent-review-settings', role: 'super-admin' },
         { label: 'Utilisateurs', icon: 'lucideUsers', link: '/users', role: 'proprietaire' },
         { label: 'Administrateurs', icon: 'lucideUserCog', link: '/users', role: 'super-admin' },
       ],

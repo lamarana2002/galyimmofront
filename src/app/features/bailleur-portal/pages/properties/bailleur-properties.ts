@@ -8,6 +8,7 @@ import {
   lucidePercent,
   lucideAlertTriangle,
   lucideRefreshCw,
+  lucideTrendingUp,
 } from '@ng-icons/lucide';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -29,6 +30,7 @@ import { EmptyStateComponent } from '../../../../shared/components/empty-state/e
       lucidePercent,
       lucideAlertTriangle,
       lucideRefreshCw,
+      lucideTrendingUp,
     }),
   ],
 })
