@@ -1,0 +1,64 @@
+<div class="max-w-3xl space-y-5">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-primary-900" tracking-heading>Notifications</h1>
+      <p class="text-xs text-primary-400 mt-1">
+        @if (unreadCount() > 0) {
+          {{ unreadCount() }} non lue(s)
+        } @else {
+          Tout est à jour.
+        }
+      </p>
+    </div>
+    @if (unreadCount() > 0) {
+      <button
+        (click)="markAllRead()"
+        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-primary-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition flex-shrink-0"
+      >
+        <ng-icon name="lucideCheckCheck" size="14"></ng-icon>
+        <span class="hidden sm:inline">Tout marquer comme lu</span>
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <app-loading message="Chargement..." containerClass="min-h-[30vh]" />
+  } @else if (error()) {
+    <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+      <ng-icon name="lucideTriangleAlert" size="14"></ng-icon>
+      {{ error() }}
+    </div>
+  } @else if (notifications().length === 0) {
+    <app-empty-state icon="lucideBell" title="Aucune notification" subtitle="Vous serez prévenu ici des informations importantes." />
+  } @else {
+    <div class="space-y-2">
+      @for (notif of notifications(); track notif.id) {
+        <button
+          (click)="markRead(notif)"
+          class="w-full text-left bg-white rounded-xl border shadow-sm p-4 flex items-start gap-3 transition"
+          [class]="notif.lu ? 'border-gray-200' : 'border-secondary-200 bg-secondary-50/30'"
+        >
+          <div
+            class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+            [class]="notif.lu ? 'bg-gray-50' : 'bg-secondary-100'"
+          >
+            <ng-icon name="lucideBell" size="16" [class]="notif.lu ? 'text-gray-400' : 'text-secondary-600'"></ng-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-semibold text-primary-800">{{ notif.sujet }}</p>
+              @if (!notif.lu) {
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary-500 flex-shrink-0"></span>
+              }
+            </div>
+            <p class="text-xs text-primary-500 mt-0.5">{{ notif.message }}</p>
+            <p class="text-[10px] text-primary-400 mt-1">{{ notif.created_at | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+          @if (notif.lu) {
+            <ng-icon name="lucideCheck" size="14" class="text-gray-300 flex-shrink-0 mt-1"></ng-icon>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

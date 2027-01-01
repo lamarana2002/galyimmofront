@@ -1,0 +1,45 @@
+<div class="max-w-3xl space-y-5">
+  <div>
+    <h1 class="text-xl font-bold text-primary-900" tracking-heading>Documents</h1>
+    <p class="text-xs text-primary-400 mt-1">Les documents partagés par votre agence.</p>
+  </div>
+
+  @if (loading()) {
+    <app-loading message="Chargement..." containerClass="min-h-[30vh]" />
+  } @else if (error()) {
+    <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+      <ng-icon name="lucideTriangleAlert" size="14"></ng-icon>
+      {{ error() }}
+    </div>
+  } @else if (documents().length === 0) {
+    <app-empty-state icon="lucideFolderOpen" title="Aucun document" subtitle="Votre agence n'a partagé aucun document pour l'instant." />
+  } @else {
+    <div class="space-y-2">
+      @for (doc of documents(); track doc.id) {
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
+            <ng-icon name="lucideFolderOpen" size="16" class="text-primary-700"></ng-icon>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-primary-800 truncate">{{ doc.title }}</p>
+            <p class="text-[11px] text-primary-400">
+              {{ doc.type }}
+              @if (doc.file_size) { · {{ formatSize(doc.file_size) }} }
+              · {{ doc.created_at | date: 'dd/MM/yyyy' }}
+            </p>
+            @if (doc.description) {
+              <p class="text-[11px] text-primary-400 mt-0.5">{{ doc.description }}</p>
+            }
+          </div>
+          <button
+            (click)="download(doc)"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-primary-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition flex-shrink-0"
+          >
+            <ng-icon name="lucideDownload" size="12"></ng-icon>
+            Télécharger
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,128 @@
+<div class="min-h-screen bg-page">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <div class="px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-primary-800 flex items-center justify-center">
+            <ng-icon name="lucideHome" size="16" class="text-white"></ng-icon>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-primary-900 leading-none">{{ auth.fullName() }}</p>
+            <p class="text-[10px] text-primary-400 mt-0.5">Espace locataire</p>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1">
+          <a
+            routerLink="/locataire/accueil"
+            routerLinkActive="bg-primary-50 text-primary-800"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+          >
+            <ng-icon name="lucideHome" size="14"></ng-icon>
+            Accueil
+          </a>
+          <a
+            routerLink="/locataire/logement"
+            routerLinkActive="bg-primary-50 text-primary-800"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+          >
+            <ng-icon name="lucideBuilding2" size="14"></ng-icon>
+            Mon logement
+          </a>
+          <a
+            routerLink="/locataire/contrats"
+            routerLinkActive="bg-primary-50 text-primary-800"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+          >
+            <ng-icon name="lucideFileText" size="14"></ng-icon>
+            Mes contrats
+          </a>
+          <a
+            routerLink="/locataire/documents"
+            routerLinkActive="bg-primary-50 text-primary-800"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+          >
+            <ng-icon name="lucideFolderOpen" size="14"></ng-icon>
+            Documents
+          </a>
+          <a
+            routerLink="/locataire/signalements"
+            routerLinkActive="bg-primary-50 text-primary-800"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-primary-50 rounded-xl transition"
+          >
+            <ng-icon name="lucideWrench" size="14"></ng-icon>
+            Signalements
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <a
+          routerLink="/locataire/notifications"
+          routerLinkActive="bg-primary-50 text-primary-800"
+          class="relative inline-flex items-center justify-center p-2.5 text-primary-500 hover:text-primary-800 hover:bg-gray-100 rounded-xl transition"
+          title="Notifications"
+        >
+          <ng-icon name="lucideBell" size="16"></ng-icon>
+          @if (unreadCount() > 0) {
+            <span class="absolute top-1 right-1 min-w-[16px] h-4 px-1 flex items-center justify-center text-[9px] font-bold text-white bg-red-500 rounded-full">
+              {{ unreadCount() > 9 ? '9+' : unreadCount() }}
+            </span>
+          }
+        </a>
+        <a
+          routerLink="/locataire/profil"
+          routerLinkActive="bg-primary-50 text-primary-800"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-gray-100 rounded-xl transition"
+          title="Mon profil"
+        >
+          <ng-icon name="lucideUser" size="14"></ng-icon>
+        </a>
+        <a
+          routerLink="/locataire/mot-de-passe"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 hover:text-primary-800 hover:bg-gray-100 rounded-xl transition"
+          title="Changer mon mot de passe"
+        >
+          <ng-icon name="lucideKeyRound" size="14"></ng-icon>
+        </a>
+        <button
+          (click)="logout()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 rounded-xl transition"
+          title="Se déconnecter"
+        >
+          <ng-icon name="lucideLogOut" size="14"></ng-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Nav mobile -->
+    <nav class="md:hidden flex items-center gap-1 px-4 pb-2 overflow-x-auto">
+      <a routerLink="/locataire/accueil" routerLinkActive="bg-primary-50 text-primary-800" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition whitespace-nowrap">
+        <ng-icon name="lucideHome" size="14"></ng-icon>
+        Accueil
+      </a>
+      <a routerLink="/locataire/logement" routerLinkActive="bg-primary-50 text-primary-800" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition whitespace-nowrap">
+        <ng-icon name="lucideBuilding2" size="14"></ng-icon>
+        Logement
+      </a>
+      <a routerLink="/locataire/contrats" routerLinkActive="bg-primary-50 text-primary-800" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition whitespace-nowrap">
+        <ng-icon name="lucideFileText" size="14"></ng-icon>
+        Contrats
+      </a>
+      <a routerLink="/locataire/documents" routerLinkActive="bg-primary-50 text-primary-800" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition whitespace-nowrap">
+        <ng-icon name="lucideFolderOpen" size="14"></ng-icon>
+        Documents
+      </a>
+      <a routerLink="/locataire/signalements" routerLinkActive="bg-primary-50 text-primary-800" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary-500 rounded-xl transition whitespace-nowrap">
+        <ng-icon name="lucideWrench" size="14"></ng-icon>
+        Signalements
+      </a>
+    </nav>
+  </header>
+
+  <main class="p-6">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<app-toast></app-toast>

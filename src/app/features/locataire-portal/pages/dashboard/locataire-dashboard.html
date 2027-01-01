@@ -1,0 +1,107 @@
+@if (loading()) {
+  <app-loading message="Chargement..." containerClass="min-h-[40vh]" />
+} @else if (error()) {
+  <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+    <ng-icon name="lucideTriangleAlert" size="14"></ng-icon>
+    {{ error() }}
+  </div>
+} @else if (dashboard(); as d) {
+  <div class="space-y-5">
+    <div>
+      <h1 class="text-xl font-bold text-primary-900" tracking-heading>
+        Bonjour, {{ d.locataire.full_name }}
+      </h1>
+      <p class="text-xs text-primary-400 mt-1">Voici où vous en êtes aujourd'hui.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Prochain loyer -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            [class]="d.next_rent?.status === 'overdue' ? 'bg-red-50' : 'bg-secondary-50'"
+          >
+            <ng-icon
+              name="lucideBanknote"
+              size="20"
+              [class]="d.next_rent?.status === 'overdue' ? 'text-red-600' : 'text-secondary-600'"
+            ></ng-icon>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-primary-400 uppercase tracking-wider">Prochain loyer</p>
+          </div>
+        </div>
+        @if (d.next_rent; as rent) {
+          <p class="text-2xl font-bold text-primary-900">{{ rent.amount | number: '1.0-0' }} GNF</p>
+          <p class="text-xs mt-1" [class]="rent.status === 'overdue' ? 'text-red-600 font-semibold' : 'text-primary-400'">
+            {{ rent.status === 'overdue' ? 'En retard depuis le' : 'À régler avant le' }}
+            {{ rent.date | date: 'dd/MM/yyyy' }}
+          </p>
+          <p class="text-[11px] text-primary-400 mt-0.5">{{ rent.period }}</p>
+        } @else {
+          <p class="text-sm text-primary-400">Rien à payer pour l'instant.</p>
+        }
+      </div>
+
+      <!-- Bail en cours -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+            <ng-icon name="lucideFileText" size="20" class="text-primary-700"></ng-icon>
+          </div>
+          <p class="text-xs font-bold text-primary-400 uppercase tracking-wider">Bail en cours</p>
+        </div>
+        @if (d.active_contract; as contract) {
+          <p class="text-sm font-bold text-primary-900">{{ contract.unit.property_name }}</p>
+          <p class="text-xs text-primary-400 mt-0.5">
+            {{ contract.unit.unit_number ?? contract.unit.unit_code }} · depuis le
+            {{ contract.start_date | date: 'dd/MM/yyyy' }}
+          </p>
+          <a
+            routerLink="/locataire/contrats/{{ contract.id }}"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-secondary-600 hover:text-secondary-700 mt-3"
+          >
+            Voir le contrat
+            <ng-icon name="lucideArrowRight" size="12"></ng-icon>
+          </a>
+        } @else {
+          <p class="text-sm text-primary-400">Aucun bail en cours.</p>
+        }
+      </div>
+    </div>
+
+    @if (d.last_quittance; as quittance) {
+      <a
+        [routerLink]="d.active_contract ? ['/locataire/contrats', d.active_contract.id] : null"
+        class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex items-center gap-3 hover:border-secondary-200 hover:bg-secondary-50/40 transition group"
+      >
+        <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
+          <ng-icon name="lucideReceipt" size="18" class="text-green-600"></ng-icon>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-primary-800">
+            Dernier paiement : {{ quittance.montant | number: '1.0-0' }} GNF
+          </p>
+          <p class="text-xs text-primary-400">{{ quittance.date_paiement }}</p>
+        </div>
+        <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+      </a>
+    }
+
+    <a
+      routerLink="/locataire/notifications"
+      class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex items-center gap-3 hover:border-secondary-200 hover:bg-secondary-50/40 transition group"
+    >
+      <div class="w-10 h-10 rounded-xl bg-secondary-50 flex items-center justify-center flex-shrink-0">
+        <ng-icon name="lucideCalendarClock" size="18" class="text-secondary-600"></ng-icon>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-primary-800">
+          {{ d.unread_notifications_count }} notification(s) non lue(s)
+        </p>
+      </div>
+      <ng-icon name="lucideArrowRight" size="16" class="text-gray-300 group-hover:translate-x-1 transition-transform"></ng-icon>
+    </a>
+  </div>
+}

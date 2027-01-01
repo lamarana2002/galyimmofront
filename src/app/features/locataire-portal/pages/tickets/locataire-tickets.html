@@ -1,0 +1,143 @@
+<div class="max-w-3xl space-y-5">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-primary-900" tracking-heading>Signalements</h1>
+      <p class="text-xs text-primary-400 mt-1">Signalez un problème dans votre logement.</p>
+    </div>
+    <button
+      (click)="openCreateModal()"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 rounded-xl transition flex-shrink-0"
+    >
+      <ng-icon name="lucidePlus" size="14"></ng-icon>
+      <span class="hidden sm:inline">Nouveau signalement</span>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <app-loading message="Chargement..." containerClass="min-h-[30vh]" />
+  } @else if (error()) {
+    <div class="flex items-center gap-2 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+      <ng-icon name="lucideTriangleAlert" size="14"></ng-icon>
+      {{ error() }}
+    </div>
+  } @else if (tickets().length === 0) {
+    <app-empty-state
+      icon="lucideWrench"
+      title="Aucun signalement"
+      subtitle="Vous n'avez signalé aucun problème pour l'instant."
+      actionLabel="Nouveau signalement"
+      (action)="openCreateModal()"
+    />
+  } @else {
+    <div class="space-y-2">
+      @for (ticket of tickets(); track ticket.id) {
+        <a
+          routerLink="/locataire/signalements/{{ ticket.id }}"
+          class="block bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-secondary-200 hover:bg-secondary-50/30 transition"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-primary-800 truncate">{{ ticket.titre }}</p>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0" [class]="statusBadgeClass(ticket.status)">
+              {{ ticket.status_label }}
+            </span>
+          </div>
+          <p class="text-[11px] text-primary-400 mt-1">
+            {{ ticket.category_label }} · {{ ticket.created_at | date: 'dd/MM/yyyy' }}
+          </p>
+        </a>
+      }
+    </div>
+  }
+</div>
+
+@if (showCreateModal()) {
+  <div class="fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4" (click)="closeCreateModal()">
+    <div
+      class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex items-center justify-between p-5 border-b border-gray-100">
+        <h2 class="text-base font-bold text-primary-900">Nouveau signalement</h2>
+        <button (click)="closeCreateModal()" class="p-1.5 text-primary-400 hover:text-primary-700 hover:bg-gray-100 rounded-lg transition">
+          <ng-icon name="lucideX" size="16"></ng-icon>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Titre</label>
+          <input
+            [ngModel]="titre()"
+            (ngModelChange)="titre.set($event)"
+            type="text"
+            placeholder="Ex : Fuite sous l'évier"
+            class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Catégorie</label>
+          <select
+            [ngModel]="category()"
+            (ngModelChange)="category.set($event)"
+            class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100 bg-white"
+          >
+            @for (cat of categories; track cat.value) {
+              <option [value]="cat.value">{{ cat.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Description</label>
+          <textarea
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            rows="4"
+            placeholder="Décrivez le problème en détail..."
+            class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-secondary-400 transition-colors focus:ring-2 focus:ring-secondary-100 resize-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-primary-600 mb-1.5">Photos (facultatif, 5 max)</label>
+          <div class="flex flex-wrap gap-2">
+            @for (preview of imagePreviews(); track $index) {
+              <div class="relative w-16 h-16">
+                <img [src]="preview" class="w-16 h-16 object-cover rounded-lg border border-gray-200" />
+                <button
+                  (click)="removeImage($index)"
+                  class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
+                >
+                  <ng-icon name="lucideX" size="10"></ng-icon>
+                </button>
+              </div>
+            }
+            @if (images().length < 5) {
+              <label class="w-16 h-16 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center cursor-pointer hover:border-secondary-300 transition">
+                <ng-icon name="lucideImagePlus" size="18" class="text-primary-300"></ng-icon>
+                <input type="file" accept="image/*" multiple class="hidden" (change)="onFilesSelected($event)" />
+              </label>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 p-5 border-t border-gray-100">
+        <button (click)="closeCreateModal()" class="px-4 py-2 text-xs font-bold text-primary-500 hover:bg-gray-100 rounded-xl transition">
+          Annuler
+        </button>
+        <button
+          (click)="submit()"
+          [disabled]="creating() || !titre().trim() || !description().trim()"
+          class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-primary-800 hover:bg-primary-900 disabled:opacity-50 rounded-xl transition"
+        >
+          @if (creating()) {
+            <div class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
+          }
+          Envoyer
+        </button>
+      </div>
+    </div>
+  </div>
+}

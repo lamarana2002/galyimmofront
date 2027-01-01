@@ -104,6 +104,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, permissionGuard, roleGuard } from './core/auth/guards/auth-guard';
 import { bailleurAuthGuard, bailleurGuestGuard } from './core/bailleur-auth/guards/bailleur-auth-guard';
+import { locataireAuthGuard, locataireGuestGuard } from './core/locataire-auth/guards/locataire-auth-guard';
 
 export const routes: Routes = [
   // ── Auth ─────────────────────────────────────────────────────────
@@ -409,6 +410,113 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/bailleur-portal/pages/change-password/bailleur-change-password').then(
                 (m) => m.BailleurChangePassword,
+              ),
+          },
+        ],
+      },
+    ],
+  },
+
+  // ── Portail locataire ────────────────────────────────────────────────
+  // Même principe que le portail bailleur : section séparée, sa propre
+  // session (LocataireAuthService) et son propre interceptor, jamais
+  // mélangée avec celle du personnel ni celle du bailleur. Construit par
+  // anticipation du front-mobile.md (API déjà documentée pour l'app
+  // mobile) ; le branchement définitif de l'API reste à confirmer avec le
+  // back (voir les commentaires de LocataireAuthService/LocatairePortalService).
+  {
+    path: 'locataire',
+    children: [
+      { path: '', redirectTo: 'login', pathMatch: 'full' },
+      {
+        path: 'login',
+        canActivate: [locataireGuestGuard],
+        loadComponent: () =>
+          import('./features/locataire-portal/pages/login/locataire-login').then((m) => m.LocataireLogin),
+      },
+      {
+        path: 'forgot-password',
+        canActivate: [locataireGuestGuard],
+        loadComponent: () =>
+          import('./features/locataire-portal/pages/forgot-password/locataire-forgot-password').then(
+            (m) => m.LocataireForgotPassword,
+          ),
+      },
+      {
+        path: '',
+        canActivate: [locataireAuthGuard],
+        loadComponent: () =>
+          import('./features/locataire-portal/layouts/locataire-layout/locataire-layout').then(
+            (m) => m.LocataireLayout,
+          ),
+        children: [
+          { path: '', redirectTo: 'accueil', pathMatch: 'full' },
+          {
+            path: 'accueil',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/dashboard/locataire-dashboard').then(
+                (m) => m.LocataireDashboard,
+              ),
+          },
+          {
+            path: 'logement',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/unit/locataire-unit').then((m) => m.LocataireUnit),
+          },
+          {
+            path: 'contrats',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/contracts/locataire-contracts').then(
+                (m) => m.LocataireContracts,
+              ),
+          },
+          {
+            path: 'contrats/:id',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/contract-detail/locataire-contract-detail').then(
+                (m) => m.LocataireContractDetail,
+              ),
+          },
+          {
+            path: 'documents',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/documents/locataire-documents').then(
+                (m) => m.LocataireDocuments,
+              ),
+          },
+          {
+            path: 'notifications',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/notifications/locataire-notifications').then(
+                (m) => m.LocataireNotifications,
+              ),
+          },
+          {
+            path: 'signalements',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/tickets/locataire-tickets').then(
+                (m) => m.LocataireTickets,
+              ),
+          },
+          {
+            path: 'signalements/:id',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/ticket-detail/locataire-ticket-detail').then(
+                (m) => m.LocataireTicketDetail,
+              ),
+          },
+          {
+            path: 'profil',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/profile/locataire-profile').then(
+                (m) => m.LocataireProfile,
+              ),
+          },
+          {
+            path: 'mot-de-passe',
+            loadComponent: () =>
+              import('./features/locataire-portal/pages/change-password/locataire-change-password').then(
+                (m) => m.LocataireChangePassword,
               ),
           },
         ],

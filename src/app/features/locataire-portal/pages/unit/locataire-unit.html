@@ -1,0 +1,92 @@
+@if (loading()) {
+  <app-loading message="Chargement..." containerClass="min-h-[40vh]" />
+} @else if (error()) {
+  <app-empty-state icon="lucideBuilding2" title="Aucun logement" [subtitle]="error()!" />
+} @else if (unit(); as u) {
+  <div class="space-y-5 max-w-3xl">
+    <div>
+      <h1 class="text-xl font-bold text-primary-900" tracking-heading>{{ u.property_name }}</h1>
+      <p class="text-xs text-primary-400 mt-1">
+        {{ u.unit_number ?? u.unit_code }} · {{ u.property_type }}
+      </p>
+    </div>
+
+    @if (u.gallery.length > 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        @for (img of u.gallery; track img.id) {
+          <img [src]="img.image" class="aspect-video w-full object-cover rounded-xl border border-gray-200" />
+        }
+      </div>
+    }
+
+    @if (u.address; as addr) {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex items-start gap-3">
+        <ng-icon name="lucideMapPin" size="18" class="text-primary-500 flex-shrink-0 mt-0.5"></ng-icon>
+        <div>
+          <p class="text-sm font-semibold text-primary-800">{{ addr.full_address }}</p>
+          @if (addr.repere) {
+            <p class="text-xs text-primary-400 mt-0.5">{{ addr.repere }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+      <p class="text-xs font-bold text-primary-400 uppercase tracking-wider mb-4">Caractéristiques</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        @for (
+          row of [
+            { icon: 'lucideLayers', label: 'Étage', value: u.floor?.toString() ?? '—' },
+            { icon: 'lucideRuler', label: 'Surface', value: u.surface ? u.surface + ' m²' : '—' },
+            { icon: 'lucideHome', label: 'Pièces', value: u.rooms?.toString() ?? '—' },
+            { icon: 'lucideHome', label: 'Chambres', value: u.bedrooms?.toString() ?? '—' },
+            { icon: 'lucideHome', label: 'Salles de bain', value: u.bathrooms?.toString() ?? '—' },
+            { icon: 'lucideSofa', label: 'Meublé', value: u.is_furnished ? 'Oui' : 'Non' },
+          ];
+          track row.label
+        ) {
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+              <ng-icon [name]="row.icon" size="14" class="text-primary-500"></ng-icon>
+            </div>
+            <div>
+              <p class="text-[10px] text-primary-400">{{ row.label }}</p>
+              <p class="text-sm font-semibold text-primary-800">{{ row.value }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+      <p class="text-xs font-bold text-primary-400 uppercase tracking-wider mb-3">Loyer</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div>
+          <p class="text-[10px] text-primary-400">Loyer</p>
+          <p class="text-sm font-bold text-primary-800">{{ u.rent_amount | number: '1.0-0' }} GNF</p>
+        </div>
+        @if (u.monthly_charges) {
+          <div>
+            <p class="text-[10px] text-primary-400">Charges</p>
+            <p class="text-sm font-bold text-primary-800">{{ u.monthly_charges | number: '1.0-0' }} GNF</p>
+          </div>
+        }
+        <div>
+          <p class="text-[10px] text-primary-400">Total mensuel</p>
+          <p class="text-sm font-bold text-secondary-700">{{ u.total_monthly | number: '1.0-0' }} GNF</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-primary-400">Caution versée</p>
+          <p class="text-sm font-bold text-primary-800">{{ u.security_deposit | number: '1.0-0' }} GNF</p>
+        </div>
+      </div>
+    </div>
+
+    @if (u.description) {
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <p class="text-xs font-bold text-primary-400 uppercase tracking-wider mb-2">Description</p>
+        <p class="text-sm text-primary-600 leading-relaxed">{{ u.description }}</p>
+      </div>
+    }
+  </div>
+}
