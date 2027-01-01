@@ -19,6 +19,7 @@ import { formatPaymentPeriod, getPaymentMethodLabel } from '../../utils/payment.
 import { PaymentDetailDrawer } from '../../../properties/components/shared-tabs/unit-payments-tab/payment-detail-drawer';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
+import { SecureFileService } from '../../../../shared/services/secure-file.service';
 
 type PaymentStatus = 'validated' | 'pending' | 'rejected';
 type StatusFilter = 'all' | PaymentStatus;
@@ -52,6 +53,7 @@ interface PaymentRow extends FacturePayment {
 })
 export class PaymentsListComponent implements OnInit {
   private factureService = inject(FactureService);
+  readonly fileService = inject(SecureFileService);
 
   // Toutes les factures (avec leurs paiements) sont chargées en une fois :
   // au-delà de ce nombre, il faudrait filtrer côté backend.

@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@ng-icons/lucide';
 import { FacturePayment } from '../../../../../features/payments/models/facture.model';
 import { getPaymentMethodLabel } from '../../../../../features/payments/utils/payment.utils';
+import { SecureFileService } from '../../../../../shared/services/secure-file.service';
 
 @Component({
   selector: 'app-payment-detail-drawer',
@@ -34,6 +35,8 @@ import { getPaymentMethodLabel } from '../../../../../features/payments/utils/pa
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentDetailDrawer {
+  readonly fileService = inject(SecureFileService);
+
   payment = input.required<FacturePayment>();
 
   close = output<void>();

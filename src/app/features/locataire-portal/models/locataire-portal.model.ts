@@ -1,6 +1,20 @@
 // Formes calquées sur front-mobile.md (contrat déjà écrit pour l'app mobile,
-// /mobile/...) — à confirmer/ajuster une fois le back ouvre l'équivalent web
-// (/locataire/...). Rien ici n'est garanti tant que ce n'est pas branché.
+// servant aussi le portail web — locataire-portal-response.md §2).
+
+// GET/PUT /mobile/profile — forme à plat du locataire, différente du `user`
+// imbriqué renvoyé à la connexion (voir LocatairePortalUser).
+export interface ILocataireProfile {
+  id: number;
+  nom: string;
+  prenom: string;
+  full_name: string;
+  telephone: string;
+  email: string | null;
+  sexe: 'homme' | 'femme';
+  description: string | null;
+  image: string | null;
+  status: string;
+}
 
 export interface ILocataireUnit {
   id: number;

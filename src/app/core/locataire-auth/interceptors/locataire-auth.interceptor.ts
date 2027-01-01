@@ -4,11 +4,13 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { LocataireAuthService } from '../services/locataire-auth.service';
 
-// N'agit que sur les routes du portail locataire : le reste de l'API passe
-// par les autres interceptors (personnel, bailleur), qui s'effacent
-// eux-mêmes sur ces mêmes routes (même principe que bailleur-auth.interceptor.ts).
+// N'agit que sur /mobile/... : le préfixe partagé par l'app mobile et le
+// portail web du locataire (locataire-portal-response.md §2). Le reste de
+// l'API passe par les autres interceptors (personnel, bailleur), qui
+// s'effacent eux-mêmes sur ces mêmes routes (même principe que
+// bailleur-auth.interceptor.ts).
 export const locataireAuthInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.includes('/locataire/')) {
+  if (!req.url.includes('/mobile/')) {
     return next(req);
   }
 
@@ -26,7 +28,7 @@ export const locataireAuthInterceptor: HttpInterceptorFn = (req, next) => {
         // Jeton expiré ou invalide, ou session coupée par le serveur
         // (changement de mot de passe ailleurs, suspension, archivage —
         // front-mobile.md §1.1) : on efface la session sans appeler
-        // /locataire/logout, pour ne pas boucler sur un jeton déjà mort.
+        // /mobile/logout, pour ne pas boucler sur un jeton déjà mort.
         authService.clearSession();
         router.navigate(['/locataire/login'], { queryParams: { reason: 'session_expired' } });
       }

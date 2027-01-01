@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -15,6 +15,7 @@ import {
 import { ILocationModel } from '../../../models/location.model';
 import { LocationHelper } from '../../../utils/location.utils';
 import { getInitials as getInitialsFromName } from '../../../../structures/utils/structure.utils';
+import { SecureFileService } from '../../../../../shared/services/secure-file.service';
 
 @Component({
   selector: 'app-lease-detail-drawer',
@@ -36,6 +37,8 @@ import { getInitials as getInitialsFromName } from '../../../../structures/utils
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeaseDetailDrawer {
+  readonly fileService = inject(SecureFileService);
+
   location = input.required<ILocationModel>();
 
   closed = output<void>();

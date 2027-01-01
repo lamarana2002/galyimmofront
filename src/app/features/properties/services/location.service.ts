@@ -7,6 +7,7 @@ import { ApiResponse } from '../../../shared/interfaces/api-response.interface';
 import { PaginatedResponse } from '../../../shared/interfaces/paginated-response.interface';
 import { IQueryParam } from '../../../shared/interfaces/query-parms.interface';
 import { ILocationModel } from '../models/location.model';
+import { SecureFileService } from '../../../shared/services/secure-file.service';
 import { CreateLocationPayload } from '../interfaces/create-location-payload.interface';
 import { RenewLocationPayload } from '../interfaces/renew-location-payload.interface';
 import { CollectDepositPayload } from '../interfaces/collect-deposit-payload.interface';
@@ -45,6 +46,7 @@ export interface RentReviewDecisionResponse {
 @Injectable({ providedIn: 'root' })
 export class LocationService {
   private readonly http = inject(HttpClient);
+  private readonly fileService = inject(SecureFileService);
   private readonly baseUrl = `${environment.baseUrl}/locations`;
 
   create(payload: CreateLocationPayload): Observable<ApiResponse<ILocationModel>> {
@@ -124,15 +126,6 @@ export class LocationService {
   // L'avenant montre le loyer d'un locataire : route authentifiée, pas de lien
   // public (rent-review-delivery.md §1.8) — téléchargé en blob avec le jeton.
   openRentReviewAmendment(amendmentUrl: string): void {
-    this.http.get(amendmentUrl, { responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url, '_blank');
-        // Révoquer trop tôt casse l'ouverture : window.open navigue de façon
-        // asynchrone, il faut laisser le temps au nouvel onglet de charger le blob.
-        setTimeout(() => window.URL.revokeObjectURL(url), 10_000);
-      },
-      error: () => {},
-    });
+    this.fileService.open(amendmentUrl);
   }
 }

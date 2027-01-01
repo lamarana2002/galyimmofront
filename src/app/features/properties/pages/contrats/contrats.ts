@@ -25,6 +25,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { LocationService } from '../../services/location.service';
 import { ILocationModel } from '../../models/location.model';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { SecureFileService } from '../../../../shared/services/secure-file.service';
 import { Pagination } from '../../../../shared/components/pagination/pagination';
 import { LoadingComponent } from '../../../../shared/components/loading/loading';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
@@ -75,6 +76,7 @@ import { TerminateLocationPayload } from '../../interfaces/terminate-location-pa
 export class Contrats implements OnInit, OnDestroy {
   private readonly locationService = inject(LocationService);
   private readonly toast = inject(ToastService);
+  readonly fileService = inject(SecureFileService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroy$ = new Subject<void>();
 

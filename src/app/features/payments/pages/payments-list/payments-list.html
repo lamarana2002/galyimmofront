@@ -175,15 +175,13 @@
                   <td class="px-6 py-4 whitespace-nowrap text-right">
                     <div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       @if (payment.receipt_url) {
-                        <a
-                          [href]="payment.receipt_url"
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          (click)="fileService.open(payment.receipt_url!)"
                           class="p-1.5 text-primary-400 hover:text-secondary-500 hover:bg-secondary-50 rounded-lg transition"
                           title="Télécharger le reçu"
                         >
                           <ng-icon name="lucideDownload" size="16"></ng-icon>
-                        </a>
+                        </button>
                       }
                       <button
                         (click)="openDrawer(payment)"
